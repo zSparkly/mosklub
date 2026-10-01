@@ -101,7 +101,9 @@ export function seedWorld(seed: number, now: number, mapSlugs: string[]) {
       twelve.map((pid) => ({ id: pid, mm: mmScore({ ...players[pid], points: pointsOf(txs, pid) }) })),
     );
     // ponytail: viés a favor do roster mosKa só no histórico semeado, pra eles aparecerem no topo da demo.
-    const roster = (side: string[]) => side.filter((pid) => BOT_ROSTER.slice(0, 10).map(playerId).includes(pid)).length;
+    const rosterIds = BOT_ROSTER.slice(0, 10).map(playerId);
+    const mskIds = MSK_NAMES.map(playerId);
+    const roster = (side: string[]) => side.filter((pid) => rosterIds.includes(pid)).length + side.filter((pid) => mskIds.includes(pid)).length;
     const pA = Math.min(0.95, Math.max(0.05, expected(split.strengthA, split.strengthB) + 0.2 * (roster(split.A) - roster(split.B))));
     const winner: Team = rand(seed, id, "win") < pA ? "A" : "B";
     const [ws, ls] = winner === "A" ? [split.strengthA, split.strengthB] : [split.strengthB, split.strengthA];
