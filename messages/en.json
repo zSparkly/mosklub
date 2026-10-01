@@ -316,7 +316,111 @@
     "finish": "Enter mosKlub",
     "error": "Couldn't look it up right now. Try again."
   },
-  "dashboard": {},
+  "dashboard": {
+    "nav": {
+      "play": "Play",
+      "home": "Home",
+      "match": "Match",
+      "competitive": "Competitive",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
+      "soon": "Coming soon",
+      "academy": "Academy",
+      "proQueue": "PRO queue",
+      "staff": "Staff",
+      "mod": "Moderation"
+    },
+    "crumbs": {
+      "app": "Home",
+      "match": "Match",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
+      "mod": "Moderation",
+      "onboarding": "Onboarding"
+    },
+    "role": {
+      "player": "Player",
+      "mod": "Moderator"
+    },
+    "menu": {
+      "account": "Account",
+      "profile": "My profile",
+      "signOut": "Sign out",
+      "language": "Language"
+    },
+    "bell": {
+      "title": "Notices",
+      "empty": "Nothing new here.",
+      "cooldown": "You didn't confirm the match. Queue locked for 5 minutes.",
+      "requeued": "Someone didn't confirm. You're back in queue with priority."
+    },
+    "home": {
+      "title": "Home",
+      "subtitle": "Your season, your queue and the latest matches.",
+      "points": "Points",
+      "position": "Position",
+      "record": "W/L",
+      "recent": "Recent matches",
+      "count": "{n} matches",
+      "proTitle": "PRO queue",
+      "proText": "Queue with PRO players only and a vote on the ban format (MRC or IGNITE).",
+      "academyTitle": "mosKa Academy",
+      "academyText": "The season's eligible Top 10 get access for the entire next season."
+    },
+    "focus": {
+      "nextStep": "Next step",
+      "idle": {
+        "label": "Ready to play",
+        "title": "Find a match",
+        "text": "The system looks for 11 players in your strength range and builds the teams itself.",
+        "action": "Find a match"
+      },
+      "queue": {
+        "label": "In queue",
+        "title": "Searching for a match",
+        "text": "Search range: ±{range} points. It widens with queue time.",
+        "action": "Leave queue"
+      },
+      "cooldown": {
+        "label": "Cooldown",
+        "title": "Queue locked",
+        "text": "You didn't confirm the last ready check. Unlocks in {time}.",
+        "action": "Wait"
+      },
+      "active": {
+        "label": "In progress",
+        "title": "Back to the match",
+        "text": "Your match is on. Open the room to see where it stands.",
+        "action": "Open match"
+      },
+      "done": {
+        "label": "Match over",
+        "title": "See result",
+        "text": "Points are in. Check the result or find another one.",
+        "action": "See result",
+        "again": "Find another"
+      }
+    },
+    "card": {
+      "open": "Open match",
+      "result": "Result",
+      "date": "Date",
+      "teams": "Team strength",
+      "you": "You played",
+      "win": "Team {team} won",
+      "none": "No result"
+    },
+    "status": {
+      "READY_CHECK": "Ready check",
+      "MAP_VETO": "Veto",
+      "LOBBY_CREATING": "Creating lobby",
+      "IN_PROGRESS": "In match",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "UNDER_REVIEW": "Under review",
+      "INVALIDATED": "Voided"
+    }
+  },
   "queue": {},
   "ready": {},
   "veto": {},

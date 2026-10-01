@@ -1,0 +1,100 @@
+"use client";
+
+import { Activity, Crown, GraduationCap, Hash, Lock, Trophy } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+
+import { MatchCard } from "@/components/match/match-card";
+import { NextStepCard } from "@/components/match/next-step-card";
+import { Separator } from "@/components/ui/separator";
+import { leaderboard, USER_ID } from "@/lib/sim/engine";
+import { cn } from "@/lib/utils";
+import { useDemo } from "@/stores/demo-store";
+
+export default function DashboardHome() {
+  const t = useTranslations("dashboard.home");
+  const s = useDemo((d) => d.s);
+  const rows = useMemo(() => leaderboard(s), [s]);
+  const me = rows.find((r) => r.player.id === USER_ID);
+  const recent = useMemo(
+    () =>
+      Object.values(s.matches)
+        .filter((m) => m.status !== "READY_CHECK" && m.status !== "MAP_VETO")
+        .sort((a, b) => Number(b.playerIds.includes(USER_ID)) - Number(a.playerIds.includes(USER_ID)) || (b.finishedAt ?? b.createdAt) - (a.finishedAt ?? a.createdAt))
+        .slice(0, 6),
+    [s.matches],
+  );
+
+  const metrics = [
+    { label: t("points"), value: me?.points ?? 1000, icon: Activity, tone: "text-accent-400" },
+    { label: t("position"), value: me ? `#${me.position}` : "—", icon: Trophy, tone: "text-brand-400" },
+    { label: t("record"), value: me ? `${me.wins}/${me.losses}` : "0/0", icon: Hash, tone: "text-ink-muted" },
+  ];
+
+  return (
+    <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+      <div className="flex min-w-0 flex-col gap-2 @3xl/main:flex-row @3xl/main:items-center @3xl/main:justify-between @3xl/main:gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="mk-page-title">{t("title")}</h1>
+          <p className="text-muted-foreground max-w-2xl text-sm">{t("subtitle")}</p>
+        </div>
+        <dl className="border-border/70 bg-card/35 flex w-fit overflow-hidden rounded-lg border">
+          {metrics.map(({ label, value, icon: Icon, tone }, index) => (
+            <div
+              key={label}
+              className={cn(
+                "flex min-w-0 items-center justify-center gap-1.5 px-2 py-2 @sm/main:min-w-28 @sm/main:gap-2 @sm/main:px-3",
+                index > 0 && "border-border/60 border-l",
+              )}
+            >
+              <Icon className={cn("hidden size-3.5 shrink-0 @sm/main:block", tone)} strokeWidth={1.75} aria-hidden />
+              <dt className="text-muted-foreground truncate text-[10px] font-medium tracking-wide uppercase">{label}</dt>
+              <dd className="text-lg leading-6 font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <NextStepCard />
+
+      <div className="grid gap-3 @2xl/main:grid-cols-2">
+        <SoonCard icon={Crown} title={t("proTitle")} text={t("proText")} />
+        <SoonCard icon={GraduationCap} title={t("academyTitle")} text={t("academyText")} />
+      </div>
+
+      <Separator className="bg-border/60" />
+
+      <section className="flex flex-col gap-3" aria-label={t("recent")}>
+        <div className="flex items-center justify-between">
+          <h2 className="mk-section-title">{t("recent")}</h2>
+          <span className="text-muted-foreground text-xs tabular-nums">{t("count", { n: recent.length })}</span>
+        </div>
+        <div className="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+          {recent.map((m) => (
+            <MatchCard key={m.id} match={m} href={m.id === s.currentMatchId ? "/app/match" : `/app/match?id=${m.id}`} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SoonCard({ icon: Icon, title, text }: { icon: typeof Crown; title: string; text: string }) {
+  const c = useTranslations("common");
+  return (
+    <div className="border-border/70 bg-card/25 flex min-w-0 items-start gap-3 rounded-lg border border-dashed p-3 @sm/main:p-4">
+      <span className="bg-sidebar-accent ring-sidebar-border grid size-9 shrink-0 place-items-center rounded-md ring-1">
+        <Icon className="text-muted-foreground size-[18px]" strokeWidth={1.75} aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          {title}
+          <span className="text-muted-foreground inline-flex items-center gap-1 text-[10px] font-medium tracking-wide uppercase">
+            <Lock className="size-3" aria-hidden /> {c("comingSoon")}
+          </span>
+        </p>
+        <p className="text-muted-foreground mt-0.5 text-sm">{text}</p>
+      </div>
+    </div>
+  );
+}

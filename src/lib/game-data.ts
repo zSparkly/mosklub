@@ -110,3 +110,7 @@ export const rankScore = (slug: RankSlug) => RANKS.find((r) => r.slug === slug)!
 export const rankLabel = (slug: RankSlug) => RANKS.find((r) => r.slug === slug)!.label;
 export const heroName = (slug: string) => HEROES.find((h) => h.slug === slug)?.name ?? slug;
 export const mapInfo = (slug: string) => MAPS.find((m) => m.slug === slug);
+
+/** Rank cujo score fica mais perto da força (média de MM) informada. */
+export const rankForScore = (score: number): RankSlug =>
+  RANKS.reduce((best, r) => (Math.abs(r.score - score) < Math.abs(best.score - score) ? r : best), RANKS[0]).slug;

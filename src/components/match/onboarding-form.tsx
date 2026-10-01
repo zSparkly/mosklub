@@ -63,7 +63,7 @@ export function OnboardingForm() {
   }
 
   return (
-    <div className="hud-frame w-full max-w-md border border-border bg-card/95 p-6 shadow-card backdrop-blur md:p-8">
+    <div className="w-full max-w-md rounded-panel border border-line-strong bg-surface-2/90 p-6 shadow-card backdrop-blur md:p-8">
       <p className="eyebrow">{t("step", { n: step })}</p>
       <AnimatePresence mode="wait">
         {step === 1 && (
@@ -90,7 +90,7 @@ export function OnboardingForm() {
                 {invalid ? t("idInvalid") : failed ? t("error") : ""}
               </p>
             </div>
-            <Button type="submit" disabled={loading} className="hud-frame-sm h-11 rounded-none font-display text-base italic">
+            <Button type="submit" disabled={loading} className="h-11 font-display text-base">
               {loading ? (
                 <>
                   <Spinner /> {t("searching")}
@@ -105,7 +105,7 @@ export function OnboardingForm() {
         {step === 2 && found && (
           <motion.div key="s2" {...slide} className="mt-3 flex flex-col gap-5">
             <h1 className="text-2xl font-bold">{t("found")}</h1>
-            <div className="hud-frame flex items-center gap-4 border border-primary/50 bg-accent/40 p-4 shadow-glow">
+            <div className="flex items-center gap-4 rounded-card border border-primary/50 bg-primary/10 p-4 shadow-glow">
               <RankBadge rank={found.rank} size={56} />
               <div>
                 <p className="text-xs text-muted-foreground">{t("officialName")}</p>
@@ -119,7 +119,7 @@ export function OnboardingForm() {
               <Button variant="ghost" className="sm:flex-1" onClick={() => (setStep(1), setFound(null))}>
                 {t("notYou")}
               </Button>
-              <Button className="hud-frame-sm rounded-none sm:flex-1" onClick={() => setStep(3)}>
+              <Button className="sm:flex-1" onClick={() => setStep(3)}>
                 {t("confirm")}
               </Button>
             </div>
@@ -144,7 +144,7 @@ export function OnboardingForm() {
                     aria-pressed={role === r}
                     onClick={() => setRole(r)}
                     className={cn(
-                      "hud-frame-sm border px-2 py-2.5 text-sm font-semibold transition-colors",
+                      "rounded-md border px-2 py-2.5 text-sm font-semibold transition-colors",
                       role === r ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted hover:border-primary/60",
                     )}
                   >
@@ -154,7 +154,7 @@ export function OnboardingForm() {
               </div>
               <p className="text-xs text-muted-foreground">{t("roleHelp")}</p>
             </fieldset>
-            <Button onClick={finish} className="hud-frame h-12 rounded-none font-display text-lg italic">
+            <Button onClick={finish} className="h-12 font-display text-base">
               {t("finish")}
             </Button>
           </motion.div>

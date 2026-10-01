@@ -10,7 +10,7 @@ export function TagBadge({ tag, className }: { tag: Tag; className?: string }) {
   return (
     <span
       className={cn(
-        "hud-frame-sm inline-flex items-center border px-1.5 py-px font-display text-[10px] font-bold italic tracking-wider",
+        "inline-flex items-center rounded-[4px] border px-1.5 py-px font-display text-[10px] font-bold tracking-wider",
         STYLE[tag],
         className,
       )}

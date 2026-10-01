@@ -28,3 +28,8 @@ export const useDemo = create<DemoStore>()(
     { name: "mosklub-demo", version: 1, partialize: (st) => ({ s: st.s }) },
   ),
 );
+
+// Só em dev: deixa a store e o motor acessíveis no console pra testar o fluxo sem depender de animação.
+if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
+  Object.assign(window, { __demo: useDemo, __engine: E });
+}

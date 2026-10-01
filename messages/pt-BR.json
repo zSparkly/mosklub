@@ -316,7 +316,111 @@
     "finish": "Entrar no mosKlub",
     "error": "Não deu pra buscar agora. Tenta de novo."
   },
-  "dashboard": {},
+  "dashboard": {
+    "nav": {
+      "play": "Jogar",
+      "home": "Início",
+      "match": "Partida",
+      "competitive": "Competitivo",
+      "leaderboard": "Leaderboard",
+      "profile": "Perfil",
+      "soon": "Em breve",
+      "academy": "Academy",
+      "proQueue": "Fila PRO",
+      "staff": "Staff",
+      "mod": "Moderação"
+    },
+    "crumbs": {
+      "app": "Início",
+      "match": "Partida",
+      "leaderboard": "Leaderboard",
+      "profile": "Perfil",
+      "mod": "Moderação",
+      "onboarding": "Onboarding"
+    },
+    "role": {
+      "player": "Jogador",
+      "mod": "Moderador"
+    },
+    "menu": {
+      "account": "Conta",
+      "profile": "Meu perfil",
+      "signOut": "Sair",
+      "language": "Idioma"
+    },
+    "bell": {
+      "title": "Avisos",
+      "empty": "Nada novo por aqui.",
+      "cooldown": "Você não confirmou a partida. Fila bloqueada por 5 minutos.",
+      "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade."
+    },
+    "home": {
+      "title": "Início",
+      "subtitle": "Sua season, sua fila e as partidas mais recentes.",
+      "points": "Pontos",
+      "position": "Posição",
+      "record": "V/D",
+      "recent": "Partidas recentes",
+      "count": "{n} partidas",
+      "proTitle": "Fila PRO",
+      "proText": "Fila só com jogadores PRO e voto do formato de ban (MRC ou IGNITE).",
+      "academyTitle": "mosKa Academy",
+      "academyText": "Top 10 elegível da season ganha acesso durante toda a season seguinte."
+    },
+    "focus": {
+      "nextStep": "Próximo passo",
+      "idle": {
+        "label": "Pronto pra jogar",
+        "title": "Buscar partida",
+        "text": "O sistema procura 11 jogadores na sua faixa de força e monta os times sozinho.",
+        "action": "Buscar partida"
+      },
+      "queue": {
+        "label": "Na fila",
+        "title": "Procurando partida",
+        "text": "Faixa de busca: ±{range} pontos. Ela abre com o tempo de fila.",
+        "action": "Sair da fila"
+      },
+      "cooldown": {
+        "label": "Cooldown",
+        "title": "Fila bloqueada",
+        "text": "Você não confirmou o último ready check. Libera em {time}.",
+        "action": "Aguarde"
+      },
+      "active": {
+        "label": "Em andamento",
+        "title": "Voltar pra partida",
+        "text": "Sua partida está rolando. Abra a sala pra ver o estado atual.",
+        "action": "Abrir partida"
+      },
+      "done": {
+        "label": "Partida encerrada",
+        "title": "Ver resultado",
+        "text": "Os pontos já caíram. Confira o resultado ou busque outra.",
+        "action": "Ver resultado",
+        "again": "Buscar outra"
+      }
+    },
+    "card": {
+      "open": "Abrir partida",
+      "result": "Resultado",
+      "date": "Data",
+      "teams": "Força dos times",
+      "you": "Você jogou",
+      "win": "Vitória do time {team}",
+      "none": "Sem resultado"
+    },
+    "status": {
+      "READY_CHECK": "Ready check",
+      "MAP_VETO": "Veto",
+      "LOBBY_CREATING": "Criando lobby",
+      "IN_PROGRESS": "Em partida",
+      "CANCELLED": "Cancelada",
+      "COMPLETED": "Concluída",
+      "UNDER_REVIEW": "Em revisão",
+      "INVALIDATED": "Anulada"
+    }
+  },
   "queue": {},
   "ready": {},
   "veto": {},
