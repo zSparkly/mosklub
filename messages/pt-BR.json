@@ -99,7 +99,34 @@
       "unofficial": "Projeto da comunidade, sem vínculo com a NetEase ou a Marvel."
     }
   },
-  "onboarding": {},
+  "onboarding": {
+    "step": "Passo {n} de 3",
+    "idTitle": "Vincule sua conta do Marvel Rivals",
+    "idHelp": "Seu ID está no perfil do jogo (só números).",
+    "idLabel": "ID do Marvel Rivals",
+    "idPlaceholder": "Ex.: 123456789",
+    "idInvalid": "O ID tem de 6 a 12 dígitos.",
+    "link": "Vincular",
+    "searching": "Buscando sua conta...",
+    "found": "Conta encontrada",
+    "officialName": "Nome oficial",
+    "rank": "Rank atual",
+    "notYou": "Não é você? Trocar ID",
+    "confirm": "É minha conta",
+    "profileTitle": "Seu perfil no mosKlub",
+    "nickname": "Apelido (opcional)",
+    "nicknameHelp": "Aparece nas áreas sociais. Em fila e partidas vale o nome oficial.",
+    "role": "Função principal",
+    "roleHelp": "Só informativo. Não muda o matchmaking.",
+    "roles": {
+      "TANK": "Tank",
+      "DPS": "DPS",
+      "SUP": "Suporte",
+      "FLEX": "Flex"
+    },
+    "finish": "Entrar no mosKlub",
+    "error": "Não deu pra buscar agora. Tenta de novo."
+  },
   "dashboard": {},
   "queue": {},
   "ready": {},
