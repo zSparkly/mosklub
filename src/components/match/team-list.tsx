@@ -50,8 +50,8 @@ export function TeamList({
           return (
             <li key={id} className={cn("flex min-w-0 items-center gap-2.5 px-3 py-2", me && "bg-primary/10")}>
               <Image src={rankImg(p.rank)} alt={rankLabel(p.rank)} width={26} height={26} />
-              <Link href={`/app/profile/${me ? "me" : id}`} className="min-w-0 truncate text-sm font-medium hover:underline">
-                {p.name}
+              <Link href={`/app/profile/${me ? "me" : id}`} className="inline-flex min-w-0 items-center text-sm font-medium hover:underline">
+                <span className="truncate">{p.name}</span>
               </Link>
               {me ? <span className="text-brand-400 text-[10px] font-semibold uppercase">{t("you")}</span> : null}
               {hostId === id ? <span className="text-accent-400 text-[10px] font-semibold uppercase">host</span> : null}

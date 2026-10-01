@@ -35,7 +35,11 @@ export default async function LocaleLayout({
   return (
     <ClerkProvider
       appearance={clerkAppearance}
-      localization={locale === "en" ? enUS : ptBR}
+      localization={
+        locale === "en"
+          ? { ...enUS, signIn: { ...enUS.signIn, start: { ...enUS.signIn?.start, subtitle: "to continue to mosKlub" } }, signUp: { ...enUS.signUp, start: { ...enUS.signUp?.start, subtitle: "to continue to mosKlub" } } }
+          : { ...ptBR, signIn: { ...ptBR.signIn, start: { ...ptBR.signIn?.start, subtitle: "para continuar no mosKlub" } }, signUp: { ...ptBR.signUp, start: { ...ptBR.signUp?.start, subtitle: "para continuar no mosKlub" } } }
+      }
       signInUrl={`${prefix}/sign-in`}
       signUpUrl={`${prefix}/sign-up`}
       signInFallbackRedirectUrl={`${prefix}/app`}

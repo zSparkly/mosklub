@@ -116,7 +116,7 @@ function RankPreview() {
           <motion.span key={rank.slug} layout transition={transition}>
             <Image src={rankImg(rank.slug)} alt="" width={104} height={104} />
           </motion.span>
-          <strong>{rank.label}</strong>
+          <strong className="max-w-full truncate" style={{ fontSize: "clamp(0.9rem, 3.4vw, 1.6rem)", fontVariationSettings: "'wdth' 72" }}>{rank.label}</strong>
         </button>
         <div className="mk-tour-rank-line" aria-hidden>
           <span />
@@ -128,7 +128,9 @@ function RankPreview() {
           <motion.span key={score} layout transition={transition} className="grid size-[104px] place-items-center">
             <span className="font-display text-4xl font-bold tnum text-foreground">{score}</span>
           </motion.span>
-          <strong>{t("calibration", { rank: Math.round(w * 100), points: Math.round((1 - w) * 100) })}</strong>
+          <strong className="font-sans text-muted-foreground" style={{ fontSize: "clamp(0.75rem, 2.4vw, 0.95rem)", fontWeight: 600 }}>
+            {t("calibration", { rank: Math.round(w * 100), points: Math.round((1 - w) * 100) })}
+          </strong>
         </button>
       </div>
       <div className="mk-tour-rank-selector" role="group" aria-label={t("current")}>

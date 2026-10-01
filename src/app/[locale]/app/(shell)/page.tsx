@@ -74,8 +74,8 @@ export default function DashboardHome() {
               <li key={r.player.id} className={cn("flex min-w-0 items-center gap-2.5 px-3 py-2", r.player.id === USER_ID && "bg-primary/10")}>
                 <span className={cn("w-6 font-display text-sm font-bold tabular-nums", r.position <= 3 ? "text-brand-300" : "text-muted-foreground")}>{r.position}</span>
                 <Image src={rankImg(r.player.rank)} alt="" width={24} height={24} />
-                <Link href={`/app/profile/${r.player.id === USER_ID ? "me" : r.player.id}`} className="min-w-0 truncate text-sm font-medium hover:underline">
-                  {r.player.name}
+                <Link href={`/app/profile/${r.player.id === USER_ID ? "me" : r.player.id}`} className="inline-flex min-w-0 items-center text-sm font-medium hover:underline">
+                  <span className="truncate">{r.player.name}</span>
                 </Link>
                 <TagList tags={r.player.tags} />
                 <span className="ml-auto text-sm font-semibold tabular-nums">{r.points}</span>

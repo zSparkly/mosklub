@@ -79,8 +79,8 @@ function Board({ rows, showRecord = false }: { rows: Row[]; showRecord?: boolean
                 <TableCell>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Image src={rankImg(r.player.rank)} alt={rankLabel(r.player.rank)} width={26} height={26} />
-                    <Link href={`/app/profile/${me ? "me" : r.player.id}`} className="min-w-0 truncate font-medium hover:underline">
-                      {r.player.name}
+                    <Link href={`/app/profile/${me ? "me" : r.player.id}`} className="inline-flex min-w-0 items-center font-medium hover:underline">
+                      <span className="truncate">{r.player.name}</span>
                     </Link>
                     {me ? <span className="text-brand-400 text-[10px] font-semibold uppercase">{t("you")}</span> : null}
                     <TagList tags={r.player.tags} />
