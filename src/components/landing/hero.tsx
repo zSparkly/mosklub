@@ -1,64 +1,107 @@
+import { ArrowDown, ArrowRight, Trophy } from "lucide-react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
-import { heroImg } from "@/lib/game-data";
+import type { CSSProperties } from "react";
 
-const STRIP = ["psylocke", "magneto", "hela", "emma-frost", "spider-man", "luna-snow", "venom", "gambit", "phoenix", "rocket-raccoon", "the-thing", "jubilee"];
+import { Link } from "@/i18n/navigation";
+import { MAPS } from "@/lib/game-data";
+
+import { MatchRoomMock } from "./match-room-mock";
+
+const MODE_ACCENT = { Domination: "#e00000", Convoy: "#d4d4d8", Convergence: "#ff5a5a" } as const;
+const GRID_MAPS = ["krakoa", "shin-shibuya", "royal-palace", "yggdrasill-path", "hall-of-djalia"];
 
 export async function Hero() {
   const t = await getTranslations("landing");
-  const pills = t.raw("hero.pills") as string[];
+  const maps = GRID_MAPS.map((slug) => MAPS.find((m) => m.slug === slug)!);
+
   return (
-    <section className="relative isolate overflow-hidden pt-16">
-      <Image src="/brand/moska-banner.jpg" alt="" fill priority className="-z-20 object-cover opacity-35" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(224,0,0,0.25),transparent_60%),linear-gradient(to_bottom,rgba(8,8,10,0.3),var(--background)_92%)]" />
-      <div className="mx-auto flex min-h-[78vh] max-w-6xl flex-col items-center justify-center px-4 py-20 text-center">
-        <div className="relative mb-6 animate-in fade-in zoom-in-95 duration-700 fill-mode-both">
-          <div className="absolute inset-0 -z-10 animate-pulse-glow rounded-full blur-2xl" />
-          <Image src="/brand/moska-logo.jpg" alt="mosKa" width={132} height={132} className="hud-frame" priority />
+    <>
+      <section data-motion="hero" className="mk-hero">
+        <div className="mk-hero-grid">
+          <div className="mk-hero-copy">
+            <p data-motion="hero-eyebrow" className="mk-hero-eyebrow">
+              <span aria-hidden />
+              {t("hero.badge")}
+            </p>
+            <h1 data-motion="hero-title" className="mk-hero-title">
+              <span className="mk-hero-title-line">{t("hero.title")}</span>
+              <span className="mk-hero-title-line mk-hero-title-line-2">{t("hero.titleSecondLine")}</span>
+            </h1>
+            <p data-motion="hero-subtitle" className="mk-hero-subtitle">
+              {t("hero.subtitle")}
+            </p>
+            <div data-motion="hero-ctas" className="mk-hero-actions">
+              <Link href="/sign-up" className="mk-route-button mk-route-button-primary">
+                {t("hero.primaryCta")}
+                <ArrowRight aria-hidden />
+              </Link>
+              <Link href="#how" className="mk-route-button mk-route-button-secondary">
+                {t("hero.secondaryCta")}
+                <ArrowDown aria-hidden />
+              </Link>
+            </div>
+            <Link href="#faq" className="mk-hero-reward">
+              <span className="mk-hero-reward-icon" aria-hidden>
+                <Trophy />
+              </span>
+              <span>
+                <small>{t("hero.reward.eyebrow")}</small>
+                <strong>{t("hero.reward.title")}</strong>
+              </span>
+              <ArrowRight aria-hidden />
+            </Link>
+          </div>
+
+          <div id="estimate" data-motion="hero-stage" className="mk-hero-stage">
+            <MatchRoomMock />
+          </div>
         </div>
-        <p style={{ animationDelay: "80ms" }}
-          className="animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both eyebrow mb-3">
-          {t("hero.eyebrow")}
-        </p>
-        <h1
-          style={{ animationDelay: "140ms" }}
-          className="animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both text-chrome text-6xl font-bold tracking-tight md:text-8xl"
-        >
-          {t("hero.title")}
-        </h1>
-        <p
-          style={{ animationDelay: "200ms" }}
-          className="animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both mt-5 max-w-2xl text-balance text-base text-muted-foreground md:text-lg"
-        >
-          {t("hero.subtitle")}
-        </p>
-        <div style={{ animationDelay: "260ms" }}
-          className="animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both mt-8 flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg" className="hud-frame rounded-none px-8 font-display text-base italic">
-            <Link href="/sign-up">{t("cta.play")}</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="hud-frame rounded-none border-border px-8">
-            <a href="#leaderboard">{t("cta.board")}</a>
-          </Button>
+      </section>
+
+      <section id="games" className="mk-section mk-games">
+        <div className="mk-section-heading mk-games-heading">
+          <div>
+            <p className="mk-section-index">{t("maps.eyebrow")}</p>
+            <h2>{t("maps.title")}</h2>
+          </div>
+          <div className="mk-games-heading-copy">
+            <p>{t("maps.description")}</p>
+            <Link href="#how">
+              {t("maps.cta")}
+              <ArrowRight aria-hidden />
+            </Link>
+          </div>
         </div>
-        <ul style={{ animationDelay: "320ms" }}
-          className="animate-in fade-in slide-in-from-bottom-3 duration-700 fill-mode-both mt-8 flex flex-wrap justify-center gap-2">
-          {pills.map((p) => (
-            <li key={p} className="hud-frame-sm border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground">
-              {p}
-            </li>
+
+        <div className="mk-games-grid">
+          {maps.map((map) => (
+            <Link
+              key={map.slug}
+              href="#how"
+              className="mk-game-card"
+              style={{ "--game-accent": MODE_ACCENT[map.mode] } as CSSProperties}
+            >
+              <Image src={map.image!} alt="" fill sizes="(min-width: 1280px) 20vw, (min-width: 640px) 50vw, 100vw" className="mk-game-card-art" />
+              <span className="mk-game-card-shade" />
+              <span className="mk-game-card-content">
+                <strong>{map.name.split(": ").pop()}</strong>
+                <span className="mk-game-products">
+                  <span>{map.mode}</span>
+                  {map.name.includes(": ") ? <span>{map.name.split(": ")[0]}</span> : null}
+                </span>
+                <span aria-hidden className="mk-game-card-cta">
+                  {t("maps.card")}
+                  <ArrowRight />
+                </span>
+              </span>
+              <span aria-hidden className="mk-game-card-open">
+                ↗
+              </span>
+            </Link>
           ))}
-        </ul>
-      </div>
-      <div className="relative border-y border-border/60 bg-card/40 py-4" aria-hidden>
-        <div className="flex w-max animate-[mk-marquee_40s_linear_infinite] gap-3 motion-reduce:animate-none">
-          {[...STRIP, ...STRIP].map((h, i) => (
-            <Image key={`${h}-${i}`} src={heroImg(h)} alt="" width={56} height={56} className="hud-frame-sm bg-panel opacity-80" />
-          ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

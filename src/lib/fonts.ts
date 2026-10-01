@@ -1,9 +1,8 @@
-import { Archivo, Chakra_Petch, IBM_Plex_Mono } from "next/font/google";
+import { Anybody, Archivo, Chakra_Petch, IBM_Plex_Mono } from "next/font/google";
 
-export const displayFont = Chakra_Petch({
+export const displayFont = Anybody({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
+  axes: ["wdth"],
   variable: "--font-display",
   display: "swap",
 });
@@ -21,4 +20,13 @@ export const monoFont = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const fontVariables = `${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`;
+/** Só a marca (texto "mosKlub"), no estilo itálico do banner da mosKa. */
+export const brandFont = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["700"],
+  style: ["italic"],
+  variable: "--font-brand",
+  display: "swap",
+});
+
+export const fontVariables = `${displayFont.variable} ${bodyFont.variable} ${monoFont.variable} ${brandFont.variable}`;

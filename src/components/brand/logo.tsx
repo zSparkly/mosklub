@@ -9,11 +9,11 @@ export function Logo({ size = 36, withText = true, className }: { size?: number;
         alt="mosKa"
         width={size}
         height={size}
-        className="hud-frame-sm"
+        className="rounded-md"
         priority
       />
       {withText ? (
-        <span className="text-chrome font-display text-xl font-bold italic tracking-tight" style={{ fontSize: size * 0.6 }}>
+        <span className="text-chrome font-brand text-xl font-bold italic tracking-tight" style={{ fontSize: size * 0.6 }}>
           mosKlub
         </span>
       ) : null}

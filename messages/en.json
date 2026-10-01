@@ -23,80 +23,269 @@
   },
   "landing": {
     "nav": {
+      "maps": "Maps",
       "how": "How it works",
-      "leaderboard": "Leaderboard",
-      "academy": "Academy"
-    },
-    "cta": {
-      "play": "Start playing",
-      "enter": "Sign in",
-      "open": "Open the hub",
-      "board": "See leaderboard"
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "play": "Play now",
+      "open": "Open the hub"
     },
     "hero": {
-      "eyebrow": "Marvel Rivals · competitive 6v6",
-      "title": "mosKlub",
-      "subtitle": "Team mosKa's competitive hub. Own queue, system-balanced teams and a ranking that resets every season.",
-      "pills": [
-        "Anonymous ready check",
-        "Map veto",
-        "Monthly season",
-        "Active moderation"
-      ]
+      "badge": "Competitive Marvel Rivals hub",
+      "title": "Join the queue.",
+      "titleSecondLine": "Climb the season.",
+      "subtitle": "Own queue, system-balanced teams and a ranking that resets every month. Anonymous ready check, map veto and real moderation.",
+      "primaryCta": "Start playing",
+      "secondaryCta": "See how it works",
+      "reward": {
+        "eyebrow": "mosKa Academy",
+        "title": "Season Top 10 gets the course"
+      }
+    },
+    "room": {
+      "label": "Your mosKlub room",
+      "preview": "Live preview",
+      "maps": "Season maps",
+      "phases": "Match phases",
+      "live": "Live",
+      "selected": "Drawn map",
+      "open": "Join the queue",
+      "phase": {
+        "queue": {
+          "name": "Queue",
+          "channel": "competitive-queue",
+          "label": "Time in queue",
+          "note": "Search range widening: ±{range} points"
+        },
+        "ready": {
+          "name": "Ready check",
+          "channel": "ready-check",
+          "label": "Confirmed",
+          "note": "No names shown before 12/12"
+        },
+        "veto": {
+          "name": "Veto",
+          "channel": "map-veto",
+          "label": "Bans",
+          "note": "Each team bans one. The last one is played."
+        },
+        "match": {
+          "name": "Match",
+          "channel": "match-room",
+          "label": "On the line",
+          "note": "Beating a stronger team is worth more"
+        }
+      },
+      "summary": "Competitive 6v6 · {mode}"
+    },
+    "maps": {
+      "eyebrow": "Season pool",
+      "title": "Maps in the veto.",
+      "description": "Three maps drawn per match. Each team bans one and the last one goes to the lobby.",
+      "cta": "See how it works",
+      "card": "In the draw"
     },
     "how": {
       "eyebrow": "From click to ranking",
-      "title": "How it works",
-      "steps": {
-        "queue": {
-          "t": "Queue",
-          "d": "Join the queue and the system looks for 11 players in your strength range."
-        },
-        "ready": {
-          "t": "Ready",
-          "d": "Match found: 60 seconds to confirm, without seeing who the others are."
-        },
-        "veto": {
-          "t": "Veto",
-          "d": "3 random maps. Each team bans one, the last one is played."
-        },
-        "match": {
-          "t": "Match",
-          "d": "Room with chat and lobby code. Results unlock after 6 minutes."
-        },
-        "points": {
-          "t": "Points",
-          "d": "Lobby vote + screenshot. Beating a stronger team is worth more."
-        }
-      }
+      "title": "Queue. Veto. Match.",
+      "sub": "Three steps, run by the system from start to finish. Nobody builds teams by hand and nobody picks opponents.",
+      "storyLabel": "Match flow",
+      "storyCue": "Scroll to advance",
+      "interfaceLabel": "Interface",
+      "steps": [
+        [
+          "01",
+          "Link and queue up",
+          "Your Marvel Rivals ID sets the starting point. In the first 10 matches the official rank weighs more; then your points take over."
+        ],
+        [
+          "02",
+          "Ready check and veto",
+          "Match found: 60 seconds to confirm without seeing anyone. Then 3 random maps and one ban per team."
+        ],
+        [
+          "03",
+          "Play, vote, score",
+          "Room with chat and lobby code. From 6 minutes on, the lobby votes the winner with a screenshot and points land right away."
+        ]
+      ],
+      "rank": {
+        "field": "Marvel Rivals",
+        "current": "Your rank",
+        "target": "Matchmaking",
+        "score": "{score} MM",
+        "calibration": "{rank}% rank · {points}% points",
+        "continue": "Link my ID"
+      },
+      "ready": {
+        "head": "Ready check",
+        "anonymous": "Anonymous",
+        "confirmed": "Confirmed",
+        "timer": "Time",
+        "vetoTitle": "Map veto",
+        "vetoed": "Banned by team {team}",
+        "picked": "Match map",
+        "summaryMatch": "Match",
+        "summaryMatchValue": "6v6 · {mode}",
+        "summaryMap": "Map",
+        "summaryRule": "Rule",
+        "summaryRuleValue": "No 12/12, no match",
+        "action": "Ready",
+        "security": "Names, ranks and tags only show after all 12 confirm.",
+        "asideTitle": "No dodging by name",
+        "asideText": "The ready check doesn't show who is in the match. You confirm before knowing who you'll face.",
+        "sequence": [
+          [
+            "Match found",
+            "Sound and tab alert"
+          ],
+          [
+            "12 confirm",
+            "Within 60 seconds"
+          ],
+          [
+            "Veto",
+            "3 maps, one ban per team"
+          ]
+        ],
+        "outcome": "Who doesn't confirm",
+        "outcomeValue": "Queue cooldown"
+      },
+      "panel": {
+        "eyebrow": "Live match",
+        "game": "Marvel Rivals",
+        "tag": "Illustrative",
+        "teamA": "Team A strength",
+        "teamB": "Team B strength",
+        "progressLabel": "Match time",
+        "steps": "{done} of {total} min",
+        "statusLabel": "State",
+        "statuses": [
+          "Queue",
+          "Ready check",
+          "Veto",
+          "In match",
+          "Result"
+        ],
+        "sessionLabel": "Result",
+        "sessionNote": "Unlocks at 6:00",
+        "votes": "Votes",
+        "print": "Screenshot",
+        "points": "Points",
+        "empty": "—"
+      },
+      "chat": {
+        "eyebrow": "Match room",
+        "note": "Chat and lobby code",
+        "aria": "Match chat preview",
+        "counterpart": "Shuuw",
+        "channel": "Lobby host",
+        "system": "Lobby created · Krakoa",
+        "today": "Today",
+        "now": "now",
+        "you": "You",
+        "compose": "Message the lobby",
+        "send": "Send",
+        "read": "Read",
+        "rows": [
+          [
+            "Shuuw",
+            "Lobby code: MSK-4821. Password in DMs.",
+            "other"
+          ],
+          [
+            "You",
+            "Joining. gl hf",
+            "mine"
+          ],
+          [
+            "Leleo",
+            "Everyone in, let's go",
+            "other"
+          ]
+        ]
+      },
+      "ctaTitle": "Ready for your first match?",
+      "ctaNote": "Discord login, link your ID and you're in the queue.",
+      "ctaLabel": "Start playing"
     },
-    "board": {
-      "eyebrow": "Season 1",
-      "title": "Who's on top",
-      "cta": "See full ranking",
-      "pts": "pts"
-    },
-    "achievements": {
-      "eyebrow": "Built by competitors",
-      "title": "Team mosKa",
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions,",
+      "titleSecondLine": "straight answers.",
+      "sub": "What everyone asks before their first queue.",
       "items": [
-        "Top 16 MRC",
-        "CBMR · Season 9/10",
-        "TK Champs",
-        "Two-time Protocolo Rivals champion S8 & S9"
+        [
+          "Do I need to pay to play?",
+          "No. Queue, matches and leaderboard are free."
+        ],
+        [
+          "How are teams built?",
+          "The system picks 12 players in a similar strength range and tests every possible split to make both teams as even as possible. No captains, no draft."
+        ],
+        [
+          "Why can't I see who's in the match during ready check?",
+          "So nobody declines because of who landed in the lobby. Names, ranks and tags only show after all 12 confirm."
+        ],
+        [
+          "What if someone leaves or the result is fake?",
+          "Leaving during lobby creation costs 1.5x a normal loss. Results always need votes and a screenshot, and moderation can void a match and return the points at any time."
+        ],
+        [
+          "What happens at the end of the season?",
+          "Everyone goes back to 1000 points. History and placements are kept, and the eligible Top 10 gets mosKa Academy access for the next season."
+        ],
+        [
+          "What are the PRO and MSK tags?",
+          "PRO is for players in the CMBR main league or MRC Top 16. MSK belongs to the course creators: they show in the ranking but don't take reward spots."
+        ]
       ]
     },
-    "academy": {
-      "title": "mosKa Academy",
-      "text": "The course by mosKa's players. Each season's Top 10 gets access for the whole next season."
-    },
     "final": {
+      "eyebrow": "Season 1 is open",
       "title": "Your next match starts here.",
-      "text": "Connect Discord, link your ID and queue up."
+      "sub": "Connect Discord, link your ID and queue up.",
+      "primary": "Start playing",
+      "proofsTitle": "Rules on the table",
+      "proofsSub": "Everything that decides your match is written and visible.",
+      "proofs": [
+        [
+          "System-built teams",
+          "Hidden matchmaking and automatic balancing, no draft.",
+          "How it works",
+          "#how"
+        ],
+        [
+          "Season ranking",
+          "Public points, monthly reset and saved history.",
+          "See leaderboard",
+          "/app/leaderboard"
+        ],
+        [
+          "Active moderation",
+          "Results need votes and screenshots. Suspicious matches get voided.",
+          "FAQ",
+          "#faq"
+        ]
+      ]
+    },
+    "sticky": {
+      "label": "Play now",
+      "note": "Season 1 is open"
     },
     "footer": {
-      "rights": "© 2026 mosKa E-sports",
-      "unofficial": "Community project, not affiliated with NetEase or Marvel."
+      "tagline": "Team mosKa's competitive Marvel Rivals hub.",
+      "main": "mosKlub",
+      "help": "Community",
+      "home": "Home",
+      "maps": "Maps",
+      "how": "How it works",
+      "leaderboard": "Leaderboard",
+      "faq": "FAQ",
+      "x": "mosKa on X",
+      "email": "Contact",
+      "disclaimer": "Community project, not affiliated with NetEase or Marvel. Marvel Rivals and its characters belong to their owners.",
+      "copyright": "© {year} mosKa E-sports"
     }
   },
   "onboarding": {

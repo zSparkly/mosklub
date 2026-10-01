@@ -23,80 +23,269 @@
   },
   "landing": {
     "nav": {
+      "maps": "Mapas",
       "how": "Como funciona",
-      "leaderboard": "Leaderboard",
-      "academy": "Academy"
-    },
-    "cta": {
-      "play": "Começar a jogar",
-      "enter": "Entrar",
-      "open": "Abrir o hub",
-      "board": "Ver leaderboard"
+      "faq": "Dúvidas",
+      "signIn": "Entrar",
+      "play": "Jogar agora",
+      "open": "Abrir o hub"
     },
     "hero": {
-      "eyebrow": "Marvel Rivals · 6v6 competitivo",
-      "title": "mosKlub",
-      "subtitle": "O hub competitivo do time mosKa. Fila própria, times equilibrados pelo sistema e um ranking que reinicia a cada season.",
-      "pills": [
-        "Ready check anônimo",
-        "Veto de mapas",
-        "Season mensal",
-        "Moderação ativa"
-      ]
+      "badge": "Hub competitivo de Marvel Rivals",
+      "title": "Entre na fila.",
+      "titleSecondLine": "Suba na season.",
+      "subtitle": "Fila própria, times equilibrados pelo sistema e um ranking que reinicia todo mês. Ready check anônimo, veto de mapas e moderação de verdade.",
+      "primaryCta": "Começar a jogar",
+      "secondaryCta": "Ver como funciona",
+      "reward": {
+        "eyebrow": "mosKa Academy",
+        "title": "Top 10 da season ganha o curso"
+      }
+    },
+    "room": {
+      "label": "Sua sala mosKlub",
+      "preview": "Prévia ao vivo",
+      "maps": "Mapas da season",
+      "phases": "Etapas da partida",
+      "live": "Ao vivo",
+      "selected": "Mapa sorteado",
+      "open": "Entrar na fila",
+      "phase": {
+        "queue": {
+          "name": "Fila",
+          "channel": "fila-competitiva",
+          "label": "Tempo na fila",
+          "note": "Faixa de busca abrindo: ±{range} pontos"
+        },
+        "ready": {
+          "name": "Ready check",
+          "channel": "ready-check",
+          "label": "Confirmados",
+          "note": "Ninguém vê nomes antes de 12/12"
+        },
+        "veto": {
+          "name": "Veto",
+          "channel": "veto-de-mapas",
+          "label": "Vetos",
+          "note": "Cada time veta um. O que sobrar é o mapa."
+        },
+        "match": {
+          "name": "Partida",
+          "channel": "sala-da-partida",
+          "label": "Vale nesta partida",
+          "note": "Ganhar de time mais forte vale mais"
+        }
+      },
+      "summary": "6v6 competitivo · {mode}"
+    },
+    "maps": {
+      "eyebrow": "Pool da season",
+      "title": "Mapas no veto.",
+      "description": "Três mapas sorteados por partida. Cada time veta um e o que sobrar vai pro lobby.",
+      "cta": "Ver como funciona",
+      "card": "Entra no sorteio"
     },
     "how": {
       "eyebrow": "Do clique ao ranking",
-      "title": "Como funciona",
-      "steps": {
-        "queue": {
-          "t": "Fila",
-          "d": "Você entra na fila e o sistema procura 11 jogadores na sua faixa de força."
-        },
-        "ready": {
-          "t": "Pronto",
-          "d": "Partida encontrada: 60 segundos pra confirmar, sem ver quem são os outros."
-        },
-        "veto": {
-          "t": "Veto",
-          "d": "3 mapas sorteados. Cada time veta um, o que sobrar é o mapa."
-        },
-        "match": {
-          "t": "Partida",
-          "d": "Sala com chat e código do lobby. Resultado liberado a partir de 6 minutos."
-        },
-        "points": {
-          "t": "Pontos",
-          "d": "Voto do lobby + print. Ganhar de time mais forte vale mais."
-        }
-      }
+      "title": "Fila. Veto. Partida.",
+      "sub": "Três etapas, controladas pelo sistema do começo ao fim. Ninguém monta time na mão e ninguém escolhe adversário.",
+      "storyLabel": "Fluxo da partida",
+      "storyCue": "Role para avançar",
+      "interfaceLabel": "Interface",
+      "steps": [
+        [
+          "01",
+          "Vincule e entre na fila",
+          "Seu ID do Marvel Rivals define o ponto de partida. Nas primeiras 10 partidas o rank oficial pesa mais; depois, seus pontos assumem."
+        ],
+        [
+          "02",
+          "Ready check e veto",
+          "Partida encontrada: 60 segundos pra confirmar sem ver ninguém. Depois, 3 mapas sorteados e um veto por time."
+        ],
+        [
+          "03",
+          "Joga, vota e pontua",
+          "Sala com chat e código do lobby. A partir de 6 minutos o lobby vota no vencedor com print, e os pontos caem na hora."
+        ]
+      ],
+      "rank": {
+        "field": "Marvel Rivals",
+        "current": "Seu rank",
+        "target": "Matchmaking",
+        "score": "{score} MM",
+        "calibration": "{rank}% rank · {points}% pontos",
+        "continue": "Vincular meu ID"
+      },
+      "ready": {
+        "head": "Ready check",
+        "anonymous": "Anônimo",
+        "confirmed": "Confirmados",
+        "timer": "Tempo",
+        "vetoTitle": "Veto de mapas",
+        "vetoed": "Vetado pelo time {team}",
+        "picked": "Mapa da partida",
+        "summaryMatch": "Partida",
+        "summaryMatchValue": "6v6 · {mode}",
+        "summaryMap": "Mapa",
+        "summaryRule": "Regra",
+        "summaryRuleValue": "Sem 12/12, a partida cai",
+        "action": "Pronto",
+        "security": "Nicks, ranks e tags só aparecem depois que os 12 confirmam.",
+        "asideTitle": "Sem dodge por nome",
+        "asideText": "O ready check não mostra quem está na partida. Você confirma antes de saber contra quem vai jogar.",
+        "sequence": [
+          [
+            "Partida encontrada",
+            "Som e aviso na aba"
+          ],
+          [
+            "12 confirmam",
+            "Em até 60 segundos"
+          ],
+          [
+            "Veto",
+            "3 mapas, um veto por time"
+          ]
+        ],
+        "outcome": "Quem não confirma",
+        "outcomeValue": "Cooldown na fila"
+      },
+      "panel": {
+        "eyebrow": "Partida ao vivo",
+        "game": "Marvel Rivals",
+        "tag": "Ilustrativo",
+        "teamA": "Força time A",
+        "teamB": "Força time B",
+        "progressLabel": "Tempo de partida",
+        "steps": "{done} de {total} min",
+        "statusLabel": "Estado",
+        "statuses": [
+          "Fila",
+          "Ready check",
+          "Veto",
+          "Em partida",
+          "Resultado"
+        ],
+        "sessionLabel": "Resultado",
+        "sessionNote": "Liberado aos 6:00",
+        "votes": "Votos",
+        "print": "Print",
+        "points": "Pontos",
+        "empty": "—"
+      },
+      "chat": {
+        "eyebrow": "Sala da partida",
+        "note": "Chat e código do lobby",
+        "aria": "Prévia do chat da partida",
+        "counterpart": "Shuuw",
+        "channel": "Host do lobby",
+        "system": "Lobby criado · Krakoa",
+        "today": "Hoje",
+        "now": "agora",
+        "you": "Você",
+        "compose": "Mensagem pro lobby",
+        "send": "Enviar",
+        "read": "Lido",
+        "rows": [
+          [
+            "Shuuw",
+            "Código do lobby: MSK-4821. Senha no privado.",
+            "other"
+          ],
+          [
+            "Você",
+            "Entrando. gl hf",
+            "mine"
+          ],
+          [
+            "Leleo",
+            "Todo mundo no lobby, bora",
+            "other"
+          ]
+        ]
+      },
+      "ctaTitle": "Pronto pra primeira partida?",
+      "ctaNote": "Login com Discord, vínculo do ID e você já está na fila.",
+      "ctaLabel": "Começar a jogar"
     },
-    "board": {
-      "eyebrow": "Season 1",
-      "title": "Quem está no topo",
-      "cta": "Ver ranking completo",
-      "pts": "pts"
-    },
-    "achievements": {
-      "eyebrow": "Feito por quem compete",
-      "title": "Time mosKa",
+    "faq": {
+      "eyebrow": "Dúvidas",
+      "title": "Perguntas,",
+      "titleSecondLine": "respostas diretas.",
+      "sub": "O que todo mundo pergunta antes da primeira fila.",
       "items": [
-        "Top 16 MRC",
-        "CBMR · Season 9/10",
-        "TK Champs",
-        "Bicampeão Protocolo Rivals S8 e S9"
+        [
+          "Preciso pagar pra jogar?",
+          "Não. A fila, as partidas e o leaderboard são gratuitos."
+        ],
+        [
+          "Como os times são montados?",
+          "O sistema escolhe 12 jogadores numa faixa de força parecida e testa todas as divisões possíveis pra deixar os dois times o mais equilibrados possível. Não tem capitão nem draft."
+        ],
+        [
+          "Por que não vejo quem está na partida no ready check?",
+          "Pra ninguém recusar por causa de quem caiu no lobby. Nomes, ranks e tags só aparecem depois que os 12 confirmam."
+        ],
+        [
+          "E se alguém sair ou o resultado for falso?",
+          "Sair na criação do lobby custa 1,5x uma derrota normal. Resultado sempre precisa de voto e print, e a moderação pode anular a partida e devolver os pontos a qualquer momento."
+        ],
+        [
+          "O que acontece no fim da season?",
+          "Todo mundo volta pra 1000 pontos. Histórico e colocações ficam salvos, e o Top 10 elegível ganha acesso à mosKa Academy na season seguinte."
+        ],
+        [
+          "O que são as tags PRO e MSK?",
+          "PRO é pra quem joga a CMBR Liga Principal ou chegou no Top 16 do MRC. MSK é dos criadores do curso: aparecem no ranking, mas não ocupam vaga de recompensa."
+        ]
       ]
     },
-    "academy": {
-      "title": "mosKa Academy",
-      "text": "O curso dos jogadores da mosKa. O Top 10 de cada season ganha acesso durante toda a season seguinte."
-    },
     "final": {
+      "eyebrow": "Season 1 aberta",
       "title": "Sua próxima partida começa aqui.",
-      "text": "Conecte o Discord, vincule seu ID e entre na fila."
+      "sub": "Conecte o Discord, vincule seu ID e entre na fila.",
+      "primary": "Começar a jogar",
+      "proofsTitle": "Regras na mesa",
+      "proofsSub": "Tudo que decide sua partida está escrito e visível.",
+      "proofs": [
+        [
+          "Times pelo sistema",
+          "Matchmaking oculto e balanceamento automático, sem draft.",
+          "Como funciona",
+          "#how"
+        ],
+        [
+          "Ranking da season",
+          "Pontos públicos, reset mensal e histórico salvo.",
+          "Ver leaderboard",
+          "/app/leaderboard"
+        ],
+        [
+          "Moderação ativa",
+          "Resultado com voto e print. Partida suspeita é anulada.",
+          "Dúvidas",
+          "#faq"
+        ]
+      ]
+    },
+    "sticky": {
+      "label": "Jogar agora",
+      "note": "Season 1 aberta"
     },
     "footer": {
-      "rights": "© 2026 mosKa E-sports",
-      "unofficial": "Projeto da comunidade, sem vínculo com a NetEase ou a Marvel."
+      "tagline": "O hub competitivo de Marvel Rivals do time mosKa.",
+      "main": "mosKlub",
+      "help": "Comunidade",
+      "home": "Início",
+      "maps": "Mapas",
+      "how": "Como funciona",
+      "leaderboard": "Leaderboard",
+      "faq": "Dúvidas",
+      "x": "mosKa no X",
+      "email": "Contato",
+      "disclaimer": "Projeto da comunidade, sem vínculo com a NetEase ou a Marvel. Marvel Rivals e seus personagens pertencem aos respectivos donos.",
+      "copyright": "© {year} mosKa E-sports"
     }
   },
   "onboarding": {

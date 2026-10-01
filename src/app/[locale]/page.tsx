@@ -1,27 +1,34 @@
-import { setRequestLocale } from "next-intl/server";
-import { AcademyTeaser } from "@/components/landing/academy-teaser";
-import { Achievements } from "@/components/landing/achievements";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { LeaderboardPreview } from "@/components/landing/leaderboard-preview";
+import { LandingMotion } from "@/components/landing/landing-motion";
 import { SiteHeader } from "@/components/landing/site-header";
-import { ScrollReveal } from "@/components/scroll-reveal";
+import { StickyCta } from "@/components/landing/sticky-cta";
+
+import "@/components/landing/landing-route.css";
+import "@/components/landing/landing-flow.css";
+import "@/components/landing/public-pages.css";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
+  const t = await getTranslations("landing.sticky");
+
   return (
     <>
-      <ScrollReveal />
       <SiteHeader />
-      <main>
+      <main className="mk-landing">
+        <div aria-hidden className="mk-ambient mk-ambient-primary" />
+        <div aria-hidden className="mk-ambient mk-ambient-secondary" />
+        <LandingMotion />
         <Hero />
         <HowItWorks />
-        <LeaderboardPreview />
-        <Achievements />
-        <AcademyTeaser />
+        <Faq />
         <FinalCta />
+        <StickyCta label={t("label")} note={t("note")} />
       </main>
       <LandingFooter />
     </>
