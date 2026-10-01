@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const KNOWN = new Set(["app", "match", "leaderboard", "profile", "mod", "onboarding"]);
+const KNOWN = new Set(["app", "match", "lobbies", "leaderboard", "players", "profile", "mod", "onboarding"]);
 
 export function AppHeader({ actions }: { actions?: ReactNode }) {
   const t = useTranslations("dashboard.crumbs");

@@ -1,0 +1,75 @@
+"use client";
+
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { heroImg, heroName, rankImg, rankLabel } from "@/lib/game-data";
+import { USER_ID, type LeaderRow } from "@/lib/sim/engine";
+import { cn } from "@/lib/utils";
+
+import { TagList } from "./tag-badge";
+
+export function PlayerCard({ row }: { row: LeaderRow }) {
+  const t = useTranslations("players");
+  const pr = useTranslations("profile");
+  const p = row.player;
+  const me = p.id === USER_ID;
+
+  return (
+    <Card className={cn("mk-interactive-card gap-0 overflow-hidden rounded-lg border-border/70 py-0 shadow-none", me && "border-primary/50")}>
+      <CardHeader className="flex flex-row items-center justify-between gap-2.5 border-b border-border/60 px-3 py-2 pb-2!">
+        <span className={cn("font-display text-sm font-bold tabular-nums", row.position <= 3 ? "text-brand-300" : "text-muted-foreground")}>
+          {t("position", { n: row.position })}
+        </span>
+        <span className="flex items-center gap-1.5">
+          {me ? <span className="text-brand-400 text-[10px] font-semibold uppercase">{t("you")}</span> : null}
+          <TagList tags={p.tags} />
+        </span>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-3 px-3 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="bg-background/35 grid size-14 shrink-0 place-items-center rounded-md">
+            <Image src={rankImg(p.rank)} alt="" width={50} height={50} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display truncate text-base font-bold">{p.name}</p>
+            <p className="text-sm font-semibold">{rankLabel(p.rank)}</p>
+            <p className="text-muted-foreground text-xs">{pr(`roles.${p.role}`)}</p>
+          </div>
+        </div>
+
+        <dl className="border-border/60 grid grid-cols-3 gap-2 border-t pt-3">
+          {[
+            [t("points"), row.points],
+            [t("record"), `${row.wins}/${row.losses}`],
+            [t("matches"), p.matchesPlayed],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="min-w-0">
+              <dt className="text-muted-foreground text-2xs leading-none">{label}</dt>
+              <dd className="mt-1 text-sm font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="flex gap-1.5">
+          {p.favoriteHeroes.map((h) => (
+            <Image key={h} src={heroImg(h)} alt={heroName(h)} title={heroName(h)} width={36} height={36} className="ring-border rounded-md ring-1" />
+          ))}
+        </div>
+      </CardContent>
+
+      <CardFooter className="border-border/60 justify-end border-t px-3 py-2.5">
+        <Button asChild size="sm" variant={me ? "default" : "secondary"} className="h-9 gap-1.5">
+          <Link href={`/app/profile/${me ? "me" : p.id}`}>
+            {t("view")} <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

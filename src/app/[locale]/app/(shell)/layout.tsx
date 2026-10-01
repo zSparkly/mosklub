@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { AppHeader } from "@/components/shell/app-header";
 import { AppSidebar } from "@/components/shell/app-sidebar";
+import { DemoPanel } from "@/components/shell/demo-panel";
 import { Director } from "@/components/shell/director";
 import { HydrationGate } from "@/components/shell/hydration-gate";
 import { ReadyCheckModal } from "@/components/match/ready-check-modal";
@@ -45,6 +46,7 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
           <Director />
           <ReadyCheckModal />
           <NoticeToaster />
+          <DemoPanel />
         </SidebarProvider>
       </OnboardedGate>
     </HydrationGate>

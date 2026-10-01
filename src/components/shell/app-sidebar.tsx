@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, House, Shield, Swords, Trophy, User, Crown } from "lucide-react";
+import { Crown, GraduationCap, House, LayoutGrid, Shield, Swords, Trophy, User, Users } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
@@ -49,12 +49,14 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
       items: [
         { url: "/app", title: t("home"), icon: House },
         { url: "/app/match", title: t("match"), icon: Swords },
+        { url: "/app/lobbies", title: t("lobbies"), icon: LayoutGrid },
       ],
     },
     {
       label: t("competitive"),
       items: [
         { url: "/app/leaderboard", title: t("leaderboard"), icon: Trophy },
+        { url: "/app/players", title: t("players"), icon: Users },
         { url: "/app/profile/me", title: t("profile"), icon: User },
       ],
     },
