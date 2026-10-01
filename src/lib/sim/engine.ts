@@ -3,7 +3,9 @@ import { expected, matchDelta } from "./elo";
 import { applyMatch, pointsOf, reverseMatch } from "./ledger";
 import { mmScore, splitTeams } from "./matchmaking";
 import { rand } from "./rng";
-import { BOT_ROSTER, PRINT_PLACEHOLDER, blankMatch, favoriteHeroes, playerId, seedWorld } from "./seed";
+import { BOT_ROSTER, blankMatch, favoriteHeroes, playerId, printFor, seedWorld } from "./seed";
+
+export { printFor };
 import type { DemoState, Match, Player, PlayerRole, Tag, Team } from "./types";
 
 export type { DemoState, Match, Player } from "./types";
@@ -303,7 +305,7 @@ function advanceMatch(s: DemoState, m: Match, now: number): DemoState {
       for (const pid of due) votes[pid] = botVote(m, pid);
       return putMatch(s, { ...m, resultVotes: votes });
     }
-    if (!m.evidence && m.evidenceAt !== null && now >= m.evidenceAt) return putMatch(s, { ...m, evidence: PRINT_PLACEHOLDER });
+    if (!m.evidence && m.evidenceAt !== null && now >= m.evidenceAt) return putMatch(s, { ...m, evidence: printFor(m.rolledWinner!) });
     const count = (t: Team) => Object.values(m.resultVotes).filter((v) => v === t).length;
     const winner: Team | null = count("A") >= 7 ? "A" : count("B") >= 7 ? "B" : null;
     if (winner && m.evidence) return completeMatch(s, m, winner, now);

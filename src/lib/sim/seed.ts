@@ -15,7 +15,7 @@ const BR_NICKS = [
 ];
 
 export const BOT_ROSTER = [...MAINLINE, ...SUBS, GENERIC_BOT];
-export const PRINT_PLACEHOLDER = "/brand/print-placeholder.webp";
+export const printFor = (team: Team) => `/brand/print-${team.toLowerCase()}.webp`;
 export const playerId = (name: string) => `p-${name.toLowerCase()}`;
 
 const ROLES: PlayerRole[] = ["TANK", "DPS", "SUP", "FLEX"];
@@ -128,7 +128,7 @@ export function seedWorld(seed: number, now: number, mapSlugs: string[]) {
       startedAt: at,
       rolledWinner: winner,
       resultVotes,
-      evidence: PRINT_PLACEHOLDER,
+      evidence: printFor(flagged ? (winner === "A" ? "B" : "A") : winner),
       winner,
       deltas,
       flagged,

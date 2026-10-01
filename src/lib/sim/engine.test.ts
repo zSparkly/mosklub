@@ -144,6 +144,20 @@ describe("moderação", () => {
     const review = Object.values(s.matches).filter((m) => m.status === "UNDER_REVIEW");
     expect(review).toHaveLength(1);
     expect(review[0].flagged).toBe(true);
+    expect(review[0].evidence).toBe(E.printFor(review[0].winner === "A" ? "B" : "A"));
+  });
+
+  it("partidas normais da seed têm print do vencedor", () => {
+    const s = E.createInitialState(42, T0);
+    const ok = Object.values(s.matches).filter((m) => m.status === "COMPLETED");
+    expect(ok.every((m) => m.evidence === E.printFor(m.winner!))).toBe(true);
+  });
+
+  it("print automático do host mostra o vencedor sorteado", () => {
+    const { s, t } = inProgress();
+    const done = E.tick(E.accelerate(s, t), t + 20_000);
+    const m = E.currentMatch(done)!;
+    expect(m.evidence).toBe(E.printFor(m.rolledWinner!));
   });
 });
 
