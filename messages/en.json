@@ -369,7 +369,9 @@
       "proTitle": "PRO queue",
       "proText": "Queue with PRO players only and a vote on the ban format (MRC or IGNITE).",
       "academyTitle": "mosKa Academy",
-      "academyText": "The season's eligible Top 10 get access for the entire next season."
+      "academyText": "The season's eligible Top 10 get access for the entire next season.",
+      "top": "Season top 5",
+      "full": "See full ranking"
     },
     "focus": {
       "nextStep": "Next step",

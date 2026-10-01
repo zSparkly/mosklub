@@ -369,7 +369,9 @@
       "proTitle": "Fila PRO",
       "proText": "Fila só com jogadores PRO e voto do formato de ban (MRC ou IGNITE).",
       "academyTitle": "mosKa Academy",
-      "academyText": "Top 10 elegível da season ganha acesso durante toda a season seguinte."
+      "academyText": "Top 10 elegível da season ganha acesso durante toda a season seguinte.",
+      "top": "Top 5 da season",
+      "full": "Ver ranking completo"
     },
     "focus": {
       "nextStep": "Próximo passo",

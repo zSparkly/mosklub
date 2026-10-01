@@ -1,11 +1,15 @@
 "use client";
 
-import { Activity, Crown, GraduationCap, Hash, Lock, Trophy } from "lucide-react";
+import { Activity, ArrowRight, Crown, GraduationCap, Hash, Lock, Trophy } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { MatchCard } from "@/components/match/match-card";
 import { NextStepCard } from "@/components/match/next-step-card";
+import { TagList } from "@/components/match/tag-badge";
+import { Link } from "@/i18n/navigation";
+import { rankImg } from "@/lib/game-data";
 import { Separator } from "@/components/ui/separator";
 import { leaderboard, USER_ID } from "@/lib/sim/engine";
 import { cn } from "@/lib/utils";
@@ -57,9 +61,32 @@ export default function DashboardHome() {
 
       <NextStepCard />
 
-      <div className="grid gap-3 @2xl/main:grid-cols-2">
-        <SoonCard icon={Crown} title={t("proTitle")} text={t("proText")} />
-        <SoonCard icon={GraduationCap} title={t("academyTitle")} text={t("academyText")} />
+      <div className="grid gap-3 @4xl/main:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section className="border-border/70 bg-card/35 flex min-w-0 flex-col rounded-lg border">
+          <div className="border-border/60 flex items-center justify-between border-b px-3 py-2.5">
+            <h2 className="mk-section-title">{t("top")}</h2>
+            <Link href="/app/leaderboard" className="text-brand-400 hover:text-brand-300 inline-flex items-center gap-1 text-xs font-semibold">
+              {t("full")} <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+          <ol className="divide-border/40 flex flex-col divide-y">
+            {rows.slice(0, 5).map((r) => (
+              <li key={r.player.id} className={cn("flex min-w-0 items-center gap-2.5 px-3 py-2", r.player.id === USER_ID && "bg-primary/10")}>
+                <span className={cn("w-6 font-display text-sm font-bold tabular-nums", r.position <= 3 ? "text-brand-300" : "text-muted-foreground")}>{r.position}</span>
+                <Image src={rankImg(r.player.rank)} alt="" width={24} height={24} />
+                <Link href={`/app/profile/${r.player.id === USER_ID ? "me" : r.player.id}`} className="min-w-0 truncate text-sm font-medium hover:underline">
+                  {r.player.name}
+                </Link>
+                <TagList tags={r.player.tags} />
+                <span className="ml-auto text-sm font-semibold tabular-nums">{r.points}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <div className="grid gap-3">
+          <SoonCard icon={Crown} title={t("proTitle")} text={t("proText")} />
+          <SoonCard icon={GraduationCap} title={t("academyTitle")} text={t("academyText")} />
+        </div>
       </div>
 
       <Separator className="bg-border/60" />
