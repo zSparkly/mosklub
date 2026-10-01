@@ -42,7 +42,7 @@ export default async function LocaleLayout({
       signUpFallbackRedirectUrl={`${prefix}/app`}
     >
       <html lang={locale} className={fontVariables}>
-        <body className="min-h-screen">
+        <body className="min-h-screen overflow-x-clip">
           <NextIntlClientProvider>
             {children}
             <Toaster position="top-center" />

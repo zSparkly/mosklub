@@ -46,6 +46,10 @@
 }
 
 @theme inline {
+  --color-panel: var(--panel);
+  --color-chrome: var(--chrome);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-accent-glow: var(--accent-glow);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -1678,4 +1682,9 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@keyframes mk-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }

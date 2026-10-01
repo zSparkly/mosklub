@@ -21,7 +21,84 @@
     "title": "Entre no mosKlub",
     "subtitle": "Use seu e-mail ou o Discord."
   },
-  "landing": {},
+  "landing": {
+    "nav": {
+      "how": "Como funciona",
+      "leaderboard": "Leaderboard",
+      "academy": "Academy"
+    },
+    "cta": {
+      "play": "Começar a jogar",
+      "enter": "Entrar",
+      "open": "Abrir o hub",
+      "board": "Ver leaderboard"
+    },
+    "hero": {
+      "eyebrow": "Marvel Rivals · 6v6 competitivo",
+      "title": "mosKlub",
+      "subtitle": "O hub competitivo do time mosKa. Fila própria, times equilibrados pelo sistema e um ranking que reinicia a cada season.",
+      "pills": [
+        "Ready check anônimo",
+        "Veto de mapas",
+        "Season mensal",
+        "Moderação ativa"
+      ]
+    },
+    "how": {
+      "eyebrow": "Do clique ao ranking",
+      "title": "Como funciona",
+      "steps": {
+        "queue": {
+          "t": "Fila",
+          "d": "Você entra na fila e o sistema procura 11 jogadores na sua faixa de força."
+        },
+        "ready": {
+          "t": "Pronto",
+          "d": "Partida encontrada: 60 segundos pra confirmar, sem ver quem são os outros."
+        },
+        "veto": {
+          "t": "Veto",
+          "d": "3 mapas sorteados. Cada time veta um, o que sobrar é o mapa."
+        },
+        "match": {
+          "t": "Partida",
+          "d": "Sala com chat e código do lobby. Resultado liberado a partir de 6 minutos."
+        },
+        "points": {
+          "t": "Pontos",
+          "d": "Voto do lobby + print. Ganhar de time mais forte vale mais."
+        }
+      }
+    },
+    "board": {
+      "eyebrow": "Season 1",
+      "title": "Quem está no topo",
+      "cta": "Ver ranking completo",
+      "pts": "pts"
+    },
+    "achievements": {
+      "eyebrow": "Feito por quem compete",
+      "title": "Time mosKa",
+      "items": [
+        "Top 16 MRC",
+        "CBMR · Season 9/10",
+        "TK Champs",
+        "Bicampeão Protocolo Rivals S8 e S9"
+      ]
+    },
+    "academy": {
+      "title": "mosKa Academy",
+      "text": "O curso dos jogadores da mosKa. O Top 10 de cada season ganha acesso durante toda a season seguinte."
+    },
+    "final": {
+      "title": "Sua próxima partida começa aqui.",
+      "text": "Conecte o Discord, vincule seu ID e entre na fila."
+    },
+    "footer": {
+      "rights": "© 2026 mosKa E-sports",
+      "unofficial": "Projeto da comunidade, sem vínculo com a NetEase ou a Marvel."
+    }
+  },
   "onboarding": {},
   "dashboard": {},
   "queue": {},
