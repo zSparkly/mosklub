@@ -4,7 +4,9 @@ import { AppHeader } from "@/components/shell/app-header";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { Director } from "@/components/shell/director";
 import { HydrationGate } from "@/components/shell/hydration-gate";
+import { ReadyCheckModal } from "@/components/match/ready-check-modal";
 import { NoticeBell } from "@/components/shell/notice-bell";
+import { NoticeToaster } from "@/components/shell/notice-toaster";
 import { OnboardedGate } from "@/components/shell/onboarded-gate";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -41,6 +43,8 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
             </div>
           </SidebarInset>
           <Director />
+          <ReadyCheckModal />
+          <NoticeToaster />
         </SidebarProvider>
       </OnboardedGate>
     </HydrationGate>
