@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "title": "mosKlub · competitive Marvel Rivals hub",
+    "description": "Own queue, automatic matchmaking, map veto and seasonal leaderboard. Built by team mosKa."
+  },
+  "common": {
+    "language": "Language",
+    "comingSoon": "Coming soon",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "back": "Back",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "teamA": "Team A",
+    "teamB": "Team B",
+    "points": "points",
+    "seconds": "{n}s"
+  },
+  "auth": {
+    "title": "Join mosKlub",
+    "subtitle": "Use your e-mail or Discord."
+  },
+  "landing": {},
+  "onboarding": {},
+  "dashboard": {},
+  "queue": {},
+  "ready": {},
+  "veto": {},
+  "room": {},
+  "result": {},
+  "leaderboard": {},
+  "profile": {},
+  "mod": {},
+  "demo": {},
+  "bots": {}
+}

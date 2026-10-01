@@ -1,6 +1,24 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ClerkProvider } from "@clerk/nextjs";
+import { ptBR, enUS } from "@clerk/localizations";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Toaster } from "@/components/ui/sonner";
+import { routing } from "@/i18n/routing";
+import { clerkAppearance } from "@/lib/clerk-appearance";
 import { fontVariables } from "@/lib/fonts";
 import "../globals.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return { title: t("title"), description: t("description") };
+}
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export default async function LocaleLayout({
   children,
@@ -10,9 +28,27 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+
   return (
-    <html lang={locale} className={fontVariables}>
-      <body className="min-h-screen">{children}</body>
-    </html>
+    <ClerkProvider
+      appearance={clerkAppearance}
+      localization={locale === "en" ? enUS : ptBR}
+      signInUrl={`${prefix}/sign-in`}
+      signUpUrl={`${prefix}/sign-up`}
+      signInFallbackRedirectUrl={`${prefix}/app`}
+      signUpFallbackRedirectUrl={`${prefix}/app`}
+    >
+      <html lang={locale} className={fontVariables}>
+        <body className="min-h-screen">
+          <NextIntlClientProvider>
+            {children}
+            <Toaster position="top-center" />
+          </NextIntlClientProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

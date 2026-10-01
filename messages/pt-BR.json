@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "title": "mosKlub · hub competitivo de Marvel Rivals",
+    "description": "Fila própria, matchmaking automático, veto de mapas e leaderboard por season. Criado pelo time mosKa."
+  },
+  "common": {
+    "language": "Idioma",
+    "comingSoon": "Em breve",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "teamA": "Time A",
+    "teamB": "Time B",
+    "points": "pontos",
+    "seconds": "{n}s"
+  },
+  "auth": {
+    "title": "Entre no mosKlub",
+    "subtitle": "Use seu e-mail ou o Discord."
+  },
+  "landing": {},
+  "onboarding": {},
+  "dashboard": {},
+  "queue": {},
+  "ready": {},
+  "veto": {},
+  "room": {},
+  "result": {},
+  "leaderboard": {},
+  "profile": {},
+  "mod": {},
+  "demo": {},
+  "bots": {}
+}
