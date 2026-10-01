@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { fontVariables } from "@/lib/fonts";
+import "../globals.css";
 
 export default async function LocaleLayout({
   children,
@@ -9,8 +11,8 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   return (
-    <html lang={locale}>
-      <body>{children}</body>
+    <html lang={locale} className={fontVariables}>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }
