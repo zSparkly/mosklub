@@ -13,7 +13,7 @@ export function Logo({ size = 36, withText = true, className }: { size?: number;
         priority
       />
       {withText ? (
-        <span className="text-chrome font-brand text-xl font-bold italic tracking-tight" style={{ fontSize: size * 0.6 }}>
+        <span className="text-foreground font-brand text-xl font-bold italic tracking-tight" style={{ fontSize: size * 0.6 }}>
           mosKlub
         </span>
       ) : null}

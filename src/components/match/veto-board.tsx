@@ -45,7 +45,7 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
       </div>
 
       <div className={cn("flex items-center gap-2 text-sm font-semibold", myTurn ? "text-brand-300" : "text-muted-foreground")} role="status" aria-live="polite">
-        <span className={cn("size-2 rounded-full", myTurn ? "bg-primary animate-pulse" : "bg-ink-faint")} aria-hidden />
+        <span className={cn("size-2 rounded-full", myTurn ? "bg-primary" : "bg-ink-faint")} aria-hidden />
         {turnLabel}
       </div>
 
@@ -64,9 +64,9 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
               layout={!reduceMotion}
               className={cn(
                 "group relative isolate flex aspect-[16/10] min-w-0 flex-col justify-end overflow-hidden rounded-lg border text-left transition-[border-color,box-shadow,transform] duration-200",
-                canVeto && "border-border hover:border-primary/70 hover:-translate-y-0.5 hover:shadow-glow cursor-pointer",
+                canVeto && "border-border hover:border-primary/70 hover:-translate-y-0.5 cursor-pointer",
                 !canVeto && !picked && "border-border/60",
-                picked && "border-primary shadow-[0_0_40px_-12px_rgba(224,0,0,0.8)]",
+                picked && "border-primary ring-1 ring-primary",
               )}
             >
               <Image

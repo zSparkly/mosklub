@@ -40,7 +40,6 @@ export function ResultBanner({ s, m }: { s: DemoState; m: Match }) {
         kind === "win" ? "border-success/40 bg-success/[.06]" : kind === "loss" ? "border-primary/40 bg-primary/[.07]" : "border-border/70 bg-card/35",
       )}
     >
-      <div className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-current opacity-[.06] blur-3xl" aria-hidden />
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
           <span className={cn("grid size-14 shrink-0 place-items-center rounded-full border", kind === "win" ? "border-success/40 text-success" : "border-primary/40 text-brand-300")}>

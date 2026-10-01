@@ -27,7 +27,7 @@ export function FaqAccordion({
             className={[
               "overflow-hidden rounded-card transition-colors duration-200",
               itemClassName,
-              isOpen ? "border-brand-500/45 shadow-[0_0_26px_-12px_rgba(224,0,0,.7)]" : "",
+              isOpen ? "border-brand-500/45" : "",
             ].join(" ")}
           >
             <button

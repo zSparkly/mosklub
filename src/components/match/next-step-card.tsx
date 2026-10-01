@@ -46,7 +46,7 @@ export function NextStepCard() {
           {m ? <MatchStatusBadge status={m.status} /> : null}
           {state === "queue" ? (
             <span className="text-foreground inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
-              <span className="bg-primary size-1.5 animate-pulse rounded-full" aria-hidden />
+              <span className="bg-primary size-1.5 rounded-full" aria-hidden />
               {mmss(elapsed)}
             </span>
           ) : null}

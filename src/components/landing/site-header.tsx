@@ -41,7 +41,7 @@ export async function SiteHeader() {
           )}
           <Link
             href={userId ? "/app" : "/sign-up"}
-            className="inline-flex h-11 items-center gap-1.5 rounded-card bg-primary px-4 font-display text-sm font-bold text-white shadow-glow transition hover:bg-brand-400"
+            className="inline-flex h-11 items-center gap-1.5 rounded-card bg-primary px-4 font-display text-sm font-bold text-white transition hover:bg-brand-400"
           >
             {userId ? t("open") : t("play")}
             <ArrowUpRight className="h-4 w-4" aria-hidden />

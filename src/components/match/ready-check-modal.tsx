@@ -57,10 +57,9 @@ export function ReadyCheckModal() {
         showCloseButton={false}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
-        className="border-primary/40 bg-surface-2 overflow-hidden rounded-panel p-0 shadow-[0_0_80px_-20px_rgba(224,0,0,0.6)] sm:max-w-md"
+        className="border-primary/40 bg-surface-2 overflow-hidden rounded-panel p-0 shadow-2xl shadow-black/70 sm:max-w-md"
       >
         <div className="relative flex flex-col items-center gap-5 px-6 pt-7 pb-6 text-center">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgba(224,0,0,0.35),transparent_70%)]" aria-hidden />
           <div className="relative">
             <DialogTitle className="font-display text-2xl font-bold uppercase">{t("found")}</DialogTitle>
             <DialogDescription className="text-muted-foreground mt-1 text-sm">{t("subtitle")}</DialogDescription>
@@ -96,7 +95,7 @@ export function ReadyCheckModal() {
                   transition={{ duration: 0.35 }}
                   className={cn(
                     "grid size-11 place-items-center rounded-md border transition-colors duration-300",
-                    lit ? "border-primary/70 bg-primary/20 text-brand-300 shadow-glow" : "border-line bg-white/4 text-ink-faint",
+                    lit ? "border-primary/70 bg-primary/20 text-brand-300" : "border-line bg-white/4 text-ink-faint",
                   )}
                 >
                   {lit ? <Check className="size-5" /> : <User className="size-5" />}

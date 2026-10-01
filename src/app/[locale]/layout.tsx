@@ -46,6 +46,8 @@ export default async function LocaleLayout({
           <NextIntlClientProvider>
             {children}
             <Toaster position="top-center" />
+            {/* Só em dev: esconde o aviso "Configure your application" do Clerk keyless. */}
+            {process.env.NODE_ENV !== "production" ? <style>{"#clerk-components > [class^=\"cl-internal\"] { display: none; }"}</style> : null}
           </NextIntlClientProvider>
         </body>
       </html>

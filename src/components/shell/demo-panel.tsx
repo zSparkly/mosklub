@@ -70,13 +70,13 @@ export function DemoPanel() {
           <button
             type="button"
             onClick={dismissHint}
-            className="border-primary/40 bg-surface-2 max-w-64 rounded-lg border px-3 py-2 text-left text-xs shadow-xl shadow-black/60 animate-in fade-in slide-in-from-bottom-2"
+            className="border-primary/40 bg-surface-2 max-w-64 rounded-lg border px-3 py-2 text-left text-xs shadow-xl shadow-black/60 "
           >
             {t("hint")}
           </button>
         ) : null}
         <SheetTrigger asChild>
-          <Button className="h-11 gap-2 rounded-full px-4 shadow-glow">
+          <Button className="h-11 gap-2 rounded-full px-4 shadow-lg shadow-black/50">
             <FlaskConical className="size-4" aria-hidden /> {t("button")}
           </Button>
         </SheetTrigger>

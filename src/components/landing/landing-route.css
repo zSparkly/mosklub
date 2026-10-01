@@ -135,13 +135,13 @@ body:has(.mk-landing) {
   border-color: #e00000;
   color: #fff;
   background: #e00000;
-  box-shadow: 0 16px 42px -24px rgba(224, 32, 57, 0.95);
+  box-shadow: 0 16px 42px -24px rgba(224, 0, 0, 0.95);
 }
 
 .mk-route-button-primary:hover {
   border-color: #ff5a5a;
   background: #b00000;
-  box-shadow: 0 20px 46px -22px rgba(224, 32, 57, 0.9);
+  box-shadow: 0 20px 46px -22px rgba(224, 0, 0, 0.9);
 }
 
 .mk-route-button-primary:active {
@@ -229,7 +229,7 @@ body:has(.mk-landing) .mk-header-sign-in {
   padding: 0.65rem 1rem;
   color: #fff;
   background: #e00000;
-  box-shadow: 0 14px 34px -22px rgba(224, 32, 57, 0.9);
+  box-shadow: 0 14px 34px -22px rgba(224, 0, 0, 0.9);
   font-family: var(--font-display), ui-sans-serif, sans-serif;
   font-size: 0.8125rem;
   font-variation-settings: "wdth" 108;
@@ -248,7 +248,7 @@ body:has(.mk-landing) .mk-header-sign-in {
 .mk-game-picker[open] > summary {
   border-color: #ff5a5a;
   background: #b00000;
-  box-shadow: 0 18px 38px -22px rgba(224, 32, 57, 0.92);
+  box-shadow: 0 18px 38px -22px rgba(224, 0, 0, 0.92);
 }
 
 .mk-game-picker-icon,
@@ -3201,7 +3201,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 78% 8%,
-      rgba(224, 32, 57, 0.11),
+      rgba(224, 0, 0, 0.11),
       transparent 26rem
     ),
     radial-gradient(
@@ -3242,7 +3242,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   border: 0;
   border-radius: 50%;
   background: #e00000;
-  box-shadow: 0 0 0 0.28rem rgba(224, 0, 0, 0.1);
+  box-shadow: none;
   transform: none;
 }
 
@@ -4022,7 +4022,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   border-radius: 50%;
   content: "";
   background: #e00000;
-  box-shadow: 0 0 0 0.28rem rgba(224, 0, 0, 0.1);
+  box-shadow: none;
 }
 
 .mk-final h2,
@@ -4123,7 +4123,7 @@ body:has(.mk-landing) .mk-footer-copyright {
     rgba(224, 0, 0, 0.2),
     rgba(255, 255, 255, 0.025)
   );
-  box-shadow: 0 22px 56px -35px rgba(224, 0, 0, 0.9);
+  box-shadow: none;
 }
 
 .mk-rule-active-icon svg {
@@ -4288,7 +4288,7 @@ body:has(.mk-landing) .mk-footer-copyright {
 
 .mk-reward-value > p,
 .mk-reward-live {
-  color: #f06474;
+  color: #ff5a5a;
 }
 
 .mk-reward h2 {

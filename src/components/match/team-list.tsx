@@ -32,7 +32,7 @@ export function TeamList({
     <section
       className={cn(
         "border-border/70 bg-card/35 flex min-w-0 flex-col overflow-hidden rounded-lg border",
-        highlight && "border-primary/50 shadow-[0_0_30px_-16px_rgba(224,0,0,0.7)]",
+        highlight && "border-primary/50",
       )}
       aria-label={team === "A" ? c("teamA") : c("teamB")}
     >

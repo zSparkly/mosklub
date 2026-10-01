@@ -126,7 +126,7 @@ function RankPreview() {
         <button type="button" tabIndex={-1} className="mk-tour-rank-field" data-active="false" aria-pressed={false}>
           <span>{t("target")}</span>
           <motion.span key={score} layout transition={transition} className="grid size-[104px] place-items-center">
-            <span className="font-display text-4xl font-bold italic tnum text-chrome">{score}</span>
+            <span className="font-display text-4xl font-bold tnum text-foreground">{score}</span>
           </motion.span>
           <strong>{t("calibration", { rank: Math.round(w * 100), points: Math.round((1 - w) * 100) })}</strong>
         </button>

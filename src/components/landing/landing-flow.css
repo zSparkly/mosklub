@@ -245,7 +245,7 @@ body:has(.mk-landing) .mk-rule-active h3 {
 }
 
 .mk-hero-reward small {
-  color: #f06474;
+  color: #ff5a5a;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.58rem;
   font-weight: 700;
@@ -1391,7 +1391,7 @@ body:has(.mk-landing) .mk-planner-tool {
 .mk-rule-active-icon svg {
   width: 1.05rem;
   height: 1.05rem;
-  color: #f06474;
+  color: #ff5a5a;
 }
 
 .mk-rule-active h3 {
@@ -1591,9 +1591,7 @@ body:has(.mk-landing) .mk-planner-tool {
       transparent 23rem
     ),
     #0d121a;
-  box-shadow:
-    0 64px 150px -96px #000,
-    0 28px 100px -84px rgba(224, 0, 0, 0.7);
+  box-shadow: 0 64px 150px -96px #000;
 }
 
 .mk-reward-band::before {
@@ -1665,7 +1663,7 @@ body:has(.mk-landing) .mk-planner-tool {
 
 .mk-reward-cycle-head p {
   margin: 0;
-  color: #f06474;
+  color: #ff5a5a;
 }
 
 .mk-reward-cycle-path {
@@ -1752,7 +1750,7 @@ body:has(.mk-landing) .mk-planner-tool {
   height: 2.75rem;
   place-items: center;
   border-radius: 0.9rem;
-  color: #f06474;
+  color: #ff5a5a;
   background: rgba(224, 0, 0, 0.11);
 }
 
@@ -2468,23 +2466,17 @@ body:has(.mk-landing) .mk-game-picker > summary {
 
 body:has(.mk-landing) .mk-route-button-primary,
 body:has(.mk-landing) .mk-game-picker > summary {
-  border-color: rgba(255, 92, 111, 0.72);
-  background: linear-gradient(180deg, #ef2945, #d91c37);
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.2),
-    inset 0 -1px rgba(113, 5, 24, 0.45),
-    0 18px 42px -24px rgba(224, 0, 0, 0.78);
+  border-color: rgba(255, 90, 90, 0.72);
+  background: #e00000;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.2), inset 0 -1px rgba(113, 5, 24, 0.45);
 }
 
 body:has(.mk-landing) .mk-route-button-primary:hover,
 body:has(.mk-landing) .mk-game-picker > summary:hover,
 body:has(.mk-landing) .mk-game-picker[open] > summary {
   border-color: rgba(255, 124, 138, 0.9);
-  background: linear-gradient(180deg, #f43a54, #e2203d);
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.24),
-    inset 0 -1px rgba(113, 5, 24, 0.4),
-    0 22px 48px -22px rgba(224, 0, 0, 0.82);
+  background: #f01414;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.24), inset 0 -1px rgba(113, 5, 24, 0.4);
   transform: translateY(-2px);
 }
 
@@ -2567,15 +2559,13 @@ body:has(.mk-landing) .mk-tour-configure .mk-tour-primary-action:hover {
 }
 
 body:has(.mk-landing) .mk-tour-primary-action-brand {
-  border-color: rgba(255, 92, 111, 0.58);
+  border-color: rgba(255, 90, 90, 0.58);
   background: linear-gradient(
     180deg,
     rgba(224, 0, 0, 0.22),
     rgba(224, 0, 0, 0.1)
   );
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.08),
-    0 18px 38px -30px rgba(224, 0, 0, 0.56);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
 }
 
 
@@ -3061,7 +3051,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 }
 
 .mk-hero-route li:nth-child(2) > span {
-  border-color: rgba(240, 100, 116, 0.64);
+  border-color: rgba(240, 90, 90, 0.64);
   background: #e00000;
 }
 
@@ -3249,7 +3239,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
   inset: 0;
   border-radius: inherit;
   background: #e00000;
-  box-shadow: 0 0 1.5rem -0.65rem rgba(224, 0, 0, 0.85);
+  box-shadow: none;
 }
 
 .mk-how-chapter[aria-pressed="true"] .mk-how-chapter-index {
@@ -3518,7 +3508,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
   opacity: 0.72;
   background: linear-gradient(
     90deg,
-    #ff667a,
+    #ff6464,
     rgba(255, 255, 255, 0.54),
     #f0f0f0
   );
@@ -3582,7 +3572,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 .mk-landing .mk-rule-switcher > button[aria-pressed="true"] {
   background: linear-gradient(
     90deg,
-    rgba(255, 102, 122, 0.16),
+    rgba(255, 100, 100, 0.16),
     rgba(240, 240, 240, 0.035)
   );
 }
@@ -3611,8 +3601,8 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 }
 
 .mk-landing .mk-rule-switcher-active {
-  background: #ff667a;
-  box-shadow: 0 0 1.25rem rgba(255, 102, 122, 0.4);
+  background: #ff6464;
+  box-shadow: 0 0 1.25rem rgba(255, 100, 100, 0.4);
 }
 
 .mk-rule-rail-progress {
@@ -4296,7 +4286,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 .mk-reward-explanation > span,
 .mk-reward-ledger-head small,
 .mk-reward-summary > div > p {
-  color: #f06474;
+  color: #ff5a5a;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.58rem;
   font-weight: 720;
@@ -4423,7 +4413,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 .mk-reward-step-track button[aria-selected="true"] .mk-reward-step-node {
   border-color: #e00000;
   color: #fff;
-  background: #b5162d;
+  background: #a80000;
 }
 
 .mk-reward-step-track button small {
@@ -4522,7 +4512,7 @@ body:has(.mk-landing) .mk-rank-room-open:hover {
 }
 
 .mk-reward-next:hover {
-  background: #b5162d;
+  background: #a80000;
 }
 
 .mk-reward-next svg {
@@ -4851,8 +4841,8 @@ body:has(.mk-landing) {
   --mk-refine-muted: #9da5b5;
   --mk-refine-faint: #727b8c;
   --mk-refine-crimson: #e00000;
-  --mk-refine-crimson-deep: #a9182d;
-  --mk-refine-crimson-light: #f06474;
+  --mk-refine-crimson-deep: #a00000;
+  --mk-refine-crimson-light: #ff5a5a;
   --mk-refine-crimson-muted: #c4aeb4;
   --mk-refine-crimson-note: #c6a6ae;
   --mk-refine-cyan: #f0f0f0;
@@ -4864,7 +4854,7 @@ body:has(.mk-landing) {
   --mk-refine-shade-top: rgba(7, 8, 13, 0.08);
   --mk-refine-shade-bottom: rgba(7, 8, 13, 0.94);
   --mk-refine-crimson-line: rgba(224, 0, 0, 0.38);
-  --mk-refine-crimson-field: rgba(169, 24, 45, 0.42);
+  --mk-refine-crimson-field: rgba(168, 0, 0, 0.42);
   --mk-refine-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --mk-directory-max: 112rem;
 }

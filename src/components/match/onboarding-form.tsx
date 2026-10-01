@@ -105,7 +105,7 @@ export function OnboardingForm() {
         {step === 2 && found && (
           <motion.div key="s2" {...slide} className="mt-3 flex flex-col gap-5">
             <h1 className="text-2xl font-bold">{t("found")}</h1>
-            <div className="flex items-center gap-4 rounded-card border border-primary/50 bg-primary/10 p-4 shadow-glow">
+            <div className="flex items-center gap-4 rounded-card border border-primary/50 bg-primary/10 p-4">
               <RankBadge rank={found.rank} size={56} />
               <div>
                 <p className="text-xs text-muted-foreground">{t("officialName")}</p>

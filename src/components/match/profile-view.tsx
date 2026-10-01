@@ -35,7 +35,6 @@ export function ProfileView({ s, id }: { s: DemoState; id: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
       <section className="border-border/70 bg-card/35 relative overflow-hidden rounded-lg border p-4 md:p-6">
-        <div className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
           <div className="bg-(--dash-s3) ring-border grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl ring-1">
             {avatar ? (
