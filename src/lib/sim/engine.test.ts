@@ -111,6 +111,12 @@ describe("partida", () => {
     expect(Object.values(m.deltas!).reduce((a, b) => a + b, 0)).toBe(0);
   });
 
+  it("bots mandam gg quando a partida fecha", () => {
+    const { s, t } = inProgress();
+    const done = E.tick(E.accelerate(s, t), t + 20_000);
+    expect(E.currentMatch(done)!.chat.some((c) => c.key === "gg")).toBe(true);
+  });
+
   it("cancelamento 8/12 cancela sem pontos", () => {
     const { s, t } = inProgress();
     const c = E.tick(E.requestCancel(s, t), t + 15_000);

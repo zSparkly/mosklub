@@ -223,8 +223,9 @@ function completeMatch(s: DemoState, m: Match, winner: Team, now: number): DemoS
   for (const pid of m.teams[loser]) deltas[pid] = d.loss;
   const players = { ...s.players };
   for (const pid of m.playerIds) players[pid] = { ...players[pid], matchesPlayed: players[pid].matchesPlayed + 1 };
-  const gg = { at: now + 2_000, authorId: m.teams[winner].find(isBot) ?? m.playerIds.find(isBot)!, key: "gg" };
-  const done: Match = { ...m, status: "COMPLETED", winner, deltas, finishedAt: now, botChat: [...m.botChat, gg] };
+  // O relógio só emite chat de partida ativa, então o gg entra direto no chat.
+  const gg = { id: `${m.id}:gg`, authorId: m.teams[winner].find(isBot) ?? m.playerIds.find(isBot)!, key: "gg", at: now };
+  const done: Match = { ...m, status: "COMPLETED", winner, deltas, finishedAt: now, chat: [...m.chat, gg] };
   return { ...putMatch(s, done), players, user: players[USER_ID] ?? s.user, txs: applyMatch(s.txs, m.id, deltas, now) };
 }
 

@@ -1402,9 +1402,9 @@
 
   .mk-dashboard-shell {
     
-    --dash-s1: #0d0d15;
-    --dash-s2: #13131d;
-    --dash-s3: #1a1b26;
+    --dash-s1: #0e0909;
+    --dash-s2: #150c0d;
+    --dash-s3: #1e1112;
 
     
     --dash-divider: rgb(255 255 255 / 0.06);
