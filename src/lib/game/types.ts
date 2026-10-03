@@ -1,0 +1,85 @@
+import type { RankSlug } from "@/lib/game-data";
+
+export type Team = "A" | "B";
+export type Tag = "PRO" | "MSK";
+export type PlayerRole = "SUP" | "DPS" | "TANK" | "FLEX";
+export type MatchStatus =
+  | "READY_CHECK"
+  | "MAP_VETO"
+  | "LOBBY_CREATING"
+  | "IN_PROGRESS"
+  | "CANCELLED"
+  | "COMPLETED"
+  | "UNDER_REVIEW"
+  | "INVALIDATED";
+
+export const ACTIVE_STATUSES: MatchStatus[] = ["READY_CHECK", "MAP_VETO", "LOBBY_CREATING", "IN_PROGRESS"];
+export const isActive = (s: MatchStatus) => ACTIVE_STATUSES.includes(s);
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  nickname: string | null;
+  rank: RankSlug;
+  tags: Tag[];
+  playRole: PlayerRole;
+  favoriteHeroes: string[];
+}
+
+export interface LiveMatch {
+  id: string;
+  seasonId: number;
+  status: MatchStatus;
+  createdAt: number;
+  lockMs: number;
+  playerIds: string[];
+  teams: Record<Team, string[]>;
+  strength: Record<Team, number>;
+  readyIds: string[];
+  readyDeadline: number;
+  maps: string[];
+  vetoes: { map: string; team: Team; by: string | null }[];
+  vetoTurn: Team;
+  vetoDeadline: number | null;
+  selectedMap: string | null;
+  hostId: string | null;
+  lobbyCode: string | null;
+  lobbyDeadline: number | null;
+  startedAt: number | null;
+  cancelYes: string[];
+  resultVotes: Record<string, Team>;
+  evidence: string | null;
+  winner: Team | null;
+  deltas: Record<string, number> | null;
+  reviewReason: "split" | "timeout" | null;
+  finishedAt: number | null;
+}
+
+export interface MatchView extends LiveMatch {
+  readyCount: number;
+  voteCount: Record<Team, number>;
+}
+
+export interface ChatLine {
+  id: number;
+  playerId: string;
+  text: string;
+  at: number;
+}
+
+export interface LiveState {
+  now: number;
+  me: { id: string; points: number | null; cooldownUntil: number };
+  queue: { joinedAt: number; size: number } | null;
+  match: MatchView | null;
+  players: Record<string, PublicPlayer>;
+}
+
+export interface LeaderRow {
+  player: PublicPlayer;
+  points: number;
+  wins: number;
+  losses: number;
+  position: number;
+  rewardEligible: boolean;
+}

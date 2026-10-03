@@ -1,0 +1,137 @@
+import { randomUUID } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { mkdir, stat, writeFile } from "node:fs/promises";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { join } from "node:path";
+import type { PrismaClient } from "@prisma/client";
+import sharp from "sharp";
+import { Server, type Socket } from "socket.io";
+import type { Verify } from "./auth";
+import { Hub } from "./hub";
+
+export const MAX_UPLOAD = 5 * 1024 * 1024;
+const FILE = /^[0-9a-f-]{36}\.webp$/;
+
+const send = (res: ServerResponse, status: number, body: unknown) => {
+  res.writeHead(status, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+
+/** Lê até `max` bytes; acima disso drena sem guardar e devolve null. */
+async function readBody(req: IncomingMessage, max: number) {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const c of req as AsyncIterable<Buffer>) {
+    size += c.length;
+    if (size <= max) chunks.push(c);
+  }
+  return size > max ? null : Buffer.concat(chunks);
+}
+
+/** Handler de socket nunca derruba o processo: erro vira log. */
+const safe =
+  <A extends unknown[]>(fn: (...a: A) => unknown) =>
+  (...a: A) =>
+    void Promise.resolve()
+      .then(() => fn(...a))
+      .catch((e) => console.error("[game] socket", e));
+
+export function createGameServer(o: {
+  db: PrismaClient;
+  verify: Verify;
+  uploadDir: string;
+  corsOrigin?: string;
+  lockMs?: number;
+  now?: () => number;
+}) {
+  const now = o.now ?? Date.now;
+  // `io` é declarado mais abaixo; o hub só emite depois que alguém conecta.
+  const hub = new Hub(o.db, (pid, ev, payload) => io.to(`p:${pid}`).emit(ev, payload), o.lockMs);
+
+  async function upload(req: IncomingMessage, res: ServerResponse) {
+    const pid = await o.verify((req.headers.authorization ?? "").replace(/^Bearer /, ""));
+    if (!pid) return send(res, 401, { error: "unauthorized" });
+    if (!hub.canUpload(pid, now())) return send(res, 409, { error: "not_allowed" });
+    const body = await readBody(req, MAX_UPLOAD);
+    if (!body) return send(res, 413, { error: "too_large" });
+    let webp: Buffer;
+    try {
+      webp = await sharp(body, { limitInputPixels: 25_000_000 }).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    } catch {
+      return send(res, 415, { error: "not_image" });
+    }
+    const key = `${randomUUID()}.webp`;
+    await mkdir(o.uploadDir, { recursive: true });
+    await writeFile(join(o.uploadDir, key), webp);
+    hub.evidence(pid, now(), key);
+    send(res, 201, { key });
+  }
+
+  async function route(req: IncomingMessage, res: ServerResponse) {
+    const path = new URL(req.url ?? "/", "http://x").pathname;
+    if (req.method === "GET" && path === "/rt/health") return send(res, 200, { ok: true });
+    if (req.method === "POST" && path === "/rt/evidence") return upload(req, res);
+    const file = path.startsWith("/rt/evidence/") ? path.slice("/rt/evidence/".length) : "";
+    if (req.method === "GET" && FILE.test(file)) {
+      const full = join(o.uploadDir, file);
+      if (!(await stat(full).catch(() => null))) return send(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": "image/webp", "cache-control": "public, max-age=86400, immutable" });
+      return pipeline(createReadStream(full), res).catch(() => res.destroy());
+    }
+    send(res, 404, { error: "not_found" });
+  }
+
+  const http = createServer((req, res) => {
+    route(req, res).catch((e) => {
+      console.error("[game] http", e);
+      if (!res.headersSent) send(res, 500, { error: "internal" });
+    });
+  });
+  const io = new Server(http, { path: "/rt/socket.io", cors: o.corsOrigin ? { origin: o.corsOrigin } : undefined });
+
+  io.use((socket, next) => {
+    o.verify(String(socket.handshake.auth?.token ?? ""))
+      .then((pid) => {
+        if (!pid) return next(new Error("unauthorized"));
+        socket.data.pid = pid;
+        next();
+      })
+      .catch(() => next(new Error("unauthorized")));
+  });
+
+  io.on(
+    "connection",
+    safe(async (socket: Socket) => {
+      const pid: string = socket.data.pid;
+      await socket.join(`p:${pid}`);
+      hub.setOnline(pid, true);
+      socket.on(
+        "queue:join",
+        safe(async (ack?: unknown) => {
+          const error = await hub.join(pid, now()).catch(() => "offline");
+          if (typeof ack === "function") ack({ error });
+        }),
+      );
+      socket.on("queue:leave", safe(() => hub.leave(pid, now())));
+      socket.on("match:accept", safe(() => hub.accept(pid, now())));
+      socket.on("match:veto", safe((map: unknown) => typeof map === "string" && hub.veto(pid, now(), map)));
+      socket.on("match:code", safe((code: unknown) => typeof code === "string" && hub.code(pid, now(), code)));
+      socket.on("match:cancel", safe(() => hub.cancel(pid, now())));
+      socket.on("match:vote", safe((team: unknown) => (team === "A" || team === "B") && hub.vote(pid, now(), team)));
+      socket.on("match:chat", safe((text: unknown) => typeof text === "string" && hub.chat(pid, now(), text)));
+      socket.on(
+        "disconnect",
+        safe(async () => {
+          if ((await io.in(`p:${pid}`).fetchSockets()).length > 0) return;
+          hub.setOnline(pid, false);
+          hub.leave(pid, now());
+        }),
+      );
+      hub.push(pid, now());
+      socket.emit("chat:history", await hub.history(pid));
+    }),
+  );
+
+  return { http, io, hub };
+}

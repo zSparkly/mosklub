@@ -1,0 +1,148 @@
+import type { Player, PrismaClient } from "@prisma/client";
+import type { RankSlug } from "@/lib/game-data";
+import { rankRows } from "@/lib/game/ranking";
+import type { ChatLine, LeaderRow, LiveMatch, PlayerRole, PublicPlayer, Tag, Team } from "@/lib/game/types";
+import { BASE_POINTS } from "./ledger";
+import { publicView } from "@/lib/game/view";
+import { fromRow } from "./matches";
+
+export type ModInfo = { by: string | null; reason: string | null; at: number | null };
+export type HistoryRow = { match: LiveMatch; team: Team; mod: ModInfo };
+type ModCols = { modById: string | null; modReason: string | null; modAt: Date | null };
+type Seated = { seats: { playerId: string; player: Player }[] };
+
+export const toPublic = (p: Player): PublicPlayer => ({
+  id: p.id,
+  name: p.name,
+  nickname: p.nickname,
+  rank: p.rank as RankSlug,
+  tags: p.tags as Tag[],
+  playRole: p.playRole as PlayerRole,
+  favoriteHeroes: p.favoriteHeroes,
+});
+const modOf = (r: ModCols): ModInfo => ({ by: r.modById, reason: r.modReason, at: r.modAt?.getTime() ?? null });
+const peopleOf = (rows: Seated[]) => Object.fromEntries(rows.flatMap((r) => r.seats.map((s) => [s.playerId, toPublic(s.player)])));
+const withSeats = { seats: { include: { player: true } } } as const;
+
+export const currentSeason = (db: PrismaClient) => db.season.findFirstOrThrow({ where: { endedAt: null }, orderBy: { id: "desc" } });
+
+// ponytail: agrega em memória; vira view materializada se uma season passar de ~50k partidas.
+export async function leaderboard(db: PrismaClient, seasonId: number): Promise<LeaderRow[]> {
+  const [sums, seats] = await Promise.all([
+    db.pointTx.groupBy({ by: ["playerId"], where: { seasonId }, _sum: { amount: true } }),
+    db.matchPlayer.findMany({
+      where: { match: { seasonId, status: "COMPLETED" } },
+      select: { playerId: true, team: true, match: { select: { winner: true } } },
+    }),
+  ]);
+  const players = await db.player.findMany({ where: { id: { in: sums.map((s) => s.playerId) } } });
+  const sum = new Map(sums.map((s) => [s.playerId, s._sum.amount ?? 0]));
+  const wl = new Map<string, { wins: number; losses: number }>();
+  for (const s of seats) {
+    const r = wl.get(s.playerId) ?? { wins: 0, losses: 0 };
+    if (s.match.winner === s.team) r.wins++;
+    else r.losses++;
+    wl.set(s.playerId, r);
+  }
+  return rankRows(players.map((p) => ({ player: toPublic(p), points: BASE_POINTS + (sum.get(p.id) ?? 0), ...(wl.get(p.id) ?? { wins: 0, losses: 0 }) })));
+}
+
+export async function closedSeasons(db: PrismaClient) {
+  const seasons = await db.season.findMany({
+    where: { endedAt: { not: null } },
+    orderBy: { id: "desc" },
+    include: { results: { include: { player: true }, orderBy: { position: "asc" } } },
+  });
+  return seasons.map((s) => ({
+    id: s.id,
+    name: s.name,
+    rows: s.results.map(
+      (r): LeaderRow => ({
+        player: toPublic(r.player),
+        points: r.points,
+        wins: r.wins,
+        losses: r.losses,
+        position: r.position,
+        rewardEligible: r.rewardEligible,
+      }),
+    ),
+  }));
+}
+
+/** Partidas que já passaram do ready check (antes disso os nomes são segredo). */
+export async function recentMatches(db: PrismaClient, take: number, viewerId: string) {
+  const rows = await db.match.findMany({ orderBy: { createdAt: "desc" }, take, include: withSeats });
+  const shown = rows.filter((r) => fromRow(r).maps.length > 0);
+  return { matches: shown.map((r) => publicView(fromRow(r), viewerId)), players: peopleOf(shown) };
+}
+
+export async function recentFor(db: PrismaClient, playerId: string, take: number) {
+  const seats = await db.matchPlayer.findMany({
+    where: { playerId },
+    include: { match: true },
+    orderBy: { match: { createdAt: "desc" } },
+    take: take * 2,
+  });
+  return seats
+    .map((s) => publicView(fromRow(s.match), playerId))
+    .filter((m) => m.maps.length > 0)
+    .slice(0, take);
+}
+
+export async function matchPage(db: PrismaClient, id: string, viewerId: string) {
+  const row = await db.match.findUnique({ where: { id }, include: { ...withSeats, chat: { orderBy: { id: "asc" }, take: 200 } } });
+  if (!row) return null;
+  const chat: ChatLine[] = row.chat.map((c) => ({ id: c.id, playerId: c.playerId, text: c.text, at: c.createdAt.getTime() }));
+  const match = publicView(fromRow(row), viewerId);
+  // Antes do veto nem os nomes nem o chat saem do servidor.
+  if (match.maps.length === 0) return { match, players: {}, chat: [], mod: modOf(row) };
+  return { match, players: peopleOf([row]), chat, mod: modOf(row) };
+}
+
+export async function playerPage(db: PrismaClient, id: string, seasonId: number) {
+  const p = await db.player.findUnique({ where: { id } });
+  if (!p) return null;
+  const [seats, board] = await Promise.all([
+    db.matchPlayer.findMany({
+      where: { playerId: id, match: { status: { in: ["COMPLETED", "UNDER_REVIEW", "INVALIDATED"] } } },
+      include: { match: true },
+      orderBy: { match: { createdAt: "desc" } },
+      take: 30,
+    }),
+    leaderboard(db, seasonId),
+  ]);
+  const modIds = [...new Set(seats.map((s) => s.match.modById).filter((x): x is string => !!x))];
+  const mods = await db.player.findMany({ where: { id: { in: modIds } }, select: { id: true, name: true } });
+  return {
+    player: toPublic(p),
+    rankSource: p.rankSource,
+    modNames: Object.fromEntries(mods.map((m) => [m.id, m.name])) as Record<string, string>,
+    row: board.find((r) => r.player.id === id) ?? null,
+    history: seats.map((s): HistoryRow => ({ match: fromRow(s.match), team: s.team as Team, mod: modOf(s.match) })),
+  };
+}
+
+export async function playersList(db: PrismaClient, seasonId: number): Promise<LeaderRow[]> {
+  const board = await leaderboard(db, seasonId);
+  const rest = await db.player.findMany({ where: { isBot: false, id: { notIn: board.map((r) => r.player.id) } }, orderBy: { name: "asc" } });
+  return [...board, ...rest.map((p) => ({ player: toPublic(p), points: BASE_POINTS, wins: 0, losses: 0, position: 0, rewardEligible: false }))];
+}
+
+export async function modQueue(db: PrismaClient) {
+  const [review, recent] = await Promise.all([
+    db.match.findMany({ where: { status: "UNDER_REVIEW" }, orderBy: { finishedAt: "asc" }, include: withSeats }),
+    db.match.findMany({
+      where: { status: { in: ["COMPLETED", "INVALIDATED", "CANCELLED"] } },
+      orderBy: { finishedAt: "desc" },
+      take: 30,
+      include: withSeats,
+    }),
+  ]);
+  const all = [...review, ...recent];
+  return {
+    review: review.map(fromRow),
+    recent: recent.map(fromRow).filter((m) => m.maps.length > 0),
+    players: peopleOf(all),
+    mod: Object.fromEntries(all.map((r) => [r.id, modOf(r)])) as Record<string, ModInfo>,
+  };
+}

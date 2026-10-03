@@ -1,0 +1,32 @@
+# Dokploy: o Postgres é um recurso separado do Dokploy (Database > PostgreSQL), não vive aqui.
+services:
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NOINDEX: ${NOINDEX:-1}
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      MARVEL_RIVALS_API_KEY: ${MARVEL_RIVALS_API_KEY:-}
+      NOINDEX: ${NOINDEX:-1}
+    restart: unless-stopped
+    networks: [dokploy-network]
+  game:
+    build: { context: ., target: game }
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+      UPLOAD_DIR: /data/uploads
+      RT_PORT: "4000"
+      RT_LOCK_MS: ${RT_LOCK_MS:-360000}
+      RT_BOT_SECRET: ${RT_BOT_SECRET:-}
+    volumes: [uploads:/data/uploads]
+    restart: unless-stopped
+    networks: [dokploy-network]
+volumes: { uploads: {} }
+networks: { dokploy-network: { external: true } }

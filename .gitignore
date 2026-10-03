@@ -5,3 +5,8 @@ out
 .env
 .env.local
 .DS_Store
+.clerk/
+.claude/
+.next-build
+uploads/
+dist/

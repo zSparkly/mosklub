@@ -1,0 +1,68 @@
+"use client";
+
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
+import { rankImg, rankLabel } from "@/lib/game-data";
+import type { PublicPlayer, Team } from "@/lib/game/types";
+import { cn } from "@/lib/utils";
+
+import { TagList } from "./tag-badge";
+
+export function TeamList({
+  players,
+  meId,
+  ids,
+  team,
+  strength,
+  hostId,
+  highlight,
+}: {
+  players: Record<string, PublicPlayer>;
+  meId: string;
+  ids: string[];
+  team: Team;
+  strength: number;
+  hostId?: string | null;
+  highlight?: boolean;
+}) {
+  const t = useTranslations("veto");
+  const c = useTranslations("common");
+  return (
+    <section
+      className={cn(
+        "border-border/70 bg-card/35 flex min-w-0 flex-col overflow-hidden rounded-lg border",
+        highlight && "border-primary/50",
+      )}
+      aria-label={team === "A" ? c("teamA") : c("teamB")}
+    >
+      <header className="border-border/60 flex items-center justify-between gap-2 border-b px-3 py-2">
+        <span className="font-display text-sm font-bold uppercase">{team === "A" ? c("teamA") : c("teamB")}</span>
+        <span className="text-muted-foreground text-xs">
+          {t("strength")} <b className="text-foreground tabular-nums">{Math.round(strength)}</b>
+        </span>
+      </header>
+      <ul className="divide-border/40 flex flex-col divide-y">
+        {ids.map((id) => {
+          const p = players[id];
+          if (!p) return null;
+          const me = id === meId;
+          return (
+            <li key={id} className={cn("flex min-w-0 items-center gap-2.5 px-3 py-2", me && "bg-primary/10")}>
+              <Image src={rankImg(p.rank)} alt={rankLabel(p.rank)} width={26} height={26} />
+              <Link href={`/app/profile/${me ? "me" : id}`} className="inline-flex min-w-0 items-center text-sm font-medium hover:underline">
+                <span className="truncate">{p.name}</span>
+              </Link>
+              {me ? <span className="text-brand-400 text-[10px] font-semibold uppercase">{t("you")}</span> : null}
+              {hostId === id ? <span className="text-accent-400 text-[10px] font-semibold uppercase">host</span> : null}
+              <span className="ml-auto">
+                <TagList tags={p.tags} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

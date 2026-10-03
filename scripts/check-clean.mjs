@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const BAD = /\b(rankdash|boost|boosters?|orders?|customers?|payouts?|tips?|cashback|stripe|paypal)\b/i;
-const SKIP = new Set(["node_modules", ".next", ".git", ".superpowers"]);
+const SKIP = new Set(["node_modules", ".next", ".next-build", ".git", ".superpowers", ".clerk"]);
 const TEXT = new Set([".ts", ".tsx", ".js", ".mjs", ".json", ".css", ".md", ".yaml", ".yml", ".svg", ".txt", ""]);
 
 const hits = [];

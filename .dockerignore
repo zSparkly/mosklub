@@ -1,0 +1,10 @@
+node_modules
+.next
+.next-build
+dist
+uploads
+.env*
+.git
+.clerk
+.superpowers
+.claude

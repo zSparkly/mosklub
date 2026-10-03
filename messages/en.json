@@ -1,0 +1,680 @@
+{
+  "metadata": {
+    "title": "mosKlub · competitive Marvel Rivals hub",
+    "description": "Own queue, automatic matchmaking, map veto and seasonal leaderboard. Built by team mosKa."
+  },
+  "common": {
+    "language": "Language",
+    "comingSoon": "Coming soon",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "back": "Back",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "teamA": "Team A",
+    "teamB": "Team B",
+    "points": "points",
+    "seconds": "{n}s",
+    "reconnecting": "Reconnecting to the server…"
+  },
+  "auth": {
+    "title": "Join mosKlub",
+    "subtitle": "Use your e-mail or Discord."
+  },
+  "landing": {
+    "nav": {
+      "maps": "Maps",
+      "how": "How it works",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "play": "Play now",
+      "open": "Open the hub"
+    },
+    "hero": {
+      "badge": "Competitive Marvel Rivals hub",
+      "title": "Join the queue.",
+      "titleSecondLine": "Climb the season.",
+      "subtitle": "Own queue, system-balanced teams and a ranking that resets every month. Anonymous ready check, map veto and real moderation.",
+      "primaryCta": "Start playing",
+      "secondaryCta": "See how it works",
+      "reward": {
+        "eyebrow": "mosKa Academy",
+        "title": "Season Top 10 gets the course"
+      }
+    },
+    "room": {
+      "label": "Your mosKlub room",
+      "preview": "Live preview",
+      "maps": "Season maps",
+      "phases": "Match phases",
+      "live": "Live",
+      "selected": "Drawn map",
+      "open": "Join the queue",
+      "phase": {
+        "queue": {
+          "name": "Queue",
+          "channel": "competitive-queue",
+          "label": "Time in queue",
+          "note": "Search range widening: ±{range} points"
+        },
+        "ready": {
+          "name": "Ready check",
+          "channel": "ready-check",
+          "label": "Confirmed",
+          "note": "No names shown before 12/12"
+        },
+        "veto": {
+          "name": "Veto",
+          "channel": "map-veto",
+          "label": "Bans",
+          "note": "Each team bans one. The last one is played."
+        },
+        "match": {
+          "name": "Match",
+          "channel": "match-room",
+          "label": "On the line",
+          "note": "Beating a stronger team is worth more"
+        }
+      },
+      "summary": "Competitive 6v6 · {mode}"
+    },
+    "maps": {
+      "eyebrow": "Season pool",
+      "title": "Maps in the veto.",
+      "description": "Three maps drawn per match. Each team bans one and the last one goes to the lobby.",
+      "cta": "See how it works",
+      "card": "In the draw"
+    },
+    "how": {
+      "eyebrow": "From click to ranking",
+      "title": "Queue. Veto. Match.",
+      "sub": "Three steps, run by the system from start to finish. Nobody builds teams by hand and nobody picks opponents.",
+      "storyLabel": "Match flow",
+      "storyCue": "Scroll to advance",
+      "interfaceLabel": "Interface",
+      "steps": [
+        [
+          "01",
+          "Link and queue up",
+          "Your Marvel Rivals ID sets the starting point. In the first 10 matches the official rank weighs more; then your points take over."
+        ],
+        [
+          "02",
+          "Ready check and veto",
+          "Match found: 60 seconds to confirm without seeing anyone. Then 3 random maps and one ban per team."
+        ],
+        [
+          "03",
+          "Play, vote, score",
+          "Room with chat and lobby code. From 6 minutes on, the lobby votes the winner with a screenshot and points land right away."
+        ]
+      ],
+      "rank": {
+        "field": "Marvel Rivals",
+        "current": "Your rank",
+        "target": "Matchmaking",
+        "score": "{score} MM",
+        "calibration": "{rank}% rank · {points}% points",
+        "continue": "Link my ID"
+      },
+      "ready": {
+        "head": "Ready check",
+        "anonymous": "Anonymous",
+        "confirmed": "Confirmed",
+        "timer": "Time",
+        "vetoTitle": "Map veto",
+        "vetoed": "Banned by team {team}",
+        "picked": "Match map",
+        "summaryMatch": "Match",
+        "summaryMatchValue": "6v6 · {mode}",
+        "summaryMap": "Map",
+        "summaryRule": "Rule",
+        "summaryRuleValue": "No 12/12, no match",
+        "action": "Ready",
+        "security": "Names, ranks and tags only show after all 12 confirm.",
+        "asideTitle": "No dodging by name",
+        "asideText": "The ready check doesn't show who is in the match. You confirm before knowing who you'll face.",
+        "sequence": [
+          [
+            "Match found",
+            "Sound and tab alert"
+          ],
+          [
+            "12 confirm",
+            "Within 60 seconds"
+          ],
+          [
+            "Veto",
+            "3 maps, one ban per team"
+          ]
+        ],
+        "outcome": "Who doesn't confirm",
+        "outcomeValue": "Queue cooldown"
+      },
+      "panel": {
+        "eyebrow": "Live match",
+        "game": "Marvel Rivals",
+        "tag": "Illustrative",
+        "teamA": "Team A strength",
+        "teamB": "Team B strength",
+        "progressLabel": "Match time",
+        "steps": "{done} of {total} min",
+        "statusLabel": "State",
+        "statuses": [
+          "Queue",
+          "Ready check",
+          "Veto",
+          "In match",
+          "Result"
+        ],
+        "sessionLabel": "Result",
+        "sessionNote": "Unlocks at 6:00",
+        "votes": "Votes",
+        "print": "Screenshot",
+        "points": "Points",
+        "empty": "—"
+      },
+      "chat": {
+        "eyebrow": "Match room",
+        "note": "Chat and lobby code",
+        "aria": "Match chat preview",
+        "counterpart": "Shuuw",
+        "channel": "Lobby host",
+        "system": "Lobby created · Krakoa",
+        "today": "Today",
+        "now": "now",
+        "you": "You",
+        "compose": "Message the lobby",
+        "send": "Send",
+        "read": "Read",
+        "rows": [
+          [
+            "Shuuw",
+            "Lobby code: MSK-4821. Password in DMs.",
+            "other"
+          ],
+          [
+            "You",
+            "Joining. gl hf",
+            "mine"
+          ],
+          [
+            "Leleo",
+            "Everyone in, let's go",
+            "other"
+          ]
+        ]
+      },
+      "ctaTitle": "Ready for your first match?",
+      "ctaNote": "Discord login, link your ID and you're in the queue.",
+      "ctaLabel": "Start playing"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions,",
+      "titleSecondLine": "straight answers.",
+      "sub": "What everyone asks before their first queue.",
+      "items": [
+        [
+          "Do I need to pay to play?",
+          "No. Queue, matches and leaderboard are free."
+        ],
+        [
+          "How are teams built?",
+          "The system picks 12 players in a similar strength range and tests every possible split to make both teams as even as possible. No captains, no draft."
+        ],
+        [
+          "Why can't I see who's in the match during ready check?",
+          "So nobody declines because of who landed in the lobby. Names, ranks and tags only show after all 12 confirm."
+        ],
+        [
+          "What if someone leaves or the result is fake?",
+          "Leaving during lobby creation costs 1.5x a normal loss. Results always need votes and a screenshot, and moderation can void a match and return the points at any time."
+        ],
+        [
+          "What happens at the end of the season?",
+          "Everyone goes back to 1000 points. History and placements are kept, and the eligible Top 10 gets mosKa Academy access for the next season."
+        ],
+        [
+          "What are the PRO and MSK tags?",
+          "PRO is for players in the CMBR main league or MRC Top 16. MSK belongs to the course creators: they show in the ranking but don't take reward spots."
+        ]
+      ]
+    },
+    "final": {
+      "eyebrow": "Season 1 is open",
+      "title": "Your next match starts here.",
+      "sub": "Connect Discord, link your ID and queue up.",
+      "primary": "Start playing",
+      "proofsTitle": "Rules on the table",
+      "proofsSub": "Everything that decides your match is written and visible.",
+      "proofs": [
+        [
+          "System-built teams",
+          "Hidden matchmaking and automatic balancing, no draft.",
+          "How it works",
+          "#how"
+        ],
+        [
+          "Season ranking",
+          "Public points, monthly reset and saved history.",
+          "See leaderboard",
+          "/app/leaderboard"
+        ],
+        [
+          "Active moderation",
+          "Results need votes and screenshots. Suspicious matches get voided.",
+          "FAQ",
+          "#faq"
+        ]
+      ]
+    },
+    "sticky": {
+      "label": "Play now",
+      "note": "Season 1 is open"
+    },
+    "footer": {
+      "tagline": "Team mosKa's competitive Marvel Rivals hub.",
+      "main": "mosKlub",
+      "help": "Community",
+      "home": "Home",
+      "maps": "Maps",
+      "how": "How it works",
+      "leaderboard": "Leaderboard",
+      "faq": "FAQ",
+      "x": "mosKa on X",
+      "email": "Contact",
+      "disclaimer": "Community project, not affiliated with NetEase or Marvel. Marvel Rivals and its characters belong to their owners.",
+      "copyright": "© {year} mosKa E-sports"
+    }
+  },
+  "onboarding": {
+    "step": "Step {n} of 3",
+    "idTitle": "Link your Marvel Rivals account",
+    "idHelp": "Your ID is on your in-game profile (numbers only).",
+    "idLabel": "Marvel Rivals ID",
+    "idPlaceholder": "e.g. 123456789",
+    "idInvalid": "The ID has 6 to 12 digits.",
+    "link": "Link",
+    "searching": "Looking up your account...",
+    "found": "Account found",
+    "officialName": "Official name",
+    "rank": "Current rank",
+    "notYou": "Not you? Change ID",
+    "confirm": "That's me",
+    "profileTitle": "Your mosKlub profile",
+    "nickname": "Nickname (optional)",
+    "nicknameHelp": "Shown in social areas. Queue and matches use the official name.",
+    "role": "Main role",
+    "roleHelp": "Informational only. Doesn't affect matchmaking.",
+    "roles": {
+      "TANK": "Tank",
+      "DPS": "DPS",
+      "SUP": "Support",
+      "FLEX": "Flex"
+    },
+    "finish": "Enter mosKlub",
+    "error": "Couldn't look it up right now. Try again.",
+    "manualTitle": "We couldn't fetch your profile",
+    "manualText": "Enter your name and rank. Moderation checks it later.",
+    "nameLabel": "In-game name",
+    "rankLabel": "Current rank",
+    "errors": {
+      "mr_id_taken": "This ID is linked to another account. Contact moderation.",
+      "already": "Your account is already linked.",
+      "invalid": "Check the ID and role.",
+      "manual_required": "Fill in name and rank."
+    }
+  },
+  "dashboard": {
+    "nav": {
+      "play": "Play",
+      "home": "Home",
+      "match": "Match",
+      "competitive": "Competitive",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
+      "soon": "Coming soon",
+      "academy": "Academy",
+      "proQueue": "PRO queue",
+      "staff": "Staff",
+      "mod": "Moderation",
+      "lobbies": "Lobbies",
+      "players": "Players"
+    },
+    "crumbs": {
+      "app": "Home",
+      "match": "Match",
+      "leaderboard": "Leaderboard",
+      "profile": "Profile",
+      "mod": "Moderation",
+      "onboarding": "Onboarding",
+      "lobbies": "Lobbies",
+      "players": "Players"
+    },
+    "role": {
+      "player": "Player",
+      "mod": "Moderator"
+    },
+    "menu": {
+      "account": "Account",
+      "profile": "My profile",
+      "signOut": "Sign out",
+      "language": "Language"
+    },
+    "bell": {
+      "title": "Notices",
+      "empty": "Nothing new here.",
+      "cooldown": "You didn't confirm the match. Queue locked for 5 minutes.",
+      "requeued": "Someone didn't confirm. You're back in queue with priority.",
+      "matchFound": "Match found."
+    },
+    "home": {
+      "title": "Home",
+      "subtitle": "Your season, your queue and the latest matches.",
+      "points": "Points",
+      "position": "Position",
+      "record": "W/L",
+      "recent": "Recent matches",
+      "count": "{n} matches",
+      "proTitle": "PRO queue",
+      "proText": "Queue with PRO players only and a vote on the ban format (MRC or IGNITE).",
+      "academyTitle": "mosKa Academy",
+      "academyText": "The season's eligible Top 10 get access for the entire next season.",
+      "top": "Season top 5",
+      "full": "See full ranking",
+      "noMatches": "You haven't played this season yet."
+    },
+    "focus": {
+      "nextStep": "Next step",
+      "idle": {
+        "label": "Ready to play",
+        "title": "Find a match",
+        "text": "The system looks for 11 players in your strength range and builds the teams itself.",
+        "action": "Find a match"
+      },
+      "queue": {
+        "label": "In queue",
+        "title": "Searching for a match",
+        "text": "Search range: ±{range} points. It widens with queue time.",
+        "action": "Leave queue",
+        "size": "{n} in queue"
+      },
+      "cooldown": {
+        "label": "Cooldown",
+        "title": "Queue locked",
+        "text": "You didn't confirm the last ready check. Unlocks in {time}.",
+        "action": "Wait"
+      },
+      "active": {
+        "label": "In progress",
+        "title": "Back to the match",
+        "text": "Your match is on. Open the room to see where it stands.",
+        "action": "Open match"
+      },
+      "done": {
+        "label": "Match over",
+        "title": "See result",
+        "text": "Points are in. Check the result or find another one.",
+        "action": "See result",
+        "again": "Find another"
+      },
+      "errors": {
+        "busy": "You're already queued or in a match.",
+        "banned": "Account suspended. Contact moderation.",
+        "cooldown": "Cooldown active after a missed ready check.",
+        "offline": "No connection to the server. Try again shortly."
+      }
+    },
+    "card": {
+      "open": "Open match",
+      "result": "Result",
+      "date": "Date",
+      "teams": "Team strength",
+      "you": "You played",
+      "win": "Team {team} won",
+      "none": "No result"
+    },
+    "status": {
+      "READY_CHECK": "Ready check",
+      "MAP_VETO": "Veto",
+      "LOBBY_CREATING": "Creating lobby",
+      "IN_PROGRESS": "In match",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "UNDER_REVIEW": "Under review",
+      "INVALIDATED": "Voided"
+    }
+  },
+  "queue": {},
+  "ready": {
+    "found": "Match found",
+    "flash": "MATCH FOUND",
+    "subtitle": "Competitive 6v6 · confirm within 60 seconds",
+    "anonymous": "Players only show up after all 12 confirm.",
+    "confirmed": "{n}/12 ready",
+    "accept": "Ready",
+    "accepted": "You're ready",
+    "waiting": "Waiting for the other players...",
+    "cancelled": "Match cancelled: not everyone confirmed.",
+    "cooldownToast": "You didn't confirm. Queue locked for 5 minutes.",
+    "requeuedToast": "Someone didn't confirm. You're back in queue with priority."
+  },
+  "veto": {
+    "title": "Map veto",
+    "subtitle": "Three random maps. Each team bans one and the last one goes to the lobby.",
+    "yourTurn": "Your team's turn: ban a map",
+    "theirTurn": "Team {team}'s turn",
+    "done": "Map locked",
+    "vetoedBy": "Banned by team {team}",
+    "veto": "Ban",
+    "picked": "Match map",
+    "favorite": "Favorite",
+    "strength": "Avg. strength",
+    "you": "You",
+    "back": "Back to home",
+    "empty": "No open match.",
+    "emptyText": "Join the queue from home to find a match.",
+    "lobbyCreating": "Creating the lobby..."
+  },
+  "room": {
+    "back": "Back to home",
+    "match": "Match {id}",
+    "details": "Match details",
+    "started": "Started",
+    "map": "Map",
+    "elapsed": "Match time",
+    "teams": "Team strength",
+    "lobby": "Lobby",
+    "host": "Host",
+    "code": "Code",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "quitWarn": "Leaving now costs {pts} points (1.5x a normal loss).",
+    "creating": "Creating the lobby. The match starts shortly.",
+    "chatTitle": "Match lobby",
+    "chatSub": "12 players in the room",
+    "connected": "Chat connected",
+    "system": "Lobby created · {map}",
+    "compose": "Message the lobby",
+    "send": "Send",
+    "you": "You",
+    "today": "Today",
+    "cancel": {
+      "request": "Request cancellation",
+      "title": "Cancel the match?",
+      "text": "Cancelling needs 8 votes out of 12 players. A cancelled match doesn't touch points.",
+      "confirm": "Request cancellation",
+      "keep": "Keep playing",
+      "progress": "Cancellation: {n}/8 votes",
+      "done": "Match cancelled by the lobby."
+    },
+    "codeHost": "You're the host. Create the custom room in game and paste the code here.",
+    "codeSend": "Send",
+    "codeWaiting": "Waiting for the host to create the lobby",
+    "closed": "Chat closed",
+    "chatEmpty": "No one has said anything yet. Drop a gl hf.",
+    "chatNone": "No messages in this match."
+  },
+  "result": {
+    "title": "Result",
+    "locked": "Result unlocks in {time}",
+    "lockedText": "Vote and screenshot unlock at {time} of match time.",
+    "vote": "Who won?",
+    "voted": "Your vote: team {team}",
+    "votes": "Votes",
+    "print": "Scoreboard screenshot",
+    "upload": "Upload screenshot",
+    "change": "Replace screenshot",
+    "printSent": "Screenshot sent",
+    "needs": "Closes with 7 votes on the same team and at least one screenshot.",
+    "win": "Victory",
+    "loss": "Defeat",
+    "cancelled": "Match cancelled",
+    "invalidated": "Match voided",
+    "review": "Under moderation review",
+    "points": "points",
+    "before": "Before",
+    "after": "After",
+    "again": "Play again",
+    "board": "See leaderboard",
+    "noPoints": "No points were moved.",
+    "reason": "Reason: {reason}",
+    "uploading": "Uploading…",
+    "reviewText": "Votes didn't settle it. Moderation will decide the result.",
+    "printError": {
+      "too_large": "Image over 5 MB.",
+      "not_image": "That file isn't an image.",
+      "not_allowed": "Screenshots can only be sent after the minimum time, by players in the match.",
+      "generic": "Couldn't upload the screenshot. Try again."
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "subtitle": "Ranked by season points. Matchmaking and official rank don't count here.",
+    "live": "Live",
+    "closed": "Closed",
+    "pos": "#",
+    "player": "Player",
+    "points": "Points",
+    "record": "W/L",
+    "reward": "Reward",
+    "eligible": "Eligible Top 10",
+    "notEligible": "MSK takes no spot",
+    "rewardNote": "The eligible Top 10 get mosKa Academy access for the whole next season. MSK players show in the ranking, but their spot goes to the next one.",
+    "resetNote": "At season end everyone goes back to 1000 points. History is kept.",
+    "you": "You",
+    "emptySeason": "Nobody has scored this season yet."
+  },
+  "profile": {
+    "official": "Official name",
+    "nickname": "Nickname",
+    "rank": "Official rank",
+    "role": "Role",
+    "roles": {
+      "TANK": "Tank",
+      "DPS": "DPS",
+      "SUP": "Support",
+      "FLEX": "Flex"
+    },
+    "points": "Points",
+    "position": "Position",
+    "record": "W/L",
+    "matches": "Matches",
+    "heroes": "Favorite heroes",
+    "history": "History",
+    "empty": "No matches yet this season.",
+    "win": "Victory",
+    "loss": "Defeat",
+    "cancelled": "Cancelled",
+    "invalidated": "Voided",
+    "review": "Under review",
+    "invalidatedBy": "Voided by {mod} · {when}",
+    "reason": "Reason: {reason}",
+    "open": "Open",
+    "notFound": "Player not found.",
+    "manualRank": "Self-reported rank"
+  },
+  "mod": {
+    "title": "Moderation",
+    "subtitle": "Review results, check the screenshot against the votes and void suspicious matches. Points are reverted automatically.",
+    "review": "Under review",
+    "completed": "Completed",
+    "invalidated": "Voided",
+    "match": "Match",
+    "registered": "Registered winner",
+    "votes": "Votes",
+    "date": "Date",
+    "open": "Review",
+    "detail": "Match review",
+    "print": "Uploaded screenshot",
+    "votesBy": "Votes by team",
+    "teamWon": "Team {team}",
+    "confirm": "Confirm result",
+    "invalidate": "Void match",
+    "dialogTitle": "Void this match?",
+    "dialogText": "Every point won and lost in it goes back to the 12 players. The match stays in history as voided, with reason, moderator and time.",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. screenshot shows the other team winning",
+    "cancel": "Back",
+    "doInvalidate": "Void and revert points",
+    "done": "Match voided. {n} players had points reverted.",
+    "confirmed": "Result confirmed.",
+    "seeBoard": "See leaderboard",
+    "invalidatedInfo": "Voided by {mod} on {when}. Reason: {reason}",
+    "empty": "Nothing here.",
+    "cancelled": "Cancelled",
+    "players": "Players",
+    "failed": "Nothing changed (another moderator already handled it?).",
+    "reason_split": "Split vote",
+    "reason_timeout": "90 min without result",
+    "winnerIs": "Team {team} won",
+    "quit": "Penalize quit",
+    "quitPick": "Who left?",
+    "quitApply": "Apply 1.5x",
+    "quitDone": "Penalty applied.",
+    "playerSearch": "Search by name, nickname or ID",
+    "playerHint": "Search a player to edit tags, rank or ban.",
+    "manualRank": "self-reported rank",
+    "rankLabel": "Rank",
+    "banUntil": "Ban until",
+    "unban": "Remove ban",
+    "save": "Save",
+    "saved": "Player updated."
+  },
+  "lobbies": {
+    "title": "Lobbies",
+    "subtitle": "Every match this season: live, completed, under review and voided.",
+    "active": "Active",
+    "completed": "Completed",
+    "review": "Under review",
+    "total": "Total",
+    "search": "Search by map or player",
+    "allStatus": "All statuses",
+    "allModes": "All modes",
+    "onlyMine": "Only mine",
+    "list": "Matches",
+    "range": "{from}–{to} of {total}",
+    "prev": "Previous",
+    "next": "Next",
+    "empty": "No matches with these filters.",
+    "clear": "Clear filters"
+  },
+  "players": {
+    "title": "Players",
+    "subtitle": "Who's playing the season, with official rank, points and favorite heroes.",
+    "search": "Search player",
+    "allRanks": "All ranks",
+    "allRoles": "All roles",
+    "count": "{n} players",
+    "points": "Points",
+    "record": "W/L",
+    "matches": "Matches",
+    "position": "#{n}",
+    "view": "View profile",
+    "you": "You",
+    "empty": "No players with these filters.",
+    "clear": "Clear filters"
+  }
+}

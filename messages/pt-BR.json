@@ -1,0 +1,680 @@
+{
+  "metadata": {
+    "title": "mosKlub · hub competitivo de Marvel Rivals",
+    "description": "Fila própria, matchmaking automático, veto de mapas e leaderboard por season. Criado pelo time mosKa."
+  },
+  "common": {
+    "language": "Idioma",
+    "comingSoon": "Em breve",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "teamA": "Time A",
+    "teamB": "Time B",
+    "points": "pontos",
+    "seconds": "{n}s",
+    "reconnecting": "Reconectando ao servidor…"
+  },
+  "auth": {
+    "title": "Entre no mosKlub",
+    "subtitle": "Use seu e-mail ou o Discord."
+  },
+  "landing": {
+    "nav": {
+      "maps": "Mapas",
+      "how": "Como funciona",
+      "faq": "Dúvidas",
+      "signIn": "Entrar",
+      "play": "Jogar agora",
+      "open": "Abrir o hub"
+    },
+    "hero": {
+      "badge": "Hub competitivo de Marvel Rivals",
+      "title": "Entre na fila.",
+      "titleSecondLine": "Suba na season.",
+      "subtitle": "Fila própria, times equilibrados pelo sistema e um ranking que reinicia todo mês. Ready check anônimo, veto de mapas e moderação de verdade.",
+      "primaryCta": "Começar a jogar",
+      "secondaryCta": "Ver como funciona",
+      "reward": {
+        "eyebrow": "mosKa Academy",
+        "title": "Top 10 da season ganha o curso"
+      }
+    },
+    "room": {
+      "label": "Sua sala mosKlub",
+      "preview": "Prévia ao vivo",
+      "maps": "Mapas da season",
+      "phases": "Etapas da partida",
+      "live": "Ao vivo",
+      "selected": "Mapa sorteado",
+      "open": "Entrar na fila",
+      "phase": {
+        "queue": {
+          "name": "Fila",
+          "channel": "fila-competitiva",
+          "label": "Tempo na fila",
+          "note": "Faixa de busca abrindo: ±{range} pontos"
+        },
+        "ready": {
+          "name": "Ready check",
+          "channel": "ready-check",
+          "label": "Confirmados",
+          "note": "Ninguém vê nomes antes de 12/12"
+        },
+        "veto": {
+          "name": "Veto",
+          "channel": "veto-de-mapas",
+          "label": "Vetos",
+          "note": "Cada time veta um. O que sobrar é o mapa."
+        },
+        "match": {
+          "name": "Partida",
+          "channel": "sala-da-partida",
+          "label": "Vale nesta partida",
+          "note": "Ganhar de time mais forte vale mais"
+        }
+      },
+      "summary": "6v6 competitivo · {mode}"
+    },
+    "maps": {
+      "eyebrow": "Pool da season",
+      "title": "Mapas no veto.",
+      "description": "Três mapas sorteados por partida. Cada time veta um e o que sobrar vai pro lobby.",
+      "cta": "Ver como funciona",
+      "card": "Entra no sorteio"
+    },
+    "how": {
+      "eyebrow": "Do clique ao ranking",
+      "title": "Fila. Veto. Partida.",
+      "sub": "Três etapas, controladas pelo sistema do começo ao fim. Ninguém monta time na mão e ninguém escolhe adversário.",
+      "storyLabel": "Fluxo da partida",
+      "storyCue": "Role para avançar",
+      "interfaceLabel": "Interface",
+      "steps": [
+        [
+          "01",
+          "Vincule e entre na fila",
+          "Seu ID do Marvel Rivals define o ponto de partida. Nas primeiras 10 partidas o rank oficial pesa mais; depois, seus pontos assumem."
+        ],
+        [
+          "02",
+          "Ready check e veto",
+          "Partida encontrada: 60 segundos pra confirmar sem ver ninguém. Depois, 3 mapas sorteados e um veto por time."
+        ],
+        [
+          "03",
+          "Joga, vota e pontua",
+          "Sala com chat e código do lobby. A partir de 6 minutos o lobby vota no vencedor com print, e os pontos caem na hora."
+        ]
+      ],
+      "rank": {
+        "field": "Marvel Rivals",
+        "current": "Seu rank",
+        "target": "Matchmaking",
+        "score": "{score} MM",
+        "calibration": "{rank}% rank · {points}% pontos",
+        "continue": "Vincular meu ID"
+      },
+      "ready": {
+        "head": "Ready check",
+        "anonymous": "Anônimo",
+        "confirmed": "Confirmados",
+        "timer": "Tempo",
+        "vetoTitle": "Veto de mapas",
+        "vetoed": "Vetado pelo time {team}",
+        "picked": "Mapa da partida",
+        "summaryMatch": "Partida",
+        "summaryMatchValue": "6v6 · {mode}",
+        "summaryMap": "Mapa",
+        "summaryRule": "Regra",
+        "summaryRuleValue": "Sem 12/12, a partida cai",
+        "action": "Pronto",
+        "security": "Nicks, ranks e tags só aparecem depois que os 12 confirmam.",
+        "asideTitle": "Sem dodge por nome",
+        "asideText": "O ready check não mostra quem está na partida. Você confirma antes de saber contra quem vai jogar.",
+        "sequence": [
+          [
+            "Partida encontrada",
+            "Som e aviso na aba"
+          ],
+          [
+            "12 confirmam",
+            "Em até 60 segundos"
+          ],
+          [
+            "Veto",
+            "3 mapas, um veto por time"
+          ]
+        ],
+        "outcome": "Quem não confirma",
+        "outcomeValue": "Cooldown na fila"
+      },
+      "panel": {
+        "eyebrow": "Partida ao vivo",
+        "game": "Marvel Rivals",
+        "tag": "Ilustrativo",
+        "teamA": "Força time A",
+        "teamB": "Força time B",
+        "progressLabel": "Tempo de partida",
+        "steps": "{done} de {total} min",
+        "statusLabel": "Estado",
+        "statuses": [
+          "Fila",
+          "Ready check",
+          "Veto",
+          "Em partida",
+          "Resultado"
+        ],
+        "sessionLabel": "Resultado",
+        "sessionNote": "Liberado aos 6:00",
+        "votes": "Votos",
+        "print": "Print",
+        "points": "Pontos",
+        "empty": "—"
+      },
+      "chat": {
+        "eyebrow": "Sala da partida",
+        "note": "Chat e código do lobby",
+        "aria": "Prévia do chat da partida",
+        "counterpart": "Shuuw",
+        "channel": "Host do lobby",
+        "system": "Lobby criado · Krakoa",
+        "today": "Hoje",
+        "now": "agora",
+        "you": "Você",
+        "compose": "Mensagem pro lobby",
+        "send": "Enviar",
+        "read": "Lido",
+        "rows": [
+          [
+            "Shuuw",
+            "Código do lobby: MSK-4821. Senha no privado.",
+            "other"
+          ],
+          [
+            "Você",
+            "Entrando. gl hf",
+            "mine"
+          ],
+          [
+            "Leleo",
+            "Todo mundo no lobby, bora",
+            "other"
+          ]
+        ]
+      },
+      "ctaTitle": "Pronto pra primeira partida?",
+      "ctaNote": "Login com Discord, vínculo do ID e você já está na fila.",
+      "ctaLabel": "Começar a jogar"
+    },
+    "faq": {
+      "eyebrow": "Dúvidas",
+      "title": "Perguntas,",
+      "titleSecondLine": "respostas diretas.",
+      "sub": "O que todo mundo pergunta antes da primeira fila.",
+      "items": [
+        [
+          "Preciso pagar pra jogar?",
+          "Não. A fila, as partidas e o leaderboard são gratuitos."
+        ],
+        [
+          "Como os times são montados?",
+          "O sistema escolhe 12 jogadores numa faixa de força parecida e testa todas as divisões possíveis pra deixar os dois times o mais equilibrados possível. Não tem capitão nem draft."
+        ],
+        [
+          "Por que não vejo quem está na partida no ready check?",
+          "Pra ninguém recusar por causa de quem caiu no lobby. Nomes, ranks e tags só aparecem depois que os 12 confirmam."
+        ],
+        [
+          "E se alguém sair ou o resultado for falso?",
+          "Sair na criação do lobby custa 1,5x uma derrota normal. Resultado sempre precisa de voto e print, e a moderação pode anular a partida e devolver os pontos a qualquer momento."
+        ],
+        [
+          "O que acontece no fim da season?",
+          "Todo mundo volta pra 1000 pontos. Histórico e colocações ficam salvos, e o Top 10 elegível ganha acesso à mosKa Academy na season seguinte."
+        ],
+        [
+          "O que são as tags PRO e MSK?",
+          "PRO é pra quem joga a CMBR Liga Principal ou chegou no Top 16 do MRC. MSK é dos criadores do curso: aparecem no ranking, mas não ocupam vaga de recompensa."
+        ]
+      ]
+    },
+    "final": {
+      "eyebrow": "Season 1 aberta",
+      "title": "Sua próxima partida começa aqui.",
+      "sub": "Conecte o Discord, vincule seu ID e entre na fila.",
+      "primary": "Começar a jogar",
+      "proofsTitle": "Regras na mesa",
+      "proofsSub": "Tudo que decide sua partida está escrito e visível.",
+      "proofs": [
+        [
+          "Times pelo sistema",
+          "Matchmaking oculto e balanceamento automático, sem draft.",
+          "Como funciona",
+          "#how"
+        ],
+        [
+          "Ranking da season",
+          "Pontos públicos, reset mensal e histórico salvo.",
+          "Ver leaderboard",
+          "/app/leaderboard"
+        ],
+        [
+          "Moderação ativa",
+          "Resultado com voto e print. Partida suspeita é anulada.",
+          "Dúvidas",
+          "#faq"
+        ]
+      ]
+    },
+    "sticky": {
+      "label": "Jogar agora",
+      "note": "Season 1 aberta"
+    },
+    "footer": {
+      "tagline": "O hub competitivo de Marvel Rivals do time mosKa.",
+      "main": "mosKlub",
+      "help": "Comunidade",
+      "home": "Início",
+      "maps": "Mapas",
+      "how": "Como funciona",
+      "leaderboard": "Leaderboard",
+      "faq": "Dúvidas",
+      "x": "mosKa no X",
+      "email": "Contato",
+      "disclaimer": "Projeto da comunidade, sem vínculo com a NetEase ou a Marvel. Marvel Rivals e seus personagens pertencem aos respectivos donos.",
+      "copyright": "© {year} mosKa E-sports"
+    }
+  },
+  "onboarding": {
+    "step": "Passo {n} de 3",
+    "idTitle": "Vincule sua conta do Marvel Rivals",
+    "idHelp": "Seu ID está no perfil do jogo (só números).",
+    "idLabel": "ID do Marvel Rivals",
+    "idPlaceholder": "Ex.: 123456789",
+    "idInvalid": "O ID tem de 6 a 12 dígitos.",
+    "link": "Vincular",
+    "searching": "Buscando sua conta...",
+    "found": "Conta encontrada",
+    "officialName": "Nome oficial",
+    "rank": "Rank atual",
+    "notYou": "Não é você? Trocar ID",
+    "confirm": "É minha conta",
+    "profileTitle": "Seu perfil no mosKlub",
+    "nickname": "Apelido (opcional)",
+    "nicknameHelp": "Aparece nas áreas sociais. Em fila e partidas vale o nome oficial.",
+    "role": "Função principal",
+    "roleHelp": "Só informativo. Não muda o matchmaking.",
+    "roles": {
+      "TANK": "Tank",
+      "DPS": "DPS",
+      "SUP": "Suporte",
+      "FLEX": "Flex"
+    },
+    "finish": "Entrar no mosKlub",
+    "error": "Não deu pra buscar agora. Tenta de novo.",
+    "manualTitle": "Não achamos seu perfil agora",
+    "manualText": "Informe nome e rank. A moderação confere depois.",
+    "nameLabel": "Nome no jogo",
+    "rankLabel": "Rank atual",
+    "errors": {
+      "mr_id_taken": "Esse ID já está vinculado a outra conta. Fala com a moderação.",
+      "already": "Sua conta já está vinculada.",
+      "invalid": "Confere o ID e a função.",
+      "manual_required": "Preencha nome e rank."
+    }
+  },
+  "dashboard": {
+    "nav": {
+      "play": "Jogar",
+      "home": "Início",
+      "match": "Partida",
+      "competitive": "Competitivo",
+      "leaderboard": "Leaderboard",
+      "profile": "Perfil",
+      "soon": "Em breve",
+      "academy": "Academy",
+      "proQueue": "Fila PRO",
+      "staff": "Staff",
+      "mod": "Moderação",
+      "lobbies": "Lobbies",
+      "players": "Jogadores"
+    },
+    "crumbs": {
+      "app": "Início",
+      "match": "Partida",
+      "leaderboard": "Leaderboard",
+      "profile": "Perfil",
+      "mod": "Moderação",
+      "onboarding": "Onboarding",
+      "lobbies": "Lobbies",
+      "players": "Jogadores"
+    },
+    "role": {
+      "player": "Jogador",
+      "mod": "Moderador"
+    },
+    "menu": {
+      "account": "Conta",
+      "profile": "Meu perfil",
+      "signOut": "Sair",
+      "language": "Idioma"
+    },
+    "bell": {
+      "title": "Avisos",
+      "empty": "Nada novo por aqui.",
+      "cooldown": "Você não confirmou a partida. Fila bloqueada por 5 minutos.",
+      "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade.",
+      "matchFound": "Partida encontrada."
+    },
+    "home": {
+      "title": "Início",
+      "subtitle": "Sua season, sua fila e as partidas mais recentes.",
+      "points": "Pontos",
+      "position": "Posição",
+      "record": "V/D",
+      "recent": "Partidas recentes",
+      "count": "{n} partidas",
+      "proTitle": "Fila PRO",
+      "proText": "Fila só com jogadores PRO e voto do formato de ban (MRC ou IGNITE).",
+      "academyTitle": "mosKa Academy",
+      "academyText": "Top 10 elegível da season ganha acesso durante toda a season seguinte.",
+      "top": "Top 5 da season",
+      "full": "Ver ranking completo",
+      "noMatches": "Você ainda não jogou nesta season."
+    },
+    "focus": {
+      "nextStep": "Próximo passo",
+      "idle": {
+        "label": "Pronto pra jogar",
+        "title": "Buscar partida",
+        "text": "O sistema procura 11 jogadores na sua faixa de força e monta os times sozinho.",
+        "action": "Buscar partida"
+      },
+      "queue": {
+        "label": "Na fila",
+        "title": "Procurando partida",
+        "text": "Faixa de busca: ±{range} pontos. Ela abre com o tempo de fila.",
+        "action": "Sair da fila",
+        "size": "{n} na fila"
+      },
+      "cooldown": {
+        "label": "Cooldown",
+        "title": "Fila bloqueada",
+        "text": "Você não confirmou o último ready check. Libera em {time}.",
+        "action": "Aguarde"
+      },
+      "active": {
+        "label": "Em andamento",
+        "title": "Voltar pra partida",
+        "text": "Sua partida está rolando. Abra a sala pra ver o estado atual.",
+        "action": "Abrir partida"
+      },
+      "done": {
+        "label": "Partida encerrada",
+        "title": "Ver resultado",
+        "text": "Os pontos já caíram. Confira o resultado ou busque outra.",
+        "action": "Ver resultado",
+        "again": "Buscar outra"
+      },
+      "errors": {
+        "busy": "Você já está na fila ou em partida.",
+        "banned": "Conta suspensa. Fala com a moderação.",
+        "cooldown": "Cooldown ativo por ter perdido um ready check.",
+        "offline": "Sem conexão com o servidor. Tenta de novo em instantes."
+      }
+    },
+    "card": {
+      "open": "Abrir partida",
+      "result": "Resultado",
+      "date": "Data",
+      "teams": "Força dos times",
+      "you": "Você jogou",
+      "win": "Vitória do time {team}",
+      "none": "Sem resultado"
+    },
+    "status": {
+      "READY_CHECK": "Ready check",
+      "MAP_VETO": "Veto",
+      "LOBBY_CREATING": "Criando lobby",
+      "IN_PROGRESS": "Em partida",
+      "CANCELLED": "Cancelada",
+      "COMPLETED": "Concluída",
+      "UNDER_REVIEW": "Em revisão",
+      "INVALIDATED": "Anulada"
+    }
+  },
+  "queue": {},
+  "ready": {
+    "found": "Partida encontrada",
+    "flash": "PARTIDA ENCONTRADA",
+    "subtitle": "6v6 competitivo · confirme em até 60 segundos",
+    "anonymous": "Os jogadores só aparecem depois que os 12 confirmam.",
+    "confirmed": "{n}/12 prontos",
+    "accept": "Pronto",
+    "accepted": "Você está pronto",
+    "waiting": "Esperando os outros jogadores...",
+    "cancelled": "Partida cancelada: nem todos confirmaram.",
+    "cooldownToast": "Você não confirmou. Fila bloqueada por 5 minutos.",
+    "requeuedToast": "Alguém não confirmou. Você voltou pra fila com prioridade."
+  },
+  "veto": {
+    "title": "Veto de mapas",
+    "subtitle": "Três mapas sorteados. Cada time veta um e o que sobrar vai pro lobby.",
+    "yourTurn": "Vez do seu time: vete um mapa",
+    "theirTurn": "Vez do time {team}",
+    "done": "Mapa definido",
+    "vetoedBy": "Vetado pelo time {team}",
+    "veto": "Vetar",
+    "picked": "Mapa da partida",
+    "favorite": "Favoritismo",
+    "strength": "Força média",
+    "you": "Você",
+    "back": "Voltar pro início",
+    "empty": "Nenhuma partida aberta.",
+    "emptyText": "Entre na fila pelo início pra encontrar uma partida.",
+    "lobbyCreating": "Criando o lobby..."
+  },
+  "room": {
+    "back": "Voltar ao início",
+    "match": "Partida {id}",
+    "details": "Detalhes da partida",
+    "started": "Início",
+    "map": "Mapa",
+    "elapsed": "Tempo de partida",
+    "teams": "Força dos times",
+    "lobby": "Lobby",
+    "host": "Host",
+    "code": "Código",
+    "copy": "Copiar código",
+    "copied": "Código copiado",
+    "quitWarn": "Sair agora custa {pts} pontos (1,5x uma derrota normal).",
+    "creating": "Criando o lobby. A partida começa em instantes.",
+    "chatTitle": "Lobby da partida",
+    "chatSub": "12 jogadores na sala",
+    "connected": "Chat conectado",
+    "system": "Lobby criado · {map}",
+    "compose": "Mensagem pro lobby",
+    "send": "Enviar",
+    "you": "Você",
+    "today": "Hoje",
+    "cancel": {
+      "request": "Pedir cancelamento",
+      "title": "Cancelar a partida?",
+      "text": "O cancelamento precisa de 8 votos dos 12 jogadores. Partida cancelada não mexe nos pontos.",
+      "confirm": "Pedir cancelamento",
+      "keep": "Continuar jogando",
+      "progress": "Cancelamento: {n}/8 votos",
+      "done": "Partida cancelada pelo lobby."
+    },
+    "codeHost": "Você é o host. Crie a sala personalizada no jogo e cole o código aqui.",
+    "codeSend": "Enviar",
+    "codeWaiting": "Esperando o host criar o lobby",
+    "closed": "Chat encerrado",
+    "chatEmpty": "Ninguém falou ainda. Manda um gl hf.",
+    "chatNone": "Ninguém falou nesta partida."
+  },
+  "result": {
+    "title": "Resultado",
+    "locked": "Resultado libera em {time}",
+    "lockedText": "Voto e print liberam com {time} de partida.",
+    "vote": "Quem venceu?",
+    "voted": "Seu voto: time {team}",
+    "votes": "Votos",
+    "print": "Print do placar",
+    "upload": "Enviar print",
+    "change": "Trocar print",
+    "printSent": "Print enviado",
+    "needs": "Fecha com 7 votos no mesmo time e pelo menos um print.",
+    "win": "Vitória",
+    "loss": "Derrota",
+    "cancelled": "Partida cancelada",
+    "invalidated": "Partida anulada",
+    "review": "Em revisão pela moderação",
+    "points": "pontos",
+    "before": "Antes",
+    "after": "Depois",
+    "again": "Jogar de novo",
+    "board": "Ver leaderboard",
+    "noPoints": "Nenhum ponto foi movimentado.",
+    "reason": "Motivo: {reason}",
+    "uploading": "Enviando…",
+    "reviewText": "Os votos não fecharam. A moderação decide o resultado.",
+    "printError": {
+      "too_large": "Imagem acima de 5 MB.",
+      "not_image": "Esse arquivo não é uma imagem.",
+      "not_allowed": "O print só pode ser enviado depois do tempo mínimo, por quem está na partida.",
+      "generic": "Não deu pra enviar o print. Tenta de novo."
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "subtitle": "Ranking pelos pontos da season. Matchmaking e rank oficial não entram aqui.",
+    "live": "Em andamento",
+    "closed": "Encerrada",
+    "pos": "#",
+    "player": "Jogador",
+    "points": "Pontos",
+    "record": "V/D",
+    "reward": "Recompensa",
+    "eligible": "Top 10 elegível",
+    "notEligible": "MSK não ocupa vaga",
+    "rewardNote": "O Top 10 elegível ganha acesso à mosKa Academy durante toda a próxima season. Jogadores MSK aparecem no ranking, mas a vaga passa pro próximo.",
+    "resetNote": "No fim da season todo mundo volta pra 1000 pontos. O histórico fica salvo.",
+    "you": "Você",
+    "emptySeason": "Ninguém pontuou nesta season ainda."
+  },
+  "profile": {
+    "official": "Nome oficial",
+    "nickname": "Apelido",
+    "rank": "Rank oficial",
+    "role": "Função",
+    "roles": {
+      "TANK": "Tank",
+      "DPS": "DPS",
+      "SUP": "Suporte",
+      "FLEX": "Flex"
+    },
+    "points": "Pontos",
+    "position": "Posição",
+    "record": "V/D",
+    "matches": "Partidas",
+    "heroes": "Heróis favoritos",
+    "history": "Histórico",
+    "empty": "Nenhuma partida ainda nesta season.",
+    "win": "Vitória",
+    "loss": "Derrota",
+    "cancelled": "Cancelada",
+    "invalidated": "Anulada",
+    "review": "Em revisão",
+    "invalidatedBy": "Anulada por {mod} · {when}",
+    "reason": "Motivo: {reason}",
+    "open": "Abrir",
+    "notFound": "Jogador não encontrado.",
+    "manualRank": "Rank informado"
+  },
+  "mod": {
+    "title": "Moderação",
+    "subtitle": "Revise resultados, confira o print contra os votos e anule partidas suspeitas. A reversão de pontos é automática.",
+    "review": "Em revisão",
+    "completed": "Concluídas",
+    "invalidated": "Anuladas",
+    "match": "Partida",
+    "registered": "Vencedor registrado",
+    "votes": "Votos",
+    "date": "Data",
+    "open": "Revisar",
+    "detail": "Revisão da partida",
+    "print": "Print enviado",
+    "votesBy": "Votos por time",
+    "teamWon": "Time {team}",
+    "confirm": "Confirmar resultado",
+    "invalidate": "Anular partida",
+    "dialogTitle": "Anular esta partida?",
+    "dialogText": "Todos os pontos ganhos e perdidos nela voltam pros 12 jogadores. A partida fica no histórico como anulada, com motivo, moderador e horário.",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Ex.: print mostra vitória do outro time",
+    "cancel": "Voltar",
+    "doInvalidate": "Anular e reverter pontos",
+    "done": "Partida anulada. {n} jogadores tiveram pontos revertidos.",
+    "confirmed": "Resultado confirmado.",
+    "seeBoard": "Ver leaderboard",
+    "invalidatedInfo": "Anulada por {mod} em {when}. Motivo: {reason}",
+    "empty": "Nada por aqui.",
+    "cancelled": "Canceladas",
+    "players": "Jogadores",
+    "failed": "Nada mudou (outro moderador já resolveu?).",
+    "reason_split": "Votos divididos",
+    "reason_timeout": "90 min sem resultado",
+    "winnerIs": "Time {team} venceu",
+    "quit": "Punir abandono",
+    "quitPick": "Quem saiu?",
+    "quitApply": "Aplicar 1,5x",
+    "quitDone": "Punição aplicada.",
+    "playerSearch": "Buscar por nome, apelido ou ID",
+    "playerHint": "Busque um jogador pra editar tags, rank ou ban.",
+    "manualRank": "rank informado",
+    "rankLabel": "Rank",
+    "banUntil": "Ban até",
+    "unban": "Tirar ban",
+    "save": "Salvar",
+    "saved": "Jogador atualizado."
+  },
+  "lobbies": {
+    "title": "Lobbies",
+    "subtitle": "Todas as partidas da season: ao vivo, concluídas, em revisão e anuladas.",
+    "active": "Ativas",
+    "completed": "Concluídas",
+    "review": "Em revisão",
+    "total": "Total",
+    "search": "Buscar por mapa ou jogador",
+    "allStatus": "Todos os status",
+    "allModes": "Todos os modos",
+    "onlyMine": "Só minhas",
+    "list": "Partidas",
+    "range": "{from}–{to} de {total}",
+    "prev": "Anterior",
+    "next": "Próxima",
+    "empty": "Nenhuma partida com esses filtros.",
+    "clear": "Limpar filtros"
+  },
+  "players": {
+    "title": "Jogadores",
+    "subtitle": "Quem está jogando a season, com rank oficial, pontos e heróis favoritos.",
+    "search": "Buscar jogador",
+    "allRanks": "Todos os ranks",
+    "allRoles": "Todas as funções",
+    "count": "{n} jogadores",
+    "points": "Pontos",
+    "record": "V/D",
+    "matches": "Partidas",
+    "position": "#{n}",
+    "view": "Ver perfil",
+    "you": "Você",
+    "empty": "Nenhum jogador com esses filtros.",
+    "clear": "Limpar filtros"
+  }
+}
