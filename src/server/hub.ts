@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { pointsOf, recordCompletion } from "@/lib/db/ledger";
 import { insertMatch, loadActive, saveMatch } from "@/lib/db/matches";
 import { currentSeason, toPublic } from "@/lib/db/queries";
@@ -23,6 +23,8 @@ export class Hub {
   private points = new Map<string, number>();
   private cooldown = new Map<string, number>();
   private joining = new Set<string>();
+  private leftWhileJoining = new Set<string>();
+  private offline = new Set<string>();
   private chatAt = new Map<string, number>();
   private chain = new Map<string, Promise<unknown>>();
   private stepping = false;
@@ -51,7 +53,9 @@ export class Hub {
 
   async join(pid: string, now: number): Promise<JoinError | null> {
     if (this.queue.has(pid) || this.joining.has(pid) || this.seat.has(pid)) return "busy";
+    if ((this.cooldown.get(pid) ?? 0) > now) return "cooldown";
     this.joining.add(pid);
+    this.leftWhileJoining.delete(pid);
     try {
       const p = await this.db.player.findUniqueOrThrow({ where: { id: pid } });
       if (p.bannedUntil && p.bannedUntil.getTime() > now) return "banned";
@@ -60,6 +64,11 @@ export class Hub {
       const points = await pointsOf(this.db, season.id, pid);
       this.people.set(pid, toPublic(p));
       this.points.set(pid, points);
+      if (this.leftWhileJoining.delete(pid)) {
+        this.joining.delete(pid);
+        this.push(pid, now);
+        return null;
+      }
       this.queue.set(pid, { playerId: pid, mm: mmScore({ rankScore: p.rankScore, points, matchesPlayed: p.matchesPlayed }), joinedAt: now });
       this.last.delete(pid);
     } finally {
@@ -70,7 +79,14 @@ export class Hub {
   }
 
   leave(pid: string, now: number) {
+    if (this.joining.has(pid)) this.leftWhileJoining.add(pid);
     if (this.queue.delete(pid)) this.push(pid, now);
+  }
+
+  /** O transporte avisa quando o jogador fica sem nenhuma aba aberta. */
+  setOnline(pid: string, online: boolean) {
+    if (online) this.offline.delete(pid);
+    else this.offline.add(pid);
   }
 
   async step(now: number) {
@@ -110,7 +126,7 @@ export class Hub {
 
   canUpload(pid: string, now: number) {
     const m = this.current(pid);
-    return !!m && m.status === "IN_PROGRESS" && now >= M.unlockAt(m);
+    return !!m && m.status === "IN_PROGRESS" && !m.evidence && now >= M.unlockAt(m);
   }
 
   chat(pid: string, now: number, text: string) {
@@ -161,9 +177,22 @@ export class Hub {
     for (const pid of m.playerIds) this.seat.set(pid, m.id);
   }
 
-  /** Gravações da mesma partida saem em ordem; a memória é a fonte da verdade. */
+  /**
+   * Gravações da mesma partida saem em ordem; a memória é a fonte da verdade.
+   * Toda gravação é idempotente (estado inteiro, ledger com dedupe), então dá pra repetir em erro de banco.
+   */
   private persist(id: string, fn: () => Promise<unknown>) {
-    const p = (this.chain.get(id) ?? Promise.resolve()).then(fn).catch((e) => console.error("[game] persist", id, e));
+    const attempt = async () => {
+      for (let i = 0; ; i++) {
+        try {
+          return await fn();
+        } catch (e) {
+          if (i >= 4) throw e;
+          await new Promise((r) => setTimeout(r, 200 * 2 ** i));
+        }
+      }
+    };
+    const p = (this.chain.get(id) ?? Promise.resolve()).then(attempt).catch((e) => console.error("[game] persist", id, e));
     this.chain.set(id, p);
     void p.finally(() => {
       if (this.chain.get(id) === p) this.chain.delete(id);
@@ -182,7 +211,12 @@ export class Hub {
     );
     this.entries.set(m.id, entries);
     this.track(m);
-    this.persist(m.id, () => insertMatch(this.db, m));
+    this.persist(m.id, () =>
+      insertMatch(this.db, m).catch((e) => {
+        // Retry depois de um insert que gravou mas não respondeu: a linha já existe.
+        if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+      }),
+    );
     for (const id of ids) {
       this.emit(id, "notice", { key: "matchFound" });
       this.push(id, now);
@@ -227,7 +261,7 @@ export class Hub {
     }
     this.persist(m.id, () => this.db.player.updateMany({ where: { id: { in: missing } }, data: { cooldownUntil: new Date(until) } }));
     for (const e of this.entries.get(m.id) ?? []) {
-      if (!m.readyIds.includes(e.playerId)) continue;
+      if (!m.readyIds.includes(e.playerId) || this.offline.has(e.playerId)) continue;
       this.queue.set(e.playerId, e);
       this.last.delete(e.playerId);
       this.emit(e.playerId, "notice", { key: "requeued" });

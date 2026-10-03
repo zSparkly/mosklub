@@ -118,7 +118,7 @@ export function voteResult(m: LiveMatch, now: number, pid: string, team: Team): 
 }
 
 export function attachEvidence(m: LiveMatch, now: number, pid: string, key: string): LiveMatch {
-  if (!canReport(m, now, pid) || !key) return m;
+  if (!canReport(m, now, pid) || !key || m.evidence) return m;
   return settle({ ...m, evidence: key }, now);
 }
 

@@ -4,7 +4,7 @@ import type { LiveMatch } from "@/lib/game/types";
 import { mkPlayers, resetDb, tdb } from "@/test/db";
 import { applyQuitPenalty, invalidateMatch, pointsOf, recordCompletion, resolveReview } from "./ledger";
 import { insertMatch, saveMatch } from "./matches";
-import { leaderboard } from "./queries";
+import { leaderboard, matchPage, recentMatches } from "./queries";
 
 const T0 = 1_700_000_000_000;
 
@@ -63,4 +63,18 @@ it("leaderboard: pontos, V/D e vaga pulando MSK", async () => {
   expect(rows.slice(0, 6).every((r) => r.points === 1016 && r.wins === 1)).toBe(true);
   expect(rows.find((r) => r.player.id === m.teams.A[0])!.rewardEligible).toBe(false);
   expect(rows.filter((r) => r.rewardEligible)).toHaveLength(10);
+});
+
+it("matchPage e recentMatches não entregam nomes antes do veto nem código pra quem está fora", async () => {
+  const ids = await mkPlayers(12);
+  const m = M.createMatch("m-rc", 1, T0, ids.map((id) => ({ id, mm: 1000 })));
+  await insertMatch(tdb, m);
+  expect((await matchPage(tdb, m.id, "p0"))!.players).toEqual({});
+  const live: LiveMatch = { ...m, status: "IN_PROGRESS", maps: ["a", "b", "c"], lobbyCode: "MSK-9", resultVotes: { p0: "A" } };
+  await saveMatch(tdb, live);
+  const pub = (await recentMatches(tdb, 200, "fora")).matches[0];
+  expect(pub.lobbyCode).toBeNull();
+  expect(pub.resultVotes).toEqual({});
+  expect((await matchPage(tdb, m.id, "fora"))!.match.lobbyCode).toBeNull();
+  expect((await matchPage(tdb, m.id, "p1"))!.match.resultVotes).toEqual({});
 });

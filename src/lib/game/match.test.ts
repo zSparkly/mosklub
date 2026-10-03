@@ -3,7 +3,7 @@ import * as M from "./match";
 import { findMatch, tolerance } from "./queue";
 import { rankRows, rewardSlots } from "./ranking";
 import type { LiveMatch, Team } from "./types";
-import { viewFor } from "./view";
+import { publicView, viewFor } from "./view";
 
 const T0 = 1_700_000_000_000;
 const ids = Array.from({ length: 12 }, (_, i) => `p${i}`);
@@ -191,5 +191,24 @@ describe("ranking", () => {
     ]);
     expect(r.map((x) => x.player.id)).toEqual(["d", "c", "a", "b"]);
     expect(r[0].position).toBe(1);
+  });
+});
+
+describe("correções da revisão", () => {
+  it("print: o primeiro fica, ninguém troca depois", () => {
+    const { m, t } = unlocked();
+    const a = M.attachEvidence(m, t, "p0", "primeiro.webp");
+    expect(M.attachEvidence(a, t, "p1", "troca.webp")).toBe(a);
+  });
+  it("quem não está na partida não vê código, votos nem pedidos de cancelamento", () => {
+    const { m, t } = unlocked();
+    const x = M.voteCancel(votes(m, t, 3, "A"), t, "p5");
+    const out = publicView(x, "fora");
+    expect(out.lobbyCode).toBeNull();
+    expect(out.resultVotes).toEqual({});
+    expect(out.cancelYes).toEqual([]);
+    expect(out.voteCount).toEqual({ A: 3, B: 0 });
+    expect(publicView(x, "p0").lobbyCode).toBe("MSK-1234");
+    expect(publicView(fresh(), "fora").playerIds).toEqual([]);
   });
 });

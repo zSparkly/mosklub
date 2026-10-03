@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -56,7 +57,7 @@ export function createGameServer(o: {
     if (!body) return send(res, 413, { error: "too_large" });
     let webp: Buffer;
     try {
-      webp = await sharp(body).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+      webp = await sharp(body, { limitInputPixels: 25_000_000 }).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
     } catch {
       return send(res, 415, { error: "not_image" });
     }
@@ -76,7 +77,7 @@ export function createGameServer(o: {
       const full = join(o.uploadDir, file);
       if (!(await stat(full).catch(() => null))) return send(res, 404, { error: "not_found" });
       res.writeHead(200, { "content-type": "image/webp", "cache-control": "public, max-age=86400, immutable" });
-      return void createReadStream(full).pipe(res);
+      return pipeline(createReadStream(full), res).catch(() => res.destroy());
     }
     send(res, 404, { error: "not_found" });
   }
@@ -104,6 +105,7 @@ export function createGameServer(o: {
     safe(async (socket: Socket) => {
       const pid: string = socket.data.pid;
       await socket.join(`p:${pid}`);
+      hub.setOnline(pid, true);
       socket.on(
         "queue:join",
         safe(async (ack?: unknown) => {
@@ -121,7 +123,9 @@ export function createGameServer(o: {
       socket.on(
         "disconnect",
         safe(async () => {
-          if ((await io.in(`p:${pid}`).fetchSockets()).length === 0) hub.leave(pid, now());
+          if ((await io.in(`p:${pid}`).fetchSockets()).length > 0) return;
+          hub.setOnline(pid, false);
+          hub.leave(pid, now());
         }),
       );
       hub.push(pid, now());

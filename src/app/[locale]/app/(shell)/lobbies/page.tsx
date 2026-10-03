@@ -7,6 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default async function LobbiesPage() {
   const me = (await getMe())!;
-  const { matches, players } = await recentMatches(db);
+  const { matches, players } = await recentMatches(db, 200, me.id);
   return <LobbiesView matches={matches} players={players} meId={me.id} />;
 }

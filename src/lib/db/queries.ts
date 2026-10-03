@@ -3,6 +3,7 @@ import type { RankSlug } from "@/lib/game-data";
 import { rankRows } from "@/lib/game/ranking";
 import type { ChatLine, LeaderRow, LiveMatch, PlayerRole, PublicPlayer, Tag, Team } from "@/lib/game/types";
 import { BASE_POINTS } from "./ledger";
+import { publicView } from "@/lib/game/view";
 import { fromRow } from "./matches";
 
 export type ModInfo = { by: string | null; reason: string | null; at: number | null };
@@ -69,10 +70,10 @@ export async function closedSeasons(db: PrismaClient) {
 }
 
 /** Partidas que já passaram do ready check (antes disso os nomes são segredo). */
-export async function recentMatches(db: PrismaClient, take = 200) {
+export async function recentMatches(db: PrismaClient, take: number, viewerId: string) {
   const rows = await db.match.findMany({ orderBy: { createdAt: "desc" }, take, include: withSeats });
   const shown = rows.filter((r) => fromRow(r).maps.length > 0);
-  return { matches: shown.map(fromRow), players: peopleOf(shown) };
+  return { matches: shown.map((r) => publicView(fromRow(r), viewerId)), players: peopleOf(shown) };
 }
 
 export async function recentFor(db: PrismaClient, playerId: string, take: number) {
@@ -83,16 +84,19 @@ export async function recentFor(db: PrismaClient, playerId: string, take: number
     take: take * 2,
   });
   return seats
-    .map((s) => fromRow(s.match))
+    .map((s) => publicView(fromRow(s.match), playerId))
     .filter((m) => m.maps.length > 0)
     .slice(0, take);
 }
 
-export async function matchPage(db: PrismaClient, id: string) {
+export async function matchPage(db: PrismaClient, id: string, viewerId: string) {
   const row = await db.match.findUnique({ where: { id }, include: { ...withSeats, chat: { orderBy: { id: "asc" }, take: 200 } } });
   if (!row) return null;
   const chat: ChatLine[] = row.chat.map((c) => ({ id: c.id, playerId: c.playerId, text: c.text, at: c.createdAt.getTime() }));
-  return { match: fromRow(row), players: peopleOf([row]), chat, mod: modOf(row) };
+  const match = publicView(fromRow(row), viewerId);
+  // Antes do veto nem os nomes nem o chat saem do servidor.
+  if (match.maps.length === 0) return { match, players: {}, chat: [], mod: modOf(row) };
+  return { match, players: peopleOf([row]), chat, mod: modOf(row) };
 }
 
 export async function playerPage(db: PrismaClient, id: string, seasonId: number) {

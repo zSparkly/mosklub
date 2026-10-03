@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { AlertTriangle, CalendarClock, Copy, ImageUp, LockKeyhole, Map as MapIcon, MoveRight, Send, Timer, Upload, Users } from "lucide-react";
+import { AlertTriangle, CalendarClock, Copy, LockKeyhole, Map as MapIcon, MoveRight, Send, Timer, Upload, Users } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -233,9 +233,6 @@ export function MatchRail({
                 <div className="border-(--dash-divider) relative aspect-video overflow-hidden rounded-lg border">
                   {/* eslint-disable-next-line @next/next/no-img-element -- print servido pelo game */}
                   <img src={`/rt/evidence/${m.evidence}`} alt={r("print")} className="size-full object-contain" />
-                  <Button size="sm" variant="secondary" disabled={uploading} onClick={() => file.current?.click()} className="absolute right-2 bottom-2 h-8 gap-1.5">
-                    <ImageUp className="size-3.5" /> {r("change")}
-                  </Button>
                 </div>
               ) : (
                 <Button variant="outline" disabled={uploading} onClick={() => file.current?.click()} className="h-11 gap-1.5">

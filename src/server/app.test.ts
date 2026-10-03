@@ -61,3 +61,13 @@ it("upload: auth, timing, participante, tamanho, tipo e caminho", async () => {
   expect((await fetch(`${base}/rt/evidence/${key}`)).headers.get("content-type")).toBe("image/webp");
   expect((await fetch(`${base}/rt/evidence/..%2F..%2Fetc%2Fpasswd`)).status).toBe(404);
 });
+
+it("imagem gigante em pixels (bomba de descompressão) é recusada", async () => {
+  const ids = await mkPlayers(12);
+  await toInProgress(srv.hub, ids, clock);
+  clock += M.LOCK_MS;
+  const bomb = await sharp({ create: { width: 6000, height: 6000, channels: 3, background: "#000" } }).png({ compressionLevel: 9 }).toBuffer();
+  expect(bomb.length).toBeLessThan(5 * 1024 * 1024);
+  const res = await fetch(`${base}/rt/evidence`, { method: "POST", headers: { authorization: "Bearer ok:p0" }, body: new Uint8Array(bomb) });
+  expect(res.status).toBe(415);
+});

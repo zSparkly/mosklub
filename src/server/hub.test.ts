@@ -110,3 +110,60 @@ it("reinício: partida ativa volta do banco e o prazo segue", async () => {
   await again.step(T0 + 2000 + M.VETO_MS);
   expect(state(ids[0]).match!.vetoes).toHaveLength(1);
 });
+
+it("print enviado fecha o upload pros outros", async () => {
+  const ids = await mkPlayers(12);
+  const hub = mkHub();
+  const m = await toInProgress(hub, ids, T0);
+  const t = M.unlockAt(m);
+  hub.evidence(ids[0], t, "k.webp");
+  expect(hub.canUpload(ids[1], t)).toBe(false);
+});
+
+it("faltou no ready check: cooldown vale na hora, antes da gravação no banco", async () => {
+  const { hub, ids } = await inReady();
+  for (const id of ids.slice(0, 11)) hub.accept(id, T0 + 2000);
+  await hub.step(T0 + 1000 + M.READY_MS + 1);
+  expect(await hub.join(ids[11], T0 + 62_000)).toBe("cooldown");
+});
+
+it("sair durante o join cancela a entrada na fila", async () => {
+  const [p] = await mkPlayers(1);
+  const hub = mkHub();
+  const pending = hub.join(p, T0);
+  hub.leave(p, T0);
+  await pending;
+  expect(state(p).queue).toBeNull();
+});
+
+it("quem fechou a aba no ready check não volta pra fila", async () => {
+  const { hub, ids } = await inReady();
+  for (const id of ids.slice(0, 11)) hub.accept(id, T0 + 2000);
+  hub.setOnline(ids[0], false);
+  await hub.step(T0 + 1000 + M.READY_MS + 1);
+  expect(state(ids[0]).queue).toBeNull();
+  expect(state(ids[1]).queue).not.toBeNull();
+});
+
+it("gravação que falha é refeita: pontos chegam no banco", async () => {
+  const ids = await mkPlayers(12);
+  let fail = 1;
+  const flaky = new Proxy(tdb, {
+    get(t, k) {
+      const v = Reflect.get(t, k);
+      if (k === "$transaction" && fail > 0) {
+        fail--;
+        return () => Promise.reject(new Error("blip"));
+      }
+      return typeof v === "function" ? v.bind(t) : v;
+    },
+  });
+  const hub = new Hub(flaky, emit);
+  hubs.push(hub);
+  const m = await toInProgress(hub, ids, T0);
+  const t = M.unlockAt(m);
+  hub.evidence(ids[0], t, "k.webp");
+  for (const id of ids.slice(0, 7)) hub.vote(id, t, "A");
+  await hub.flush();
+  expect(await tdb.pointTx.count({ where: { matchId: m.id } })).toBe(12);
+});
