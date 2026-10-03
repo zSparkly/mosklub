@@ -8,7 +8,7 @@ const intl = createIntlMiddleware(routing);
 const isApp = createRouteMatcher(["/app(.*)", "/en/app(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (req.nextUrl.pathname.startsWith("/api")) return;
+  if (req.nextUrl.pathname.startsWith("/api") || req.nextUrl.pathname.startsWith("/rt")) return;
   if (isApp(req) && !authBypass() && !(await auth()).userId) {
     const prefix = req.nextUrl.pathname.startsWith("/en/") ? "/en" : "";
     const url = new URL(`${prefix}/sign-in`, req.url);

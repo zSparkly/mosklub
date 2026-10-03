@@ -1,0 +1,30 @@
+import { timingSafeEqual } from "node:crypto";
+import { verifyToken } from "@clerk/backend";
+import type { PrismaClient } from "@prisma/client";
+
+export type Verify = (token: string) => Promise<string | null>;
+
+const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/**
+ * Token do Clerk vira o player do clerkId.
+ * "bot:<RT_BOT_SECRET>:<id>" só vale com segredo de 32+ chars e só pra jogador isBot.
+ */
+export function makeVerify(db: PrismaClient, env: Record<string, string | undefined> = process.env): Verify {
+  return async (token) => {
+    if (!token) return null;
+    if (token.startsWith("bot:")) {
+      const [, secret = "", id = ""] = token.split(":");
+      const expected = env.RT_BOT_SECRET ?? "";
+      if (expected.length < 32 || !same(secret, expected)) return null;
+      const p = await db.player.findUnique({ where: { id } });
+      return p?.isBot ? p.id : null;
+    }
+    try {
+      const { sub } = await verifyToken(token, { secretKey: env.CLERK_SECRET_KEY, authorizedParties: env.SITE_URL ? [env.SITE_URL] : undefined });
+      return (await db.player.findUnique({ where: { clerkId: sub } }))?.id ?? null;
+    } catch {
+      return null;
+    }
+  };
+}
