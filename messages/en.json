@@ -15,7 +15,8 @@
     "teamA": "Team A",
     "teamB": "Team B",
     "points": "points",
-    "seconds": "{n}s"
+    "seconds": "{n}s",
+    "reconnecting": "Reconnecting to the server…"
   },
   "auth": {
     "title": "Join mosKlub",
@@ -366,7 +367,8 @@
       "title": "Notices",
       "empty": "Nothing new here.",
       "cooldown": "You didn't confirm the match. Queue locked for 5 minutes.",
-      "requeued": "Someone didn't confirm. You're back in queue with priority."
+      "requeued": "Someone didn't confirm. You're back in queue with priority.",
+      "matchFound": "Match found."
     },
     "home": {
       "title": "Home",
@@ -396,7 +398,8 @@
         "label": "In queue",
         "title": "Searching for a match",
         "text": "Search range: ±{range} points. It widens with queue time.",
-        "action": "Leave queue"
+        "action": "Leave queue",
+        "size": "{n} in queue"
       },
       "cooldown": {
         "label": "Cooldown",
@@ -416,6 +419,12 @@
         "text": "Points are in. Check the result or find another one.",
         "action": "See result",
         "again": "Find another"
+      },
+      "errors": {
+        "busy": "You're already queued or in a match.",
+        "banned": "Account suspended. Contact moderation.",
+        "cooldown": "Cooldown active after a missed ready check.",
+        "offline": "No connection to the server. Try again shortly."
       }
     },
     "card": {
@@ -500,12 +509,15 @@
       "keep": "Keep playing",
       "progress": "Cancellation: {n}/8 votes",
       "done": "Match cancelled by the lobby."
-    }
+    },
+    "codeHost": "You're the host. Create the custom room in game and paste the code here.",
+    "codeSend": "Send",
+    "codeWaiting": "Waiting for the host to create the lobby"
   },
   "result": {
     "title": "Result",
     "locked": "Result unlocks in {time}",
-    "lockedText": "Voting and screenshot open at 6:00 of match time.",
+    "lockedText": "Vote and screenshot unlock at {time} of match time.",
     "vote": "Who won?",
     "voted": "Your vote: team {team}",
     "votes": "Votes",
@@ -522,11 +534,18 @@
     "points": "points",
     "before": "Before",
     "after": "After",
-    "position": "Season position",
     "again": "Play again",
     "board": "See leaderboard",
     "noPoints": "No points were moved.",
-    "reason": "Reason: {reason}"
+    "reason": "Reason: {reason}",
+    "uploading": "Uploading…",
+    "reviewText": "Votes didn't settle it. Moderation will decide the result.",
+    "printError": {
+      "too_large": "Image over 5 MB.",
+      "not_image": "That file isn't an image.",
+      "not_allowed": "Screenshots can only be sent after the minimum time, by players in the match.",
+      "generic": "Couldn't upload the screenshot. Try again."
+    }
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -620,32 +639,6 @@
     "unban": "Remove ban",
     "save": "Save",
     "saved": "Player updated."
-  },
-  "demo": {
-    "button": "Demo mode",
-    "hint": "Demo shortcuts live here: speed up a match, become a moderator and reset.",
-    "title": "Demo mode",
-    "text": "Shortcuts for this demo only. None of this exists in the real product.",
-    "force": "Force a match now",
-    "forceText": "Skips the queue wait.",
-    "accelerate": "Skip 6 minutes",
-    "accelerateText": "Unlocks the result of the match in progress.",
-    "decline": "Simulate a ready check decline",
-    "declineText": "One player doesn't confirm and the match falls through.",
-    "mod": "Moderator view",
-    "modText": "Shows the moderation area in the sidebar.",
-    "reset": "Reset demo",
-    "resetText": "Wipes your progress and goes back to onboarding.",
-    "resetTitle": "Reset the demo?",
-    "resetConfirm": "Reset",
-    "cancel": "Back",
-    "noMatch": "No match in progress"
-  },
-  "bots": {
-    "glhf": "gl hf, let's go",
-    "hostCode": "Lobby code: {code}. Get in!",
-    "ready": "Everyone in the lobby, we can start",
-    "gg": "gg wp"
   },
   "lobbies": {
     "title": "Lobbies",

@@ -1,9 +1,10 @@
 "use client";
 
-import { AlertTriangle, CalendarClock, Copy, ImageUp, LockKeyhole, Map as MapIcon, MoveRight, Timer, Upload, Users } from "lucide-react";
+import { useAuth } from "@clerk/nextjs";
+import { AlertTriangle, CalendarClock, Copy, ImageUp, LockKeyhole, Map as MapIcon, MoveRight, Send, Timer, Upload, Users } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -18,14 +19,15 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { mapInfo, rankForScore, rankImg, rankLabel } from "@/lib/game-data";
-import { imageToDataUrl } from "@/lib/image-data-url";
 import { quitPenalty } from "@/lib/game/elo";
-import { LOCK_MS, requestCancel, unlockAt, uploadEvidence, USER_ID, userTeam, voteResult } from "@/lib/sim/engine";
-import type { DemoState, Match, Team } from "@/lib/sim/types";
-import { mmss, useNow } from "@/lib/use-now";
+import { teamOf, unlockAt } from "@/lib/game/match";
+import type { LiveMatch, PublicPlayer, Team } from "@/lib/game/types";
+import { send } from "@/lib/live/socket";
+import { uploadEvidence } from "@/lib/live/upload";
+import { mmss, useServerNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 import { MatchStatusBadge } from "./match-status-badge";
 
@@ -40,31 +42,52 @@ function Tile({ icon: Icon, label, children, className }: { icon: typeof Timer; 
   );
 }
 
-export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
+export function MatchRail({
+  m,
+  players,
+  meId,
+  readOnly = false,
+}: {
+  m: LiveMatch & { voteCount?: Record<Team, number> };
+  players: Record<string, PublicPlayer>;
+  meId: string;
+  readOnly?: boolean;
+}) {
   const t = useTranslations("room");
   const r = useTranslations("result");
   const c = useTranslations("common");
   const locale = useLocale();
-  const act = useDemo((d) => d.act);
-  const now = useNow(250);
+  const { getToken } = useAuth();
+  const now = useServerNow(250);
   const file = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState("");
+  const [uploading, setUploading] = useState(false);
   const map = m.selectedMap ? mapInfo(m.selectedMap) : null;
-  const mine = userTeam(m);
+  const mine = teamOf(m, meId);
   const other: Team = mine === "A" ? "B" : "A";
-  const host = m.hostId ? s.players[m.hostId] : null;
+  const host = m.hostId ? players[m.hostId] : null;
+  const isHost = m.hostId === meId;
   const live = m.status === "IN_PROGRESS";
+  const creating = m.status === "LOBBY_CREATING";
   const elapsed = m.startedAt ? now - m.startedAt : 0;
   const unlockIn = unlockAt(m) - now;
   const unlocked = live && unlockIn <= 0;
-  const votes = (team: Team) => Object.values(m.resultVotes).filter((v) => v === team).length;
-  const myVote = m.resultVotes[USER_ID];
+  const votes = (team: Team) => m.voteCount?.[team] ?? Object.values(m.resultVotes).filter((v) => v === team).length;
+  const myVote = m.resultVotes[meId];
   const penalty = mine ? quitPenalty(m.strength[mine], m.strength[other]) : 0;
 
   async function onFile(f?: File) {
     if (!f) return;
-    const url = await imageToDataUrl(f);
-    act((st, n) => uploadEvidence(st, n, url));
-    toast.success(r("printSent"));
+    setUploading(true);
+    try {
+      await uploadEvidence(f, await getToken());
+      toast.success(r("printSent"));
+    } catch (e) {
+      toast.error(r(`printError.${["too_large", "not_image", "not_allowed"].includes((e as Error).message) ? (e as Error).message : "generic"}`));
+    } finally {
+      setUploading(false);
+      if (file.current) file.current.value = "";
+    }
   }
 
   return (
@@ -86,7 +109,7 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
             {m.startedAt ? new Date(m.startedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "—"}
           </Tile>
           <Tile icon={Timer} label={t("elapsed")}>
-            <span className="font-mono tabular-nums">{m.startedAt ? mmss(elapsed) : "—"}</span>
+            <span className="font-mono tabular-nums">{live && m.startedAt ? mmss(elapsed) : "—"}</span>
           </Tile>
         </div>
 
@@ -97,41 +120,72 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
         </div>
       </section>
 
-      {(m.status === "LOBBY_CREATING" || live) && (
+      {!readOnly && (creating || live) && (
         <section className="border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <MapIcon className="text-brand-400 size-4" aria-hidden /> {t("lobby")}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Tile icon={Users} label={t("host")}>
-              {host?.name ?? "—"}
+              {isHost ? t("you") : host?.name ?? "—"}
             </Tile>
             <div className="border-(--dash-divider) bg-(--dash-s2) min-w-0 rounded-lg border px-3 py-2.5">
               <p className="text-ink-faint text-[11px] font-semibold tracking-[0.1em] uppercase">{t("code")}</p>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-bold tracking-wider">{m.lobbyCode}</span>
-                <button
-                  type="button"
-                  aria-label={t("copy")}
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(m.lobbyCode ?? "");
-                    toast.success(t("copied"));
-                  }}
-                  className="text-muted-foreground hover:text-foreground grid size-7 place-items-center rounded-md hover:bg-white/5"
-                >
-                  <Copy className="size-3.5" />
-                </button>
+                <span className="font-mono text-sm font-bold tracking-wider">{m.lobbyCode ?? "—"}</span>
+                {m.lobbyCode ? (
+                  <button
+                    type="button"
+                    aria-label={t("copy")}
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(m.lobbyCode ?? "");
+                      toast.success(t("copied"));
+                    }}
+                    className="text-muted-foreground hover:text-foreground grid size-7 place-items-center rounded-md hover:bg-white/5"
+                  >
+                    <Copy className="size-3.5" />
+                  </button>
+                ) : null}
               </div>
             </div>
           </div>
-          {m.status === "LOBBY_CREATING" ? <p className="text-muted-foreground text-xs">{t("creating")}</p> : null}
+          {creating && isHost ? (
+            <form
+              className="flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (code.trim()) send("match:code", code.trim());
+              }}
+            >
+              <label htmlFor="lobby-code" className="text-muted-foreground text-xs">
+                {t("codeHost")}
+              </label>
+              <div className="flex gap-2">
+                <Input
+                  id="lobby-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/[^A-Za-z0-9-]/g, "").slice(0, 20))}
+                  placeholder="MSK-1234"
+                  className="h-11 min-w-0 flex-1 font-mono tracking-wider"
+                />
+                <Button type="submit" className="h-11 gap-1.5" disabled={code.trim().length < 3}>
+                  <Send className="size-4" aria-hidden /> {t("codeSend")}
+                </Button>
+              </div>
+            </form>
+          ) : creating ? (
+            <p className="text-muted-foreground text-xs">
+              {t("codeWaiting")}
+              {m.lobbyDeadline ? <span className="ml-1 font-mono tabular-nums">· {mmss(m.lobbyDeadline - now)}</span> : null}
+            </p>
+          ) : null}
           <p className="text-warning flex items-start gap-1.5 text-xs">
             <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden /> {t("quitWarn", { pts: Math.abs(penalty) })}
           </p>
         </section>
       )}
 
-      {live && (
+      {!readOnly && live && (
         <section className="border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">{r("title")}</p>
@@ -144,9 +198,9 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
           {!unlocked ? (
             <div className="flex flex-col gap-2">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/6">
-                <span className="bg-primary block h-full transition-[width] duration-300" style={{ width: `${Math.min(100, (elapsed / LOCK_MS) * 100)}%` }} />
+                <span className="bg-primary block h-full transition-[width] duration-300" style={{ width: `${Math.min(100, (elapsed / m.lockMs) * 100)}%` }} />
               </div>
-              <p className="text-muted-foreground text-xs">{r("lockedText")}</p>
+              <p className="text-muted-foreground text-xs">{r("lockedText", { time: mmss(m.lockMs) })}</p>
             </div>
           ) : (
             <>
@@ -159,9 +213,9 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
                       key={team}
                       type="button"
                       aria-pressed={myVote === team}
-                      onClick={() => act((st, now2) => voteResult(st, now2, team))}
+                      onClick={() => send("match:vote", team)}
                       className={cn(
-                        "relative flex flex-col items-start gap-1 overflow-hidden rounded-lg border px-3 py-2.5 text-left transition-colors",
+                        "relative flex min-h-11 flex-col items-start gap-1 overflow-hidden rounded-lg border px-3 py-2.5 text-left transition-colors",
                         myVote === team ? "border-primary bg-primary/12" : "border-(--dash-divider) bg-(--dash-s2) hover:border-primary/50",
                       )}
                     >
@@ -177,15 +231,15 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
               <input ref={file} type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
               {m.evidence ? (
                 <div className="border-(--dash-divider) relative aspect-video overflow-hidden rounded-lg border">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- data URL local */}
-                  <img src={m.evidence} alt={r("print")} className="size-full object-cover" />
-                  <Button size="sm" variant="secondary" onClick={() => file.current?.click()} className="absolute right-2 bottom-2 h-8 gap-1.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- print servido pelo game */}
+                  <img src={`/rt/evidence/${m.evidence}`} alt={r("print")} className="size-full object-contain" />
+                  <Button size="sm" variant="secondary" disabled={uploading} onClick={() => file.current?.click()} className="absolute right-2 bottom-2 h-8 gap-1.5">
                     <ImageUp className="size-3.5" /> {r("change")}
                   </Button>
                 </div>
               ) : (
-                <Button variant="outline" onClick={() => file.current?.click()} className="h-11 gap-1.5">
-                  <Upload className="size-4" /> {r("upload")}
+                <Button variant="outline" disabled={uploading} onClick={() => file.current?.click()} className="h-11 gap-1.5">
+                  <Upload className="size-4" /> {uploading ? r("uploading") : r("upload")}
                 </Button>
               )}
               <p className="text-muted-foreground text-xs">{r("needs")}</p>
@@ -194,19 +248,20 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
         </section>
       )}
 
-      {(m.status === "LOBBY_CREATING" || live) && (
+      {!readOnly && (creating || live) && (
         <section className="border-border/70 bg-card/35 flex flex-col gap-2 rounded-lg border p-3">
-          {m.cancel ? (
+          {m.cancelYes.length > 0 ? (
             <>
-              <p className="text-sm font-semibold tabular-nums">{t("cancel.progress", { n: m.cancel.yes.length })}</p>
+              <p className="text-sm font-semibold tabular-nums">{t("cancel.progress", { n: m.cancelYes.length })}</p>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/6">
-                <span className="bg-warning block h-full transition-[width] duration-500" style={{ width: `${Math.min(100, (m.cancel.yes.length / 8) * 100)}%` }} />
+                <span className="bg-warning block h-full transition-[width] duration-500" style={{ width: `${Math.min(100, (m.cancelYes.length / 8) * 100)}%` }} />
               </div>
             </>
-          ) : (
+          ) : null}
+          {!m.cancelYes.includes(meId) ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" className="text-muted-foreground hover:text-foreground h-10 justify-start">
+                <Button variant="ghost" className="text-muted-foreground hover:text-foreground h-11 justify-start">
                   {t("cancel.request")}
                 </Button>
               </AlertDialogTrigger>
@@ -217,19 +272,18 @@ export function MatchRail({ s, m }: { s: DemoState; m: Match }) {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{t("cancel.keep")}</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => act(requestCancel)}>{t("cancel.confirm")}</AlertDialogAction>
+                  <AlertDialogAction onClick={() => send("match:cancel")}>{t("cancel.confirm")}</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          )}
+          ) : null}
         </section>
       )}
     </div>
   );
 }
 
-
-function TeamCell({ m, team, mine, label }: { m: Match; team: Team; mine: Team | null; label: string }) {
+function TeamCell({ m, team, mine, label }: { m: LiveMatch; team: Team; mine: Team | null; label: string }) {
   const rank = rankForScore(m.strength[team]);
   return (
     <div className="flex flex-col items-center gap-1 text-center">

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
-import type { MatchStatus } from "@/lib/sim/types";
+import type { MatchStatus } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 const TONE: Record<MatchStatus, string> = {

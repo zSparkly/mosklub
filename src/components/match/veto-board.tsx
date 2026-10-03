@@ -7,19 +7,30 @@ import { useTranslations } from "next-intl";
 
 import { mapInfo } from "@/lib/game-data";
 import { expected } from "@/lib/game/elo";
-import { userTeam, vetoMap } from "@/lib/sim/engine";
-import type { DemoState, Match } from "@/lib/sim/types";
+import { teamOf } from "@/lib/game/match";
+import type { LiveMatch, PublicPlayer } from "@/lib/game/types";
+import { send } from "@/lib/live/socket";
+import { mmss, useServerNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 import { TeamList } from "./team-list";
 
-export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
+export function VetoBoard({
+  m,
+  players,
+  meId,
+  readOnly = false,
+}: {
+  m: LiveMatch;
+  players: Record<string, PublicPlayer>;
+  meId: string;
+  readOnly?: boolean;
+}) {
   const t = useTranslations("veto");
-  const act = useDemo((d) => d.act);
   const reduceMotion = useReducedMotion();
-  const mine = userTeam(m);
-  const myTurn = m.status === "MAP_VETO" && m.vetoTurn === mine && m.vetoes.length < 2;
+  const now = useServerNow(500);
+  const mine = teamOf(m, meId);
+  const myTurn = !readOnly && m.status === "MAP_VETO" && m.vetoTurn === mine && m.vetoes.length < 2;
   const pA = expected(m.strength.A, m.strength.B);
   const turnLabel =
     m.status !== "MAP_VETO" ? t("done") : myTurn ? t("yourTurn") : t("theirTurn", { team: m.vetoTurn });
@@ -47,6 +58,9 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
       <div className={cn("flex items-center gap-2 text-sm font-semibold", myTurn ? "text-brand-300" : "text-muted-foreground")} role="status" aria-live="polite">
         <span className={cn("size-2 rounded-full", myTurn ? "bg-primary" : "bg-ink-faint")} aria-hidden />
         {turnLabel}
+        {m.status === "MAP_VETO" && m.vetoDeadline ? (
+          <span className="text-muted-foreground ml-auto font-mono text-xs tabular-nums">{mmss(m.vetoDeadline - now)}</span>
+        ) : null}
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -60,7 +74,7 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
               key={slug}
               type="button"
               disabled={!canVeto}
-              onClick={() => act((st, now) => vetoMap(st, now, slug))}
+              onClick={() => send("match:veto", slug)}
               layout={!reduceMotion}
               className={cn(
                 "group relative isolate flex aspect-[16/10] min-w-0 flex-col justify-end overflow-hidden rounded-lg border text-left transition-[border-color,box-shadow,transform] duration-200",
@@ -100,8 +114,8 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <TeamList players={s.players as never} meId="me" ids={m.teams.A} team="A" strength={m.strength.A} highlight={mine === "A"} />
-        <TeamList players={s.players as never} meId="me" ids={m.teams.B} team="B" strength={m.strength.B} highlight={mine === "B"} />
+        <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} highlight={mine === "A"} />
+        <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} highlight={mine === "B"} />
       </div>
     </div>
   );

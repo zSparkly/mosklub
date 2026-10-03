@@ -14,13 +14,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
-import { useDemo } from "@/stores/demo-store";
 
-export function ProfileMenu() {
+export function ProfileMenu({ name: playerName }: { name: string }) {
   const t = useTranslations("dashboard.menu");
   const { user: clerkUser, isSignedIn } = useUser();
-  const player = useDemo((d) => d.s.user);
-  const name = player?.name ?? clerkUser?.username ?? clerkUser?.firstName ?? "mosKlub";
+  const name = playerName || clerkUser?.username || clerkUser?.firstName || "mosKlub";
   const avatar = clerkUser?.imageUrl;
 
   return (

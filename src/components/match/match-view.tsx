@@ -6,8 +6,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Link } from "@/i18n/navigation";
-import { currentMatch, USER_ID } from "@/lib/sim/engine";
-import { useDemo } from "@/stores/demo-store";
+import type { ModInfo } from "@/lib/db/queries";
+import type { ChatLine, LiveMatch, PublicPlayer } from "@/lib/game/types";
+import { useLive } from "@/lib/live/store";
 
 import { MatchRail } from "./match-rail";
 import { MatchStatusBadge } from "./match-status-badge";
@@ -18,13 +19,21 @@ import { VetoBoard } from "./veto-board";
 
 const FINISHED = new Set(["COMPLETED", "UNDER_REVIEW", "INVALIDATED", "CANCELLED"]);
 
-export function MatchView({ id }: { id?: string }) {
+export type FixedMatch = { match: LiveMatch; players: Record<string, PublicPlayer>; chat: ChatLine[]; mod: ModInfo };
+
+/** Sem `fixed`: partida ao vivo do socket. Com `fixed`: partida antiga, só leitura. */
+export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?: string }) {
   const t = useTranslations("veto");
   const r = useTranslations("room");
-  const s = useDemo((d) => d.s);
-  const m = id ? s.matches[id] ?? null : currentMatch(s);
+  const live = useLive((d) => d.s);
+  const liveChat = useLive((d) => d.chat);
+  const m = fixed ? fixed.match : live?.match ?? null;
+  const players = fixed ? fixed.players : live?.players ?? {};
+  const chat = fixed ? fixed.chat : liveChat;
+  const meId = fixedMe ?? live?.me.id ?? "";
+  const readOnly = Boolean(fixed);
 
-  if (!m || m.status === "READY_CHECK") {
+  if (!m || m.maps.length === 0) {
     return (
       <Empty className="border-border/70 bg-card/35 border py-16">
         <EmptyHeader>
@@ -43,9 +52,9 @@ export function MatchView({ id }: { id?: string }) {
     );
   }
 
-  if (m.status === "MAP_VETO") return <VetoBoard s={s} m={m} />;
+  if (m.status === "MAP_VETO") return <VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} />;
 
-  const shortId = `#${m.id.replace(/[^0-9]/g, "").slice(-6)}`;
+  const shortId = `#${m.id.replace(/[^0-9a-f]/g, "").slice(0, 6)}`;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-5">
@@ -59,16 +68,18 @@ export function MatchView({ id }: { id?: string }) {
         </span>
       </div>
 
-      {FINISHED.has(m.status) && m.playerIds.includes(USER_ID) ? <ResultBanner s={s} m={m} /> : null}
+      {FINISHED.has(m.status) && m.playerIds.includes(meId) ? (
+        <ResultBanner m={m} meId={meId} points={readOnly ? null : live?.me.points ?? null} mod={fixed?.mod} />
+      ) : null}
 
       <div className="grid min-w-0 gap-4 @5xl/main:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <MatchRail s={s} m={m} />
-        <RoomChat s={s} m={m} />
+        <MatchRail m={m} players={players} meId={meId} readOnly={readOnly} />
+        <RoomChat m={m} players={players} meId={meId} chat={chat} readOnly={readOnly} />
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <TeamList players={s.players as never} meId={USER_ID} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
-        <TeamList players={s.players as never} meId={USER_ID} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
+        <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
+        <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
       </div>
     </div>
   );

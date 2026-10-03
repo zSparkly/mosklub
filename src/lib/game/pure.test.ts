@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rankWeight, mmScore, splitTeams } from "./matchmaking";
 import { matchDelta, quitPenalty } from "./elo";
-import { applyMatch, reverseMatch, pointsOf } from "@/lib/sim/ledger";
 import { fakeLookup, isValidMrId } from "./lookup";
 
 describe("matchmaking", () => {
@@ -35,20 +34,6 @@ describe("elo", () => {
   it("quit no lobby = 1,5x a derrota normal", () => expect(quitPenalty(1000, 1000)).toBe(-24));
 });
 
-describe("ledger", () => {
-  const d = { a: 16, b: -16 };
-  it("aplica uma vez só", () => {
-    const t = applyMatch(applyMatch([], "m1", d, 1), "m1", d, 2);
-    expect(t).toHaveLength(2);
-    expect(pointsOf(t, "a")).toBe(1016);
-  });
-  it("estorno idempotente devolve os pontos", () => {
-    const t = reverseMatch(reverseMatch(applyMatch([], "m1", d, 1), "m1", 2), "m1", 3);
-    expect(t).toHaveLength(4);
-    expect(pointsOf(t, "a")).toBe(1000);
-    expect(pointsOf(t, "b")).toBe(1000);
-  });
-});
 
 describe("lookup falso", () => {
   it("valida ID", () => {

@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useDemo } from "@/stores/demo-store";
+import { useLive } from "@/lib/live/store";
 
 export function NoticeBell() {
   const t = useTranslations("dashboard.bell");
-  const notices = useDemo((d) => d.s.notices);
+  const notices = useLive((d) => d.notices);
   const [seen, setSeen] = useState(notices.length);
   const [open, setOpen] = useState(false);
   const unread = Math.max(0, notices.length - seen);

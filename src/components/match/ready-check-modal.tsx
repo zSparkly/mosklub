@@ -8,11 +8,12 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { acceptReady, currentMatch, READY_MS, USER_ID } from "@/lib/sim/engine";
-import { mmss, useNow } from "@/lib/use-now";
+import { READY_MS } from "@/lib/game/match";
+import { send } from "@/lib/live/socket";
+import { useLive } from "@/lib/live/store";
+import { mmss, useServerNow } from "@/lib/use-now";
 import { useTitleFlash } from "@/lib/use-title-flash";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 const R = 54;
 const C = 2 * Math.PI * R;
@@ -22,23 +23,25 @@ export function ReadyCheckModal() {
   const router = useRouter();
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
-  const s = useDemo((d) => d.s);
-  const act = useDemo((d) => d.act);
-  const now = useNow(250);
-  const m = currentMatch(s);
+  const m = useLive((d) => d.s?.match ?? null);
+  const meId = useLive((d) => d.s?.me.id);
+  const now = useServerNow(250);
   const open = m?.status === "READY_CHECK";
-  const played = useRef<string | null>(null);
+  const alerted = useRef<string | null>(null);
   const status = m?.status;
 
   useTitleFlash(open, t("flash"));
 
   useEffect(() => {
-    if (!open || !m || played.current === m.id) return;
-    played.current = m.id;
+    if (!open || !m || alerted.current === m.id) return;
+    alerted.current = m.id;
     const audio = new Audio("/sounds/match-found.mp3");
     audio.volume = 0.6;
     audio.play().catch(() => {});
-  }, [open, m]);
+    if (document.hidden && typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification(t("found"), { body: t("subtitle"), icon: "/brand/moska-logo.jpg" });
+    }
+  }, [open, m, t]);
 
   useEffect(() => {
     if (status === "MAP_VETO" && pathname !== "/app/match") router.push("/app/match");
@@ -48,8 +51,8 @@ export function ReadyCheckModal() {
 
   const left = Math.max(0, m.readyDeadline - now);
   const progress = left / READY_MS;
-  const ready = m.readyIds.length;
-  const meReady = m.readyIds.includes(USER_ID);
+  const ready = m.readyCount;
+  const meReady = !!meId && m.readyIds.includes(meId);
 
   return (
     <Dialog open>
@@ -109,7 +112,7 @@ export function ReadyCheckModal() {
           <Button
             size="lg"
             disabled={meReady}
-            onClick={() => act(acceptReady)}
+            onClick={() => send("match:accept")}
             className="min-h-12 w-full font-display text-base font-bold uppercase tracking-wide"
           >
             {meReady ? t("accepted") : t("accept")}

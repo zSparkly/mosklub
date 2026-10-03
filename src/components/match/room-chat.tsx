@@ -8,31 +8,40 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mapInfo } from "@/lib/game-data";
-import { sendChat, USER_ID } from "@/lib/sim/engine";
-import type { DemoState, Match } from "@/lib/sim/types";
+import type { ChatLine, LiveMatch, PublicPlayer } from "@/lib/game/types";
+import { send as emit } from "@/lib/live/socket";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 const ACTIVE = new Set(["MAP_VETO", "LOBBY_CREATING", "IN_PROGRESS"]);
 
-export function RoomChat({ s, m }: { s: DemoState; m: Match }) {
+export function RoomChat({
+  m,
+  players,
+  meId,
+  chat,
+  readOnly = false,
+}: {
+  m: LiveMatch;
+  players: Record<string, PublicPlayer>;
+  meId: string;
+  chat: ChatLine[];
+  readOnly?: boolean;
+}) {
   const t = useTranslations("room");
-  const b = useTranslations("bots");
   const locale = useLocale();
-  const act = useDemo((d) => d.act);
   const [draft, setDraft] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  const canSend = ACTIVE.has(m.status);
-  const host = m.hostId ? s.players[m.hostId] : null;
+  const canSend = !readOnly && ACTIVE.has(m.status);
+  const host = m.hostId ? players[m.hostId] : null;
   const map = m.selectedMap ? mapInfo(m.selectedMap) : null;
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
-  }, [m.chat.length]);
+  }, [chat.length]);
 
   function send() {
     if (!draft.trim()) return;
-    act((st, now) => sendChat(st, now, draft));
+    emit("match:chat", draft);
     setDraft("");
   }
 
@@ -90,12 +99,12 @@ export function RoomChat({ s, m }: { s: DemoState; m: Match }) {
             </div>
           </div>
         ) : null}
-        {m.chat.map((msg, i) => {
-          const self = msg.authorId === USER_ID;
-          const author = s.players[msg.authorId];
-          const text = msg.key ? b(msg.key as "gg", msg.params ?? {}) : msg.text;
+        {chat.map((msg, i) => {
+          const self = msg.playerId === meId;
+          const author = players[msg.playerId];
+          const text = msg.text;
           return (
-            <div key={msg.id} className={cn("flex", self ? "justify-end" : "justify-start", i >= m.chat.length - 3 && "mk-chat-message")}>
+            <div key={msg.id} className={cn("flex", self ? "justify-end" : "justify-start", i >= chat.length - 3 && "mk-chat-message")}>
               <div
                 className={cn(
                   "mk-chat-bubble rounded-card max-w-[78%] border px-3.5 py-2.5",
@@ -105,7 +114,7 @@ export function RoomChat({ s, m }: { s: DemoState; m: Match }) {
                 <div className="mb-1 flex items-center justify-between gap-3">
                   <span className="text-ink-faint text-3xs font-semibold tracking-[.12em] uppercase">
                     {self ? t("you") : author?.name ?? "?"}
-                    {msg.authorId === m.hostId ? <span className="text-accent-300 ml-1.5">{t("host")}</span> : null}
+                    {msg.playerId === m.hostId ? <span className="text-accent-300 ml-1.5">{t("host")}</span> : null}
                   </span>
                   <span className="text-ink-faint text-2xs font-mono">
                     {new Date(msg.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}

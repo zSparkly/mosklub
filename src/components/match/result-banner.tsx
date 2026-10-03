@@ -3,32 +3,30 @@
 import { ArrowRight, Ban, Search, ShieldAlert, Trophy, XCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
-import { joinQueue, leaderboard, leaveQueue, pointsFor, USER_ID, userTeam } from "@/lib/sim/engine";
-import type { DemoState, Match } from "@/lib/sim/types";
+import type { ModInfo } from "@/lib/db/queries";
+import { teamOf } from "@/lib/game/match";
+import type { LiveMatch } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 import { PointsDelta } from "./points-delta";
+import { useJoinQueue } from "./use-join-queue";
 
-export function ResultBanner({ s, m }: { s: DemoState; m: Match }) {
+export function ResultBanner({ m, meId, points, mod }: { m: LiveMatch; meId: string; points: number | null; mod?: ModInfo }) {
   const t = useTranslations("result");
   const router = useRouter();
-  const act = useDemo((d) => d.act);
+  const join = useJoinQueue();
   const reduceMotion = useReducedMotion();
-  const mine = userTeam(m);
-  const delta = m.deltas?.[USER_ID];
-  const position = useMemo(() => leaderboard(s).find((r) => r.player.id === USER_ID)?.position, [s]);
-  const after = pointsFor(s, USER_ID);
+  const mine = teamOf(m, meId);
+  const delta = m.deltas?.[meId];
 
   const won = m.winner && mine === m.winner;
   const kind =
     m.status === "CANCELLED" ? "cancelled" : m.status === "INVALIDATED" ? "invalidated" : m.status === "UNDER_REVIEW" ? "review" : won ? "win" : "loss";
   const Icon = { cancelled: XCircle, invalidated: Ban, review: ShieldAlert, win: Trophy, loss: XCircle }[kind];
-  const showPoints = delta !== undefined && (kind === "win" || kind === "loss" || kind === "review");
+  const showPoints = delta !== undefined && (kind === "win" || kind === "loss");
 
   return (
     <motion.section
@@ -54,18 +52,17 @@ export function ResultBanner({ s, m }: { s: DemoState; m: Match }) {
               </p>
             ) : (
               <p className="text-muted-foreground mt-1 text-sm">
-                {m.invalidation ? t("reason", { reason: m.invalidation.reason }) : t("noPoints")}
+                {kind === "invalidated" && mod?.reason ? t("reason", { reason: mod.reason }) : kind === "review" ? t("reviewText") : t("noPoints")}
               </p>
             )}
           </div>
         </div>
 
-        {showPoints ? (
+        {showPoints && points !== null ? (
           <dl className="border-border/70 bg-card/35 flex w-fit overflow-hidden rounded-lg border">
             {[
-              [t("before"), after - delta!],
-              [t("after"), after],
-              [t("position"), position ? `#${position}` : "—"],
+              [t("before"), points - delta!],
+              [t("after"), points],
             ].map(([label, value], i) => (
               <div key={String(label)} className={cn("flex flex-col items-center px-4 py-2", i > 0 && "border-border/60 border-l")}>
                 <dt className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">{label}</dt>
@@ -84,7 +81,7 @@ export function ResultBanner({ s, m }: { s: DemoState; m: Match }) {
           <Button
             className="min-h-11 gap-1.5"
             onClick={() => {
-              act((st, n) => joinQueue(leaveQueue(st, n), n));
+              join();
               router.push("/app");
             }}
           >

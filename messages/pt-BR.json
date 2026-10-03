@@ -15,7 +15,8 @@
     "teamA": "Time A",
     "teamB": "Time B",
     "points": "pontos",
-    "seconds": "{n}s"
+    "seconds": "{n}s",
+    "reconnecting": "Reconectando ao servidor…"
   },
   "auth": {
     "title": "Entre no mosKlub",
@@ -366,7 +367,8 @@
       "title": "Avisos",
       "empty": "Nada novo por aqui.",
       "cooldown": "Você não confirmou a partida. Fila bloqueada por 5 minutos.",
-      "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade."
+      "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade.",
+      "matchFound": "Partida encontrada."
     },
     "home": {
       "title": "Início",
@@ -396,7 +398,8 @@
         "label": "Na fila",
         "title": "Procurando partida",
         "text": "Faixa de busca: ±{range} pontos. Ela abre com o tempo de fila.",
-        "action": "Sair da fila"
+        "action": "Sair da fila",
+        "size": "{n} na fila"
       },
       "cooldown": {
         "label": "Cooldown",
@@ -416,6 +419,12 @@
         "text": "Os pontos já caíram. Confira o resultado ou busque outra.",
         "action": "Ver resultado",
         "again": "Buscar outra"
+      },
+      "errors": {
+        "busy": "Você já está na fila ou em partida.",
+        "banned": "Conta suspensa. Fala com a moderação.",
+        "cooldown": "Cooldown ativo por ter perdido um ready check.",
+        "offline": "Sem conexão com o servidor. Tenta de novo em instantes."
       }
     },
     "card": {
@@ -500,12 +509,15 @@
       "keep": "Continuar jogando",
       "progress": "Cancelamento: {n}/8 votos",
       "done": "Partida cancelada pelo lobby."
-    }
+    },
+    "codeHost": "Você é o host. Crie a sala personalizada no jogo e cole o código aqui.",
+    "codeSend": "Enviar",
+    "codeWaiting": "Esperando o host criar o lobby"
   },
   "result": {
     "title": "Resultado",
     "locked": "Resultado libera em {time}",
-    "lockedText": "Voto e print ficam disponíveis a partir de 6:00 de partida.",
+    "lockedText": "Voto e print liberam com {time} de partida.",
     "vote": "Quem venceu?",
     "voted": "Seu voto: time {team}",
     "votes": "Votos",
@@ -522,11 +534,18 @@
     "points": "pontos",
     "before": "Antes",
     "after": "Depois",
-    "position": "Posição na season",
     "again": "Jogar de novo",
     "board": "Ver leaderboard",
     "noPoints": "Nenhum ponto foi movimentado.",
-    "reason": "Motivo: {reason}"
+    "reason": "Motivo: {reason}",
+    "uploading": "Enviando…",
+    "reviewText": "Os votos não fecharam. A moderação decide o resultado.",
+    "printError": {
+      "too_large": "Imagem acima de 5 MB.",
+      "not_image": "Esse arquivo não é uma imagem.",
+      "not_allowed": "O print só pode ser enviado depois do tempo mínimo, por quem está na partida.",
+      "generic": "Não deu pra enviar o print. Tenta de novo."
+    }
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -620,32 +639,6 @@
     "unban": "Tirar ban",
     "save": "Salvar",
     "saved": "Jogador atualizado."
-  },
-  "demo": {
-    "button": "Modo demo",
-    "hint": "Atalhos da demo ficam aqui: acelerar partida, virar moderador e resetar.",
-    "title": "Modo demo",
-    "text": "Atalhos só pra esta demonstração. Na versão real nada disso existe.",
-    "force": "Forçar partida agora",
-    "forceText": "Pula a espera da fila.",
-    "accelerate": "Acelerar 6 minutos",
-    "accelerateText": "Libera o resultado da partida em andamento.",
-    "decline": "Simular recusa no ready check",
-    "declineText": "Um jogador não confirma e a partida cai.",
-    "mod": "Visão de moderador",
-    "modText": "Mostra a área de moderação na sidebar.",
-    "reset": "Resetar demo",
-    "resetText": "Apaga seu progresso e volta pro onboarding.",
-    "resetTitle": "Resetar a demo?",
-    "resetConfirm": "Resetar",
-    "cancel": "Voltar",
-    "noMatch": "Sem partida em andamento"
-  },
-  "bots": {
-    "glhf": "gl hf, bora",
-    "hostCode": "Código do lobby: {code}. Entrem aí!",
-    "ready": "Todo mundo no lobby, pode começar",
-    "gg": "gg wp"
   },
   "lobbies": {
     "title": "Lobbies",

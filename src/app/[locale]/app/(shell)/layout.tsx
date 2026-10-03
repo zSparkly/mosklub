@@ -2,11 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { AppHeader } from "@/components/shell/app-header";
 import { AppSidebar } from "@/components/shell/app-sidebar";
-import { DemoPanel } from "@/components/shell/demo-panel";
-import { Director } from "@/components/shell/director";
-import { HydrationGate } from "@/components/shell/hydration-gate";
 import { ReadyCheckModal } from "@/components/match/ready-check-modal";
 import { NoticeBell } from "@/components/shell/notice-bell";
+import { LiveProvider } from "@/components/shell/live-provider";
 import { NoticeToaster } from "@/components/shell/notice-toaster";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -19,7 +17,7 @@ export default async function ShellLayout({ children, params }: { children: Reac
   const me = await getMe();
   if (!me) return redirect({ href: "/app/onboarding", locale });
   return (
-    <HydrationGate>
+    <LiveProvider>
         <SidebarProvider
           className="mk-authenticated-surface mk-dashboard-shell"
           style={
@@ -39,7 +37,7 @@ export default async function ShellLayout({ children, params }: { children: Reac
               actions={
                 <>
                   <NoticeBell />
-                  <ProfileMenu />
+                  <ProfileMenu name={me.nickname || me.name} />
                 </>
               }
             />
@@ -47,11 +45,9 @@ export default async function ShellLayout({ children, params }: { children: Reac
               {children}
             </div>
           </SidebarInset>
-          <Director />
           <ReadyCheckModal />
           <NoticeToaster />
-          <DemoPanel />
         </SidebarProvider>
-    </HydrationGate>
+    </LiveProvider>
   );
 }

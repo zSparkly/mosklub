@@ -1,4 +1,4 @@
-import type { Tag } from "@/lib/sim/types";
+import type { Tag } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 const STYLE: Record<Tag, string> = {

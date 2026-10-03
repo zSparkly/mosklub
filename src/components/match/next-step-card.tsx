@@ -5,31 +5,32 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { currentMatch, joinQueue, leaveQueue } from "@/lib/sim/engine";
-import { mmss, useNow } from "@/lib/use-now";
-import { useDemo } from "@/stores/demo-store";
+import { tolerance } from "@/lib/game/queue";
+import { isActive } from "@/lib/game/types";
+import { send } from "@/lib/live/socket";
+import { useLive } from "@/lib/live/store";
+import { mmss, useServerNow } from "@/lib/use-now";
 
 import { MatchStatusBadge } from "./match-status-badge";
-
-const ACTIVE = new Set(["READY_CHECK", "MAP_VETO", "LOBBY_CREATING", "IN_PROGRESS"]);
+import { useJoinQueue } from "./use-join-queue";
 
 /** Card "próximo passo", mesmo formato do card de foco do template. */
 export function NextStepCard() {
   const t = useTranslations("dashboard.focus");
   const router = useRouter();
-  const s = useDemo((d) => d.s);
-  const act = useDemo((d) => d.act);
-  const now = useNow(500);
-  const m = currentMatch(s);
+  const s = useLive((d) => d.s)!;
+  const join = useJoinQueue();
+  const now = useServerNow(500);
+  const m = s.match;
+  const cooldownUntil = s.me.cooldownUntil;
 
   let state: "idle" | "queue" | "cooldown" | "active" | "done" = "idle";
-  if (m && ACTIVE.has(m.status)) state = "active";
-  else if (m) state = "done";
+  if (m && isActive(m.status)) state = "active";
   else if (s.queue) state = "queue";
-  else if (now < s.cooldownUntil) state = "cooldown";
+  else if (now < cooldownUntil) state = "cooldown";
+  else if (m) state = "done";
 
   const elapsed = s.queue ? now - s.queue.joinedAt : 0;
-  const range = 50 + Math.floor(elapsed / 1000) * 10;
 
   return (
     <section
@@ -43,34 +44,34 @@ export function NextStepCard() {
             ·
           </span>
           <span className="text-muted-foreground text-xs font-medium">{t(`${state}.label`)}</span>
-          {m ? <MatchStatusBadge status={m.status} /> : null}
+          {m && state !== "queue" ? <MatchStatusBadge status={m.status} /> : null}
           {state === "queue" ? (
             <span className="text-foreground inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
               <span className="bg-primary size-1.5 rounded-full" aria-hidden />
-              {mmss(elapsed)}
+              {mmss(elapsed)} · {t("queue.size", { n: s.queue!.size })}
             </span>
           ) : null}
         </div>
         <h2 className="text-foreground text-base font-semibold text-balance">{t(`${state}.title`)}</h2>
         <p className="text-muted-foreground max-w-2xl text-sm text-pretty">
-          {t(`${state}.text`, { range, time: mmss(s.cooldownUntil - now) })}
+          {t(`${state}.text`, { range: tolerance(elapsed), time: mmss(cooldownUntil - now) })}
         </p>
       </div>
 
       <div className="flex flex-col gap-2 @sm/main:flex-row">
         {state === "idle" && (
-          <Button className="min-h-11 w-full gap-1.5 @sm/main:w-auto" onClick={() => act(joinQueue)}>
+          <Button className="min-h-11 w-full gap-1.5 @sm/main:w-auto" onClick={join}>
             <Search className="size-4" aria-hidden /> {t("idle.action")}
           </Button>
         )}
         {state === "queue" && (
-          <Button variant="outline" className="min-h-11 w-full @sm/main:w-auto" onClick={() => act(leaveQueue)}>
+          <Button variant="outline" className="min-h-11 w-full @sm/main:w-auto" onClick={() => send("queue:leave")}>
             {t("queue.action")}
           </Button>
         )}
         {state === "cooldown" && (
           <Button disabled className="min-h-11 w-full tabular-nums @sm/main:w-auto">
-            {mmss(s.cooldownUntil - now)}
+            {mmss(cooldownUntil - now)}
           </Button>
         )}
         {state === "active" && (
@@ -83,7 +84,7 @@ export function NextStepCard() {
             <Button variant="outline" className="min-h-11 w-full @sm/main:w-auto" onClick={() => router.push("/app/match")}>
               {t("done.action")}
             </Button>
-            <Button className="min-h-11 w-full gap-1.5 @sm/main:w-auto" onClick={() => act((st, n) => joinQueue(leaveQueue(st, n), n))}>
+            <Button className="min-h-11 w-full gap-1.5 @sm/main:w-auto" onClick={join}>
               <Search className="size-4" aria-hidden /> {t("done.again")}
             </Button>
           </>
@@ -92,4 +93,3 @@ export function NextStepCard() {
     </section>
   );
 }
-
