@@ -248,7 +248,7 @@ export function MatchRail({
       )}
 
       {!readOnly && (creating || live) && (
-        <section className="border-border/70 bg-card/35 flex flex-col gap-2 rounded-lg border p-3">
+        <section className={cn("flex flex-col gap-2", m.cancelYes.length > 0 && "border-border/70 bg-card/35 rounded-lg border p-3")}>
           {m.cancelYes.length > 0 ? (
             <>
               <p className="text-sm font-semibold tabular-nums">{t("cancel.progress", { n: m.cancelYes.length })}</p>
@@ -260,7 +260,7 @@ export function MatchRail({
           {!m.cancelYes.includes(meId) ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" className="text-muted-foreground hover:text-foreground h-11 justify-start">
+                <Button variant="outline" className="text-muted-foreground hover:text-foreground h-11 w-full">
                   {t("cancel.request")}
                 </Button>
               </AlertDialogTrigger>
