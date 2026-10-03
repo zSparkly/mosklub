@@ -1,8 +1,11 @@
 allowBuilds:
   '@clerk/shared': false
   '@parcel/watcher': true
+  '@prisma/client': true
+  '@prisma/engines': true
   '@swc/core': true
   esbuild: true
+  prisma: true
   sharp: false
   unrs-resolver: true
 nodeLinker: hoisted

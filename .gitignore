@@ -8,3 +8,5 @@ out
 .clerk/
 .claude/
 .next-build
+uploads/
+dist/
