@@ -512,7 +512,10 @@
     },
     "codeHost": "You're the host. Create the custom room in game and paste the code here.",
     "codeSend": "Send",
-    "codeWaiting": "Waiting for the host to create the lobby"
+    "codeWaiting": "Waiting for the host to create the lobby",
+    "closed": "Chat closed",
+    "chatEmpty": "No one has said anything yet. Drop a gl hf.",
+    "chatNone": "No messages in this match."
   },
   "result": {
     "title": "Result",

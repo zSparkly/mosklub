@@ -10,6 +10,7 @@ export const LOBBY_MS = 600_000;
 export const LOCK_MS = 360_000;
 export const RESULT_MS = 5_400_000;
 export const COOLDOWN_MS = 300_000;
+export const POST_CHAT_MS = 900_000;
 const CANCEL_VOTES = 8;
 const RESULT_VOTES = 7;
 const LOBBY_CODE = /^[A-Za-z0-9-]{3,20}$/;

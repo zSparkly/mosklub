@@ -41,6 +41,10 @@ function connectBot(id: string) {
   s.on("connect_error", (e) => console.error(`[${id}]`, e.message));
   s.on("state", (st: LiveState) => {
     const m = st.match;
+    // Um bot por time fala no lobby e no fim, pra sala de teste não ficar muda.
+    const speaker = m && firstBot(m.teams[teamOf(m, id) ?? "A"]) === id;
+    if (m && speaker && m.status === "LOBBY_CREATING") once(`hi:${m.id}`, () => s.emit("match:chat", "gl hf"));
+    if (m && speaker && m.status === "COMPLETED") once(`gg:${m.id}`, () => s.emit("match:chat", "gg wp"), 300);
     if ((!m || !isActive(m.status)) && !st.queue && st.me.cooldownUntil < st.now) return once(`q:${m?.id ?? "-"}`, () => s.emit("queue:join"));
     if (!m) return;
     if (m.status === "READY_CHECK" && !m.readyIds.includes(id)) return once(`r:${m.id}`, () => s.emit("match:accept"));

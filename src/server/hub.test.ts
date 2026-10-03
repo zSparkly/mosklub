@@ -167,3 +167,16 @@ it("gravação que falha é refeita: pontos chegam no banco", async () => {
   await hub.flush();
   expect(await tdb.pointTx.count({ where: { matchId: m.id } })).toBe(12);
 });
+
+it("chat continua aberto 15 min depois da partida (gg), e fecha depois", async () => {
+  const ids = await mkPlayers(12);
+  const hub = mkHub();
+  const m = await toInProgress(hub, ids, T0);
+  const t = M.unlockAt(m);
+  hub.evidence(ids[0], t, "k.webp");
+  for (const id of ids.slice(0, 7)) hub.vote(id, t, "A");
+  hub.chat(ids[3], t + 2000, "gg");
+  hub.chat(ids[4], t + 16 * 60_000, "tarde demais");
+  await hub.flush();
+  expect((await hub.history(ids[0])).map((l) => l.text)).toEqual(["gg"]);
+});

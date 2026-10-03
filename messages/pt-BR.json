@@ -512,7 +512,10 @@
     },
     "codeHost": "Você é o host. Crie a sala personalizada no jogo e cole o código aqui.",
     "codeSend": "Enviar",
-    "codeWaiting": "Esperando o host criar o lobby"
+    "codeWaiting": "Esperando o host criar o lobby",
+    "closed": "Chat encerrado",
+    "chatEmpty": "Ninguém falou ainda. Manda um gl hf.",
+    "chatNone": "Ninguém falou nesta partida."
   },
   "result": {
     "title": "Resultado",

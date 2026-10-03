@@ -130,7 +130,7 @@ export class Hub {
   }
 
   chat(pid: string, now: number, text: string) {
-    const m = this.current(pid);
+    const m = this.current(pid) ?? this.recentlyFinished(pid, now);
     const body = text.trim().slice(0, 300);
     if (!m || m.maps.length === 0 || !body || now - (this.chatAt.get(pid) ?? 0) < 1000) return;
     this.chatAt.set(pid, now);
@@ -139,6 +139,12 @@ export class Hub {
       const line: ChatLine = { id: row.id, playerId: pid, text: body, at: row.createdAt.getTime() };
       for (const p of m.playerIds) this.emit(p, "chat", line);
     });
+  }
+
+  /** Partida encerrada há menos de 15 min: o lobby ainda pode mandar o "gg". */
+  private recentlyFinished(pid: string, now: number) {
+    const m = this.last.get(pid);
+    return m && m.finishedAt !== null && now - m.finishedAt < M.POST_CHAT_MS ? m : undefined;
   }
 
   async history(pid: string): Promise<ChatLine[]> {

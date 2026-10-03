@@ -71,3 +71,17 @@ it("imagem gigante em pixels (bomba de descompressão) é recusada", async () =>
   const res = await fetch(`${base}/rt/evidence`, { method: "POST", headers: { authorization: "Bearer ok:p0" }, body: new Uint8Array(bomb) });
   expect(res.status).toBe(415);
 });
+
+it("chat pelo socket: um manda, o outro recebe", async () => {
+  const ids = await mkPlayers(12);
+  await toInProgress(srv.hub, ids, clock);
+  const a = sock("ok:p0");
+  const b = sock("ok:p1");
+  await Promise.all([new Promise((r) => a.on("state", r)), new Promise((r) => b.on("state", r))]);
+  const got = new Promise<{ text: string; playerId: string }>((r) => b.on("chat", r));
+  a.emit("match:chat", "gl hf");
+  const line = await got;
+  expect(line).toMatchObject({ text: "gl hf", playerId: "p0" });
+  a.close();
+  b.close();
+});

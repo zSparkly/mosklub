@@ -109,7 +109,9 @@ export function MatchRail({
             {m.startedAt ? new Date(m.startedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "—"}
           </Tile>
           <Tile icon={Timer} label={t("elapsed")}>
-            <span className="font-mono tabular-nums">{live && m.startedAt ? mmss(elapsed) : "—"}</span>
+            <span className="font-mono tabular-nums">
+              {m.startedAt ? mmss(live ? elapsed : (m.finishedAt ?? m.startedAt) - m.startedAt) : "—"}
+            </span>
           </Tile>
         </div>
 
