@@ -1,8 +1,11 @@
-import { HEROES, rankScore, type HeroClass, type RankSlug } from "@/lib/game-data";
-import { matchDelta, expected } from "./elo";
+import { rankScore, type RankSlug } from "@/lib/game-data";
+import { matchDelta, expected } from "@/lib/game/elo";
 import { applyMatch, pointsOf } from "./ledger";
-import { mmScore, splitTeams } from "./matchmaking";
-import { rand } from "./rng";
+import { mmScore, splitTeams } from "@/lib/game/matchmaking";
+import { rand } from "@/lib/game/rng";
+import { favoriteHeroes } from "@/lib/game/heroes";
+
+export { favoriteHeroes };
 import type { Match, Player, PlayerRole, PointTx, Tag, Team } from "./types";
 
 export const MAINLINE = ["Shuuw", "Leleo", "SneaZy", "Tigz", "Reach", "zSparkly"];
@@ -19,13 +22,6 @@ export const printFor = (team: Team) => `/brand/print-${team.toLowerCase()}.webp
 export const playerId = (name: string) => `p-${name.toLowerCase()}`;
 
 const ROLES: PlayerRole[] = ["TANK", "DPS", "SUP", "FLEX"];
-const ROLE_CLASS: Record<PlayerRole, HeroClass | null> = { TANK: "VANGUARD", DPS: "DUELIST", SUP: "STRATEGIST", FLEX: null };
-
-export function favoriteHeroes(role: PlayerRole, ...key: (string | number)[]): string[] {
-  const cls = ROLE_CLASS[role];
-  const pool = HEROES.filter((h) => !cls || h.cls === cls).map((h) => h.slug);
-  return [...pool].sort((a, b) => rand(...key, a) - rand(...key, b)).slice(0, 3);
-}
 
 function seedPlayer(name: string, seed: number, ranks: RankSlug[], tags: Tag[]): Player {
   const rank = ranks[Math.floor(rand(seed, name, "rank") * ranks.length)];

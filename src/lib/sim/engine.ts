@@ -1,8 +1,8 @@
 import { MAPS, type RankSlug } from "@/lib/game-data";
-import { expected, matchDelta } from "./elo";
+import { expected, matchDelta } from "@/lib/game/elo";
 import { applyMatch, pointsOf, reverseMatch } from "./ledger";
-import { mmScore, splitTeams } from "./matchmaking";
-import { rand } from "./rng";
+import { mmScore, splitTeams } from "@/lib/game/matchmaking";
+import { rand } from "@/lib/game/rng";
 import { BOT_ROSTER, blankMatch, favoriteHeroes, playerId, printFor, seedWorld } from "./seed";
 
 export { printFor };

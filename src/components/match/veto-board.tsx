@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { mapInfo } from "@/lib/game-data";
-import { expected } from "@/lib/sim/elo";
+import { expected } from "@/lib/game/elo";
 import { userTeam, vetoMap } from "@/lib/sim/engine";
 import type { DemoState, Match } from "@/lib/sim/types";
 import { cn } from "@/lib/utils";

@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/i18n/navigation";
 import { rankLabel } from "@/lib/game-data";
 import { onboard } from "@/lib/sim/engine";
-import { isValidMrId, type Lookup } from "@/lib/sim/lookup";
+import { isValidMrId, type Lookup } from "@/lib/game/lookup";
 import type { PlayerRole } from "@/lib/sim/types";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/stores/demo-store";

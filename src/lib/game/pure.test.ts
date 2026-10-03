@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rankWeight, mmScore, splitTeams } from "./matchmaking";
 import { matchDelta, quitPenalty } from "./elo";
-import { applyMatch, reverseMatch, pointsOf } from "./ledger";
+import { applyMatch, reverseMatch, pointsOf } from "@/lib/sim/ledger";
 import { fakeLookup, isValidMrId } from "./lookup";
 
 describe("matchmaking", () => {

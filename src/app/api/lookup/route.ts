@@ -1,5 +1,5 @@
 import { RANKS, rankScore, type RankSlug } from "@/lib/game-data";
-import { fakeLookup, isValidMrId } from "@/lib/sim/lookup";
+import { fakeLookup, isValidMrId } from "@/lib/game/lookup";
 
 const toSlug = (raw: unknown): RankSlug | undefined => {
   const s = String(raw ?? "").toLowerCase().replace(/[^a-z]+/g, "-");

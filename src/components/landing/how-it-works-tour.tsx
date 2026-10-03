@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { MAPS, RANKS, rankImg } from "@/lib/game-data";
-import { mmScore, rankWeight } from "@/lib/sim/matchmaking";
+import { mmScore, rankWeight } from "@/lib/game/matchmaking";
 
 const HOW_STEP_EVENT = "mosklub:how-step";
 

@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { mapInfo, rankForScore, rankImg, rankLabel } from "@/lib/game-data";
 import { imageToDataUrl } from "@/lib/image-data-url";
-import { quitPenalty } from "@/lib/sim/elo";
+import { quitPenalty } from "@/lib/game/elo";
 import { LOCK_MS, requestCancel, unlockAt, uploadEvidence, USER_ID, userTeam, voteResult } from "@/lib/sim/engine";
 import type { DemoState, Match, Team } from "@/lib/sim/types";
 import { mmss, useNow } from "@/lib/use-now";
