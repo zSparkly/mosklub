@@ -8,14 +8,17 @@ import { HydrationGate } from "@/components/shell/hydration-gate";
 import { ReadyCheckModal } from "@/components/match/ready-check-modal";
 import { NoticeBell } from "@/components/shell/notice-bell";
 import { NoticeToaster } from "@/components/shell/notice-toaster";
-import { OnboardedGate } from "@/components/shell/onboarded-gate";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { redirect } from "@/i18n/navigation";
+import { getMe } from "@/lib/db/me";
 
-export default function ShellLayout({ children }: { children: ReactNode }) {
+export default async function ShellLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const me = await getMe();
+  if (!me) return redirect({ href: "/app/onboarding", locale });
   return (
     <HydrationGate>
-      <OnboardedGate>
         <SidebarProvider
           className="mk-authenticated-surface mk-dashboard-shell"
           style={
@@ -48,7 +51,6 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
           <NoticeToaster />
           <DemoPanel />
         </SidebarProvider>
-      </OnboardedGate>
     </HydrationGate>
   );
 }

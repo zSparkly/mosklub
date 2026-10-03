@@ -314,7 +314,17 @@
       "FLEX": "Flex"
     },
     "finish": "Entrar no mosKlub",
-    "error": "Não deu pra buscar agora. Tenta de novo."
+    "error": "Não deu pra buscar agora. Tenta de novo.",
+    "manualTitle": "Não achamos seu perfil agora",
+    "manualText": "Informe nome e rank. A moderação confere depois.",
+    "nameLabel": "Nome no jogo",
+    "rankLabel": "Rank atual",
+    "errors": {
+      "mr_id_taken": "Esse ID já está vinculado a outra conta. Fala com a moderação.",
+      "already": "Sua conta já está vinculada.",
+      "invalid": "Confere o ID e a função.",
+      "manual_required": "Preencha nome e rank."
+    }
   },
   "dashboard": {
     "nav": {

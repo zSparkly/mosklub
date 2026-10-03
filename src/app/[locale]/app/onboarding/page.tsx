@@ -1,13 +1,16 @@
 import { OnboardingForm } from "@/components/match/onboarding-form";
 import { AuthFrame } from "@/components/shell/auth-frame";
-import { HydrationGate } from "@/components/shell/hydration-gate";
+import { redirect } from "@/i18n/navigation";
+import { getMe } from "@/lib/db/me";
 
-export default function OnboardingPage() {
+export const dynamic = "force-dynamic";
+
+export default async function OnboardingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (await getMe()) return redirect({ href: "/app", locale });
   return (
     <AuthFrame>
-      <HydrationGate>
-        <OnboardingForm />
-      </HydrationGate>
+      <OnboardingForm />
     </AuthFrame>
   );
 }

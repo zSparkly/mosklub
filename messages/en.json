@@ -314,7 +314,17 @@
       "FLEX": "Flex"
     },
     "finish": "Enter mosKlub",
-    "error": "Couldn't look it up right now. Try again."
+    "error": "Couldn't look it up right now. Try again.",
+    "manualTitle": "We couldn't fetch your profile",
+    "manualText": "Enter your name and rank. Moderation checks it later.",
+    "nameLabel": "In-game name",
+    "rankLabel": "Current rank",
+    "errors": {
+      "mr_id_taken": "This ID is linked to another account. Contact moderation.",
+      "already": "Your account is already linked.",
+      "invalid": "Check the ID and role.",
+      "manual_required": "Fill in name and rank."
+    }
   },
   "dashboard": {
     "nav": {

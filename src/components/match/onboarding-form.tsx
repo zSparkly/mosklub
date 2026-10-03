@@ -10,20 +10,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/i18n/navigation";
-import { rankLabel } from "@/lib/game-data";
-import { onboard } from "@/lib/sim/engine";
+import { toast } from "sonner";
+import { RANKS, rankLabel, type RankSlug } from "@/lib/game-data";
 import { isValidMrId, type Lookup } from "@/lib/game/lookup";
-import type { PlayerRole } from "@/lib/sim/types";
+import { ROLES } from "@/lib/game/onboarding";
+import type { PlayerRole } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
-const ROLES: PlayerRole[] = ["TANK", "DPS", "SUP", "FLEX"];
 const slide = { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.22 } };
 
 export function OnboardingForm() {
   const t = useTranslations("onboarding");
   const router = useRouter();
-  const act = useDemo((d) => d.act);
   const { user } = useUser();
   const [step, setStep] = useState(1);
   const [mrId, setMrId] = useState("");
@@ -33,6 +31,10 @@ export function OnboardingForm() {
   const [found, setFound] = useState<Lookup | null>(null);
   const [nickname, setNickname] = useState("");
   const [role, setRole] = useState<PlayerRole>("FLEX");
+  const [manualName, setManualName] = useState("");
+  const [manualRank, setManualRank] = useState<RankSlug>("gold");
+  const [manual, setManual] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const invalid = touched && !isValidMrId(mrId);
 
@@ -43,9 +45,15 @@ export function OnboardingForm() {
     setFailed(false);
     try {
       const [res] = await Promise.all([fetch(`/api/lookup?id=${encodeURIComponent(mrId.trim())}`), new Promise((r) => setTimeout(r, 900))]);
-      if (!res.ok) throw new Error(String(res.status));
-      setFound(await res.json());
       setNickname(user?.username ?? user?.firstName ?? "");
+      if (res.status === 503) {
+        setManual(true);
+        setStep(2);
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      setManual(false);
+      setFound(await res.json());
       setStep(2);
     } catch {
       setFailed(true);
@@ -54,12 +62,20 @@ export function OnboardingForm() {
     }
   }
 
-  function finish() {
-    if (!found) return;
-    act((s, now) =>
-      onboard(s, now, { name: found.officialName, mrId: mrId.trim(), role, rank: found.rank, rankScore: found.rankScore, nickname: nickname.trim() || undefined }),
-    );
-    router.push("/app");
+  async function finish() {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mrId, playRole: role, nickname, ...(manual ? { name: manualName, rank: manualRank } : {}) }),
+      });
+      if (res.ok) return router.push("/app");
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      toast.error(t(`errors.${error && ["mr_id_taken", "already", "invalid", "manual_required"].includes(error) ? error : "invalid"}`));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -126,6 +142,47 @@ export function OnboardingForm() {
           </motion.div>
         )}
 
+        {step === 2 && manual && (
+          <motion.form
+            key="s2m"
+            {...slide}
+            className="mt-3 flex flex-col gap-4"
+            onSubmit={(e) => (e.preventDefault(), manualName.trim() && setStep(3))}
+          >
+            <div>
+              <h1 className="text-2xl font-bold">{t("manualTitle")}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t("manualText")}</p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="mname">{t("nameLabel")}</Label>
+              <Input id="mname" maxLength={24} required value={manualName} onChange={(e) => setManualName(e.target.value)} className="h-11" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="mrank">{t("rankLabel")}</Label>
+              <select
+                id="mrank"
+                value={manualRank}
+                onChange={(e) => setManualRank(e.target.value as RankSlug)}
+                className="h-11 rounded-md border border-input bg-muted px-3 text-sm"
+              >
+                {RANKS.map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button type="button" variant="ghost" className="sm:flex-1" onClick={() => setStep(1)}>
+                {t("notYou")}
+              </Button>
+              <Button type="submit" className="sm:flex-1" disabled={!manualName.trim()}>
+                {t("confirm")}
+              </Button>
+            </div>
+          </motion.form>
+        )}
+
         {step === 3 && (
           <motion.div key="s3" {...slide} className="mt-3 flex flex-col gap-5">
             <h1 className="text-2xl font-bold">{t("profileTitle")}</h1>
@@ -154,7 +211,8 @@ export function OnboardingForm() {
               </div>
               <p className="text-xs text-muted-foreground">{t("roleHelp")}</p>
             </fieldset>
-            <Button onClick={finish} className="h-12 font-display text-base">
+            <Button onClick={() => void finish()} disabled={saving} className="h-12 font-display text-base">
+              {saving ? <Spinner /> : null}
               {t("finish")}
             </Button>
           </motion.div>
