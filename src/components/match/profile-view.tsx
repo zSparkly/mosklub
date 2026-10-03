@@ -4,33 +4,24 @@ import { useUser } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { heroImg, heroName, mapInfo, rankImg, rankLabel } from "@/lib/game-data";
-import { leaderboard, USER_ID } from "@/lib/sim/engine";
-import type { DemoState, Match } from "@/lib/sim/types";
+import type { HistoryRow as Row, playerPage } from "@/lib/db/queries";
 import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
 
-export function ProfileView({ s, id }: { s: DemoState; id: string }) {
+type ProfileData = NonNullable<Awaited<ReturnType<typeof playerPage>>>;
+
+export function ProfileView({ data, isMe }: { data: ProfileData; isMe: boolean }) {
   const t = useTranslations("profile");
   const locale = useLocale();
   const { user: clerkUser } = useUser();
-  const pid = id === "me" ? USER_ID : id;
-  const p = s.players[pid];
-  const row = useMemo(() => leaderboard(s).find((r) => r.player.id === pid), [s, pid]);
-  const history = useMemo(
-    () =>
-      Object.values(s.matches)
-        .filter((m) => m.playerIds.includes(pid) && ["COMPLETED", "UNDER_REVIEW", "INVALIDATED", "CANCELLED"].includes(m.status))
-        .sort((a, b) => (b.finishedAt ?? b.createdAt) - (a.finishedAt ?? a.createdAt)),
-    [s.matches, pid],
-  );
-
-  if (!p) return <p className="text-muted-foreground">{t("notFound")}</p>;
-  const avatar = pid === USER_ID ? clerkUser?.imageUrl : undefined;
+  const p = data.player;
+  const row = data.row;
+  const history = data.history;
+  const avatar = isMe ? clerkUser?.imageUrl : undefined;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
@@ -59,10 +50,11 @@ export function ProfileView({ s, id }: { s: DemoState; id: string }) {
                 <Image src={rankImg(p.rank)} alt="" width={22} height={22} />
                 <span className="text-muted-foreground text-xs">{t("rank")}</span>
                 <b>{rankLabel(p.rank)}</b>
+                {data.rankSource === "manual" ? <span className="text-muted-foreground text-[10px] font-medium uppercase">{t("manualRank")}</span> : null}
               </span>
               <span className="border-(--dash-divider) bg-(--dash-s2) inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm">
                 <span className="text-muted-foreground text-xs">{t("role")}</span>
-                <b>{t(`roles.${p.role}`)}</b>
+                <b>{t(`roles.${p.playRole}`)}</b>
               </span>
             </div>
           </div>
@@ -99,8 +91,8 @@ export function ProfileView({ s, id }: { s: DemoState; id: string }) {
           <p className="border-border/70 bg-card/35 text-muted-foreground rounded-lg border px-4 py-6 text-center text-sm">{t("empty")}</p>
         ) : (
           <ul className="border-border/70 divide-border/50 flex flex-col divide-y overflow-hidden rounded-lg border">
-            {history.map((m) => (
-              <HistoryRow key={m.id} s={s} m={m} pid={pid} locale={locale} />
+            {history.map((h) => (
+              <HistoryItem key={h.match.id} h={h} pid={p.id} modName={h.mod.by ? data.modNames[h.mod.by] ?? "mod" : ""} locale={locale} />
             ))}
           </ul>
         )}
@@ -109,15 +101,16 @@ export function ProfileView({ s, id }: { s: DemoState; id: string }) {
   );
 }
 
-function HistoryRow({ s, m, pid, locale }: { s: DemoState; m: Match; pid: string; locale: string }) {
+function HistoryItem({ h, pid, modName, locale }: { h: Row; pid: string; modName: string; locale: string }) {
   const t = useTranslations("profile");
+  const m = h.match;
   const map = m.selectedMap ? mapInfo(m.selectedMap) : null;
-  const team = m.teams.A.includes(pid) ? "A" : "B";
+  const team = h.team;
   const delta = m.deltas?.[pid];
   const kind =
     m.status === "INVALIDATED" ? "invalidated" : m.status === "CANCELLED" ? "cancelled" : m.status === "UNDER_REVIEW" ? "review" : m.winner === team ? "win" : "loss";
-  const mod = m.invalidation ? s.players[m.invalidation.by]?.name ?? "mod" : "";
-  const href = m.id === s.currentMatchId ? "/app/match" : `/app/match?id=${m.id}`;
+  const mod = modName;
+  const href = `/app/match?id=${m.id}`;
 
   return (
     <li className={cn("bg-card/25 flex items-center gap-3 px-3 py-2.5", kind === "invalidated" && "opacity-75")}>
@@ -129,8 +122,8 @@ function HistoryRow({ s, m, pid, locale }: { s: DemoState; m: Match; pid: string
           {map?.name ?? "—"} · <span className={kind === "win" ? "text-success" : kind === "loss" ? "text-danger" : "text-muted-foreground"}>{t(kind)}</span>
         </p>
         <p className="text-muted-foreground truncate text-xs">
-          {m.invalidation
-            ? `${t("invalidatedBy", { mod, when: new Date(m.invalidation.at).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })} · ${t("reason", { reason: m.invalidation.reason })}`
+          {m.status === "INVALIDATED" && h.mod.at
+            ? `${t("invalidatedBy", { mod, when: new Date(h.mod.at).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })} · ${t("reason", { reason: h.mod.reason ?? "" })}`
             : new Date(m.finishedAt ?? m.createdAt).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
         </p>
       </div>

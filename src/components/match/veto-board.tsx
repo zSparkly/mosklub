@@ -100,8 +100,8 @@ export function VetoBoard({ s, m }: { s: DemoState; m: Match }) {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <TeamList s={s} ids={m.teams.A} team="A" strength={m.strength.A} highlight={mine === "A"} />
-        <TeamList s={s} ids={m.teams.B} team="B" strength={m.strength.B} highlight={mine === "B"} />
+        <TeamList players={s.players as never} meId="me" ids={m.teams.A} team="A" strength={m.strength.A} highlight={mine === "A"} />
+        <TeamList players={s.players as never} meId="me" ids={m.teams.B} team="B" strength={m.strength.B} highlight={mine === "B"} />
       </div>
     </div>
   );

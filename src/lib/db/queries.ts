@@ -107,9 +107,12 @@ export async function playerPage(db: PrismaClient, id: string, seasonId: number)
     }),
     leaderboard(db, seasonId),
   ]);
+  const modIds = [...new Set(seats.map((s) => s.match.modById).filter((x): x is string => !!x))];
+  const mods = await db.player.findMany({ where: { id: { in: modIds } }, select: { id: true, name: true } });
   return {
     player: toPublic(p),
     rankSource: p.rankSource,
+    modNames: Object.fromEntries(mods.map((m) => [m.id, m.name])) as Record<string, string>,
     row: board.find((r) => r.player.id === id) ?? null,
     history: seats.map((s): HistoryRow => ({ match: fromRow(s.match), team: s.team as Team, mod: modOf(s.match) })),
   };

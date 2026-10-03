@@ -14,19 +14,21 @@ const secret = process.env.RT_BOT_SECRET ?? "";
 if (secret.length < 32) throw new Error("RT_BOT_SECRET (32+ chars) é obrigatório");
 
 const ids = Array.from({ length: Number(values.n) }, (_, i) => `bot-${String(i + 1).padStart(2, "0")}`);
-const db = new PrismaClient();
-for (const [i, id] of ids.entries()) {
-  await db.player.upsert({
-    where: { id },
-    update: {},
-    create: { id, isBot: true, name: `Bot${String(i + 1).padStart(2, "0")}`, rank: "diamond", rankScore: 1000 },
-  });
+async function seedBots() {
+  const db = new PrismaClient();
+  for (const [i, id] of ids.entries()) {
+    await db.player.upsert({
+      where: { id },
+      update: {},
+      create: { id, isBot: true, name: `Bot${String(i + 1).padStart(2, "0")}`, rank: "diamond", rankScore: 1000 },
+    });
+  }
+  await db.$disconnect();
 }
-await db.$disconnect();
 const print = readFileSync("scripts/fixtures/print.webp");
 const firstBot = (list: string[]) => list.find((p) => p.startsWith("bot-"));
 
-for (const id of ids) {
+function connectBot(id: string) {
   const token = `bot:${secret}:${id}`;
   const s = io(values.url, { path: "/rt/socket.io", auth: { token }, transports: ["websocket"] });
   const done = new Set<string>();
@@ -62,4 +64,7 @@ for (const id of ids) {
     }
   });
 }
-console.log(`[bots] ${ids.length} conectando em ${values.url}`);
+void seedBots().then(() => {
+  ids.forEach(connectBot);
+  console.log(`[bots] ${ids.length} conectando em ${values.url}`);
+});

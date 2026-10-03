@@ -381,7 +381,8 @@
       "academyTitle": "mosKa Academy",
       "academyText": "The season's eligible Top 10 get access for the entire next season.",
       "top": "Season top 5",
-      "full": "See full ranking"
+      "full": "See full ranking",
+      "noMatches": "You haven't played this season yet."
     },
     "focus": {
       "nextStep": "Next step",
@@ -530,8 +531,6 @@
   "leaderboard": {
     "title": "Leaderboard",
     "subtitle": "Ranked by season points. Matchmaking and official rank don't count here.",
-    "season1": "Season 1",
-    "season0": "Season 0 (beta)",
     "live": "Live",
     "closed": "Closed",
     "pos": "#",
@@ -543,7 +542,8 @@
     "notEligible": "MSK takes no spot",
     "rewardNote": "The eligible Top 10 get mosKa Academy access for the whole next season. MSK players show in the ranking, but their spot goes to the next one.",
     "resetNote": "At season end everyone goes back to 1000 points. History is kept.",
-    "you": "You"
+    "you": "You",
+    "emptySeason": "Nobody has scored this season yet."
   },
   "profile": {
     "official": "Official name",
@@ -571,7 +571,8 @@
     "invalidatedBy": "Voided by {mod} · {when}",
     "reason": "Reason: {reason}",
     "open": "Open",
-    "notFound": "Player not found."
+    "notFound": "Player not found.",
+    "manualRank": "Self-reported rank"
   },
   "mod": {
     "title": "Moderation",

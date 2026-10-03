@@ -67,8 +67,8 @@ export function MatchView({ id }: { id?: string }) {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <TeamList s={s} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
-        <TeamList s={s} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
+        <TeamList players={s.players as never} meId={USER_ID} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
+        <TeamList players={s.players as never} meId={USER_ID} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
       </div>
     </div>
   );

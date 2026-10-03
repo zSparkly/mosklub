@@ -5,21 +5,22 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { rankImg, rankLabel } from "@/lib/game-data";
-import { USER_ID } from "@/lib/sim/engine";
-import type { DemoState, Team } from "@/lib/sim/types";
+import type { PublicPlayer, Team } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
 
 export function TeamList({
-  s,
+  players,
+  meId,
   ids,
   team,
   strength,
   hostId,
   highlight,
 }: {
-  s: DemoState;
+  players: Record<string, PublicPlayer>;
+  meId: string;
   ids: string[];
   team: Team;
   strength: number;
@@ -44,9 +45,9 @@ export function TeamList({
       </header>
       <ul className="divide-border/40 flex flex-col divide-y">
         {ids.map((id) => {
-          const p = s.players[id];
+          const p = players[id];
           if (!p) return null;
-          const me = id === USER_ID;
+          const me = id === meId;
           return (
             <li key={id} className={cn("flex min-w-0 items-center gap-2.5 px-3 py-2", me && "bg-primary/10")}>
               <Image src={rankImg(p.rank)} alt={rankLabel(p.rank)} width={26} height={26} />

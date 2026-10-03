@@ -8,18 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { mapInfo, rankForScore, rankImg, rankLabel } from "@/lib/game-data";
-import { USER_ID } from "@/lib/sim/engine";
-import type { Match } from "@/lib/sim/types";
+import type { LiveMatch } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 import { MatchStatusBadge } from "./match-status-badge";
 
-export function MatchCard({ match, href }: { match: Match; href: string }) {
+export function MatchCard({ match, meId, href }: { match: LiveMatch; meId: string; href: string }) {
   const t = useTranslations("dashboard.card");
   const c = useTranslations("common");
   const locale = useLocale();
   const map = match.selectedMap ? mapInfo(match.selectedMap) : null;
-  const userDelta = match.deltas?.[USER_ID];
+  const userDelta = match.deltas?.[meId];
   const shortId = `#${match.id.replace(/[^0-9]/g, "").slice(-6) || match.id}`;
   const date = new Date(match.finishedAt ?? match.createdAt);
 

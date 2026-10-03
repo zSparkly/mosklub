@@ -3,45 +3,51 @@
 import { Award, Info } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { rankImg, rankLabel } from "@/lib/game-data";
-import { leaderboard, rewardSlots, USER_ID } from "@/lib/sim/engine";
-import type { DemoState, Player } from "@/lib/sim/types";
+import type { LeaderRow } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
 
-type Row = { player: Player; points: number; wins?: number; losses?: number; position: number; rewardEligible: boolean };
 
-export function LeaderboardTable({ s }: { s: DemoState }) {
+export function LeaderboardTable({
+  live,
+  seasonName,
+  closed,
+  meId,
+}: {
+  live: LeaderRow[];
+  seasonName: string;
+  closed: { id: number; name: string; rows: LeaderRow[] }[];
+  meId: string;
+}) {
   const t = useTranslations("leaderboard");
-  const live = useMemo(() => leaderboard(s), [s]);
-  const closed = useMemo<Row[]>(() => {
-    const rows = s.season0.map((r) => ({ player: s.players[r.playerId], points: r.points })).filter((r) => r.player);
-    const slots = rewardSlots(rows.map((r) => r.player));
-    return rows.map((r, i) => ({ ...r, position: i + 1, rewardEligible: slots.has(i) }));
-  }, [s]);
-
   return (
-    <Tabs defaultValue="s1" className="gap-4">
+    <Tabs defaultValue="live" className="gap-4">
       <TabsList>
-        <TabsTrigger value="s1">
-          {t("season1")} <span className="bg-success ml-1.5 size-1.5 rounded-full" aria-hidden />
+        <TabsTrigger value="live">
+          {seasonName} <span className="bg-success ml-1.5 size-1.5 rounded-full" aria-hidden />
         </TabsTrigger>
-        <TabsTrigger value="s0">{t("season0")}</TabsTrigger>
+        {closed.map((c) => (
+          <TabsTrigger key={c.id} value={String(c.id)}>
+            {c.name}
+          </TabsTrigger>
+        ))}
       </TabsList>
-      <TabsContent value="s1" className="flex flex-col gap-3">
+      <TabsContent value="live" className="flex flex-col gap-3">
         <Note icon={Award} text={t("rewardNote")} />
-        <Board rows={live} showRecord />
+        {live.length ? <Board rows={live} meId={meId} showRecord /> : <Note icon={Info} text={t("emptySeason")} />}
       </TabsContent>
-      <TabsContent value="s0" className="flex flex-col gap-3">
-        <Note icon={Info} text={t("resetNote")} />
-        <Board rows={closed} />
-      </TabsContent>
+      {closed.map((c) => (
+        <TabsContent key={c.id} value={String(c.id)} className="flex flex-col gap-3">
+          <Note icon={Info} text={t("resetNote")} />
+          <Board rows={c.rows} meId={meId} showRecord />
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }
@@ -54,7 +60,7 @@ function Note({ icon: Icon, text }: { icon: typeof Info; text: string }) {
   );
 }
 
-function Board({ rows, showRecord = false }: { rows: Row[]; showRecord?: boolean }) {
+function Board({ rows, meId, showRecord = false }: { rows: LeaderRow[]; meId: string; showRecord?: boolean }) {
   const t = useTranslations("leaderboard");
   return (
     <div className="border-border/70 overflow-hidden rounded-lg border">
@@ -70,7 +76,7 @@ function Board({ rows, showRecord = false }: { rows: Row[]; showRecord?: boolean
         </TableHeader>
         <TableBody>
           {rows.map((r) => {
-            const me = r.player.id === USER_ID;
+            const me = r.player.id === meId;
             const msk = r.player.tags.includes("MSK");
             const inTop = r.position <= 12;
             return (
