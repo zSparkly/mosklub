@@ -72,17 +72,17 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
         <ResultBanner m={m} meId={meId} points={readOnly ? null : live?.me.points ?? null} mod={fixed?.mod} />
       ) : null}
 
-      {/* Largo: chat ao lado do resumo, com a mesma altura dele (rola por dentro). Celular: resumo, chat, times. */}
-      <div className="grid min-w-0 gap-4 @5xl/main:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+      {/* Duas colunas iguais em cima e embaixo: resumo alinha com o Time A, chat com o Time B. */}
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <MatchRail m={m} players={players} meId={meId} readOnly={readOnly} />
-        <div className="relative h-[min(65dvh,520px)] min-w-0 @5xl/main:h-auto @5xl/main:min-h-[420px]">
+        <div className="relative h-[min(65dvh,520px)] min-w-0 md:h-auto md:min-h-[420px]">
           <div className="absolute inset-0">
             <RoomChat m={m} players={players} meId={meId} chat={chat} readOnly={readOnly} />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
         <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
       </div>
