@@ -19,9 +19,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/brand/logo";
 import { Link, usePathname } from "@/i18n/navigation";
-import { rankImg } from "@/lib/game-data";
+import { rankImg, type RankSlug } from "@/lib/game-data";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 const NAV_ROW =
   "relative h-9 max-md:h-11 gap-3 rounded-md text-sidebar-foreground/70 transition-colors " +
@@ -36,12 +35,14 @@ const NAV_ROW =
 
 type Item = { url: string; title: string; icon: typeof House; disabled?: boolean };
 
-export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
+type SidebarMe = { name: string; rank: RankSlug; nickname: string | null; mrId: string | null };
+
+export function AppSidebar({ me, isMod, ...props }: ComponentProps<typeof Sidebar> & { me: SidebarMe; isMod: boolean }) {
   const t = useTranslations("dashboard.nav");
   const r = useTranslations("dashboard.role");
   const pathname = usePathname();
-  const user = useDemo((d) => d.s.user);
-  const modView = useDemo((d) => d.s.flags.modView);
+  const user = me;
+  const modView = isMod;
 
   const groups: { label: string; items: Item[] }[] = [
     {

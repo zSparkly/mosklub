@@ -1,9 +1,8 @@
 "use client";
 
-import { AlertTriangle, Ban, CheckCircle2 } from "lucide-react";
-import Image from "next/image";
+import { Ban, CheckCircle2, UserX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
@@ -22,32 +21,48 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { mapInfo } from "@/lib/game-data";
-import { confirmMatch, invalidateMatch } from "@/lib/sim/engine";
-import type { DemoState, Match, Team } from "@/lib/sim/types";
+import { invalidateAction, penaltyAction, resolveAction } from "@/app/[locale]/app/(shell)/mod/actions";
+import type { ModInfo } from "@/lib/db/queries";
+import type { LiveMatch, PublicPlayer, Team } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
-import { useDemo } from "@/stores/demo-store";
 
 import { MatchStatusBadge } from "./match-status-badge";
 
-export function ModReview({ s, m, onClose }: { s: DemoState; m: Match | null; onClose: () => void }) {
+export function ModReview({
+  m,
+  players,
+  mod,
+  onClose,
+}: {
+  m: LiveMatch | null;
+  players: Record<string, PublicPlayer>;
+  mod?: ModInfo;
+  onClose: () => void;
+}) {
   const t = useTranslations("mod");
   const c = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
-  const act = useDemo((d) => d.act);
   const [reason, setReason] = useState("");
+  const [quitter, setQuitter] = useState("");
+  const [pending, start] = useTransition();
 
   const votes = (team: Team) => (m ? Object.values(m.resultVotes).filter((v) => v === team).length : 0);
   const map = m?.selectedMap ? mapInfo(m.selectedMap) : null;
   const canAct = m && (m.status === "COMPLETED" || m.status === "UNDER_REVIEW");
 
-  function doInvalidate() {
-    if (!m || !reason.trim()) return;
-    act((st, n) => invalidateMatch(st, n, m.id, reason));
-    toast.success(t("done", { n: m.playerIds.length }), { action: { label: t("seeBoard"), onClick: () => router.push("/app/leaderboard") } });
-    setReason("");
-    onClose();
+  function run(fn: () => Promise<{ ok: boolean; n?: number }>, okMsg: (n?: number) => string) {
+    start(async () => {
+      const r = await fn();
+      if (r.ok) toast.success(okMsg(r.n), { action: { label: t("seeBoard"), onClick: () => router.push("/app/leaderboard") } });
+      else toast.error(t("failed"));
+      setReason("");
+      setQuitter("");
+      router.refresh();
+      onClose();
+    });
   }
+  const doInvalidate = () => m && reason.trim() && run(() => invalidateAction(m.id, reason), (n) => t("done", { n: n ?? 0 }));
 
   return (
     <Sheet open={Boolean(m)} onOpenChange={(o) => !o && onClose()}>
@@ -64,17 +79,16 @@ export function ModReview({ s, m, onClose }: { s: DemoState; m: Match | null; on
             </SheetHeader>
 
             <div className="flex flex-col gap-4 p-4">
-              {m.flagged ? (
-                <p className="border-warning/40 bg-warning/10 text-warning flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
-                  <AlertTriangle className="size-4" aria-hidden /> {t("flagged")}
-                </p>
+              {m.reviewReason ? (
+                <p className="border-warning/40 bg-warning/10 text-warning rounded-lg border px-3 py-2 text-sm font-medium">{t(`reason_${m.reviewReason}`)}</p>
               ) : null}
 
               <section className="flex flex-col gap-2">
                 <p className="mk-section-title">{t("print")}</p>
                 {m.evidence ? (
                   <div className="border-border/70 relative aspect-video overflow-hidden rounded-lg border">
-                    <Image src={m.evidence} alt={t("print")} fill sizes="512px" className="object-cover" unoptimized={m.evidence.startsWith("data:")} />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- print servido pelo game */}
+                    <img src={`/rt/evidence/${m.evidence}`} alt={t("print")} className="size-full object-contain" />
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">—</p>
@@ -101,31 +115,58 @@ export function ModReview({ s, m, onClose }: { s: DemoState; m: Match | null; on
                 </p>
               </section>
 
-              {m.invalidation ? (
+              {m.status === "INVALIDATED" && mod?.at ? (
                 <p className="border-danger/40 bg-danger/10 text-danger rounded-lg border px-3 py-2 text-sm">
                   {t("invalidatedInfo", {
-                    mod: s.players[m.invalidation.by]?.name ?? "mod",
-                    when: new Date(m.invalidation.at).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
-                    reason: m.invalidation.reason,
+                    mod: (mod.by && players[mod.by]?.name) || "mod",
+                    when: new Date(mod.at).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+                    reason: mod.reason ?? "",
                   })}
                 </p>
               ) : null}
 
+              <section className="flex flex-col gap-2">
+                <p className="mk-section-title">{t("quit")}</p>
+                <div className="flex gap-2">
+                  <select
+                    aria-label={t("quit")}
+                    value={quitter}
+                    onChange={(e) => setQuitter(e.target.value)}
+                    className="border-input bg-muted h-11 min-w-0 flex-1 rounded-md border px-3 text-sm"
+                  >
+                    <option value="">{t("quitPick")}</option>
+                    {m.playerIds.map((id) => (
+                      <option key={id} value={id}>
+                        {players[id]?.name ?? id}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    variant="outline"
+                    className="min-h-11 gap-1.5"
+                    disabled={!quitter || pending}
+                    onClick={() => run(() => penaltyAction(m.id, quitter), () => t("quitDone"))}
+                  >
+                    <UserX className="size-4" aria-hidden /> {t("quitApply")}
+                  </Button>
+                </div>
+              </section>
+
               {canAct ? (
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  {m.status === "UNDER_REVIEW" ? (
-                    <Button
-                      variant="outline"
-                      className="min-h-11 flex-1 gap-1.5"
-                      onClick={() => {
-                        act((st, n) => confirmMatch(st, n, m.id));
-                        toast.success(t("confirmed"));
-                        onClose();
-                      }}
-                    >
-                      <CheckCircle2 className="size-4" aria-hidden /> {t("confirm")}
-                    </Button>
-                  ) : null}
+                  {m.status === "UNDER_REVIEW"
+                    ? (["A", "B"] as const).map((team) => (
+                        <Button
+                          key={team}
+                          variant="outline"
+                          className="min-h-11 flex-1 gap-1.5"
+                          disabled={pending}
+                          onClick={() => run(() => resolveAction(m.id, team), () => t("confirmed"))}
+                        >
+                          <CheckCircle2 className="size-4" aria-hidden /> {t("winnerIs", { team })}
+                        </Button>
+                      ))
+                    : null}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" className="min-h-11 flex-1 gap-1.5">
@@ -143,7 +184,7 @@ export function ModReview({ s, m, onClose }: { s: DemoState; m: Match | null; on
                       </div>
                       <AlertDialogFooter>
                         <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-                        <Button variant="destructive" disabled={!reason.trim()} onClick={doInvalidate}>
+                        <Button variant="destructive" disabled={!reason.trim() || pending} onClick={doInvalidate}>
                           {t("doInvalidate")}
                         </Button>
                       </AlertDialogFooter>

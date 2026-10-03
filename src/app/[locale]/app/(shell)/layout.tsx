@@ -11,7 +11,8 @@ import { NoticeToaster } from "@/components/shell/notice-toaster";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { redirect } from "@/i18n/navigation";
-import { getMe } from "@/lib/db/me";
+import { getMe, isMod } from "@/lib/db/me";
+import type { RankSlug } from "@/lib/game-data";
 
 export default async function ShellLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,7 +33,7 @@ export default async function ShellLayout({ children, params }: { children: Reac
           <a href="#dashboard-main" className="mk-skip-link">
             Skip to main content
           </a>
-          <AppSidebar variant="inset" collapsible="icon" />
+          <AppSidebar variant="inset" collapsible="icon" me={{ name: me.name, rank: me.rank as RankSlug, nickname: me.nickname, mrId: me.mrId }} isMod={isMod(me)} />
           <SidebarInset>
             <AppHeader
               actions={
