@@ -30,7 +30,7 @@ export async function SiteHeader() {
           <MarketingNav links={links} />
         </div>
         <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-3">
-          <LocaleSwitch className="hidden sm:inline-flex" />
+          <LocaleSwitch className="hidden h-11 sm:inline-flex" />
           {!userId && (
             <Link
               href="/sign-in"

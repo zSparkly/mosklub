@@ -666,12 +666,12 @@
 
   .mk-action-feedback[data-feedback-tone="success"]::after {
     border-color: rgba(52, 211, 153, .58);
-    box-shadow: 0 0 22px -9px rgba(52, 211, 153, .7);
+    box-shadow: none;
   }
 
   .mk-action-feedback[data-feedback-tone="error"]::after {
     border-color: rgba(242, 91, 91, .62);
-    box-shadow: 0 0 22px -9px rgba(242, 91, 91, .72);
+    box-shadow: none;
   }
 
   @keyframes mk-action-feedback {

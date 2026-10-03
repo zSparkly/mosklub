@@ -16,7 +16,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
   const router = useRouter();
 
   return (
-    <div role="group" aria-label={t("language")} className={cn("inline-flex rounded-md border border-border p-0.5", className)}>
+    <div role="group" aria-label={t("language")} className={cn("inline-flex h-9 items-center gap-0.5 rounded-card border border-line-strong p-1", className)}>
       {routing.locales.map((l) => (
         <button
           key={l}
@@ -24,8 +24,8 @@ export function LocaleSwitch({ className }: { className?: string }) {
           aria-pressed={l === locale}
           onClick={() => router.replace({ pathname, params } as never, { locale: l })}
           className={cn(
-            "rounded px-2 py-1 text-xs font-semibold transition-colors",
-            l === locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            "h-full rounded-[calc(var(--radius-card)-4px)] px-2.5 text-xs font-semibold transition-colors",
+            l === locale ? "bg-white/10 text-white" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {LABEL[l]}

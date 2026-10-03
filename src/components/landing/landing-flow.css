@@ -5708,3 +5708,87 @@ body:has(.mk-landing) .mk-final h2 {
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------
+ * Pente fino (auditoria visual): sem glow, ícones com a mesma forma.
+ * Fica no fim do arquivo de propósito: vence os overrides acima.
+ * ------------------------------------------------------------- */
+
+/* Fundo: nada de halo vermelho; profundidade vem do contraste das superfícies. */
+.mk-landing {
+  background: linear-gradient(180deg, #07080d 0%, #0a0c13 48%, #07080d 100%);
+}
+.mk-ambient {
+  display: none;
+}
+
+/* Mock da sala: sombra escura só pra destacar do fundo, sem brilho colorido. */
+.mk-rank-room {
+  box-shadow:
+    0 40px 80px -48px rgba(0, 0, 0, 0.9),
+    inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+/* Header: separação por hairline, não por sombra. */
+body:has(.mk-landing) .mk-site-header,
+[data-scrolled="true"] body:has(.mk-landing) .mk-site-header,
+html[data-scrolled="true"] body:has(.mk-landing) .mk-site-header {
+  box-shadow: none;
+}
+.mk-header-sign-in,
+.mk-route-button-secondary,
+.mk-tour-primary-action {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Indicadores "ao vivo": ponto sólido, sem anel brilhando em volta. */
+.mk-landing [class*="live"] span,
+.mk-landing .mk-rank-room-head span[class*="dot"] {
+  box-shadow: none;
+}
+
+/* Ícones: todos circulares, hairline, mesmo peso visual. */
+.mk-hero-reward-icon,
+.mk-how-chapter-index,
+.mk-landing-footer-socials a {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: transparent;
+}
+.mk-hero-reward-icon {
+  color: #e00000;
+}
+.mk-how-chapter-active {
+  border-radius: 999px;
+  background: rgba(224, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1px #e00000;
+}
+.mk-how-chapter[aria-pressed="true"] .mk-how-chapter-index {
+  color: #ff4d4d;
+}
+
+/* Traço vermelho decorativo embaixo do header: ruído, sai. */
+body:has(.mk-landing) .mk-site-header::after {
+  display: none;
+}
+
+/* Glow que só aparecia em hover, trilhas de progresso e indicadores. */
+.mk-route-button-primary,
+.mk-route-button-primary:hover {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14);
+}
+.mk-game-picker > summary,
+.mk-game-picker[open] > summary,
+.mk-rank-room-status > span:first-child,
+.mk-scroll-story-track > i,
+.mk-rules-console::after,
+.mk-rule-switcher-active,
+.mk-landing .mk-rule-switcher-active,
+.mk-hero-route-track > i,
+.mk-how-chapter-track > i,
+.mk-reward-state i {
+  box-shadow: none;
+}
+.mk-reward-cycle-path path[data-motion="reward-comet"] {
+  filter: none;
+}
