@@ -17,7 +17,7 @@
     "dev:game": "tsx watch --env-file=.env --env-file=.env.local src/server/main.ts",
     "bots": "tsx --env-file=.env --env-file=.env.local src/server/bots.ts",
     "season:close": "tsx --env-file=.env --env-file=.env.local src/server/season-close.ts",
-    "build:game": "esbuild src/server/main.ts src/server/bots.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outdir=dist --out-extension:.js=.mjs",
+    "build:game": "esbuild src/server/main.ts src/server/bots.ts src/server/season-close.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outdir=dist --out-extension:.js=.mjs",
     "db:migrate": "prisma migrate dev"
   },
   "dependencies": {

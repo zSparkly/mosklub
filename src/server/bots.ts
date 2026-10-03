@@ -8,6 +8,7 @@ import { teamOf, unlockAt } from "@/lib/game/match";
 import { isActive, type LiveState } from "@/lib/game/types";
 
 const { values } = parseArgs({
+  args: process.argv.slice(2).filter((a) => a !== "--"),
   options: { n: { type: "string", default: "11" }, url: { type: "string", default: "http://localhost:4000" }, win: { type: "string", default: "A" } },
 });
 const secret = process.env.RT_BOT_SECRET ?? "";
