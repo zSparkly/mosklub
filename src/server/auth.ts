@@ -21,7 +21,12 @@ export function makeVerify(db: PrismaClient, env: Record<string, string | undefi
       return p?.isBot ? p.id : null;
     }
     try {
-      const { sub } = await verifyToken(token, { secretKey: env.CLERK_SECRET_KEY, authorizedParties: env.SITE_URL ? [env.SITE_URL] : undefined });
+      const { sub } = await verifyToken(token, {
+        secretKey: env.CLERK_SECRET_KEY,
+        authorizedParties: env.SITE_URL ? [env.SITE_URL] : undefined,
+        // Só em dev: tolera relógio da máquina fora de sincronia (o padrão do Clerk é 5s).
+        clockSkewInMs: env.NODE_ENV === "production" ? undefined : 120_000,
+      });
       return (await db.player.findUnique({ where: { clerkId: sub } }))?.id ?? null;
     } catch {
       return null;
