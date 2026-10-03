@@ -13,7 +13,7 @@ import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
-  return { title: t("title"), description: t("description") };
+  return { title: t("title"), description: t("description"), robots: process.env.NOINDEX === "1" ? { index: false, follow: false } : undefined };
 }
 
 export function generateStaticParams() {
