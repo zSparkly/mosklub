@@ -29,7 +29,8 @@
       "faq": "Dúvidas",
       "signIn": "Entrar",
       "play": "Jogar agora",
-      "open": "Abrir o hub"
+      "open": "Abrir o hub",
+      "signOut": "Sair"
     },
     "hero": {
       "badge": "Hub competitivo de Marvel Rivals",
@@ -341,7 +342,8 @@
       "staff": "Staff",
       "mod": "Moderação",
       "lobbies": "Lobbies",
-      "players": "Jogadores"
+      "players": "Jogadores",
+      "friends": "Amigos"
     },
     "crumbs": {
       "app": "Início",
@@ -351,7 +353,8 @@
       "mod": "Moderação",
       "onboarding": "Onboarding",
       "lobbies": "Lobbies",
-      "players": "Jogadores"
+      "players": "Jogadores",
+      "friends": "Amigos"
     },
     "role": {
       "player": "Jogador",
@@ -445,6 +448,62 @@
       "COMPLETED": "Concluída",
       "UNDER_REVIEW": "Em revisão",
       "INVALIDATED": "Anulada"
+    }
+  },
+        "friends": {
+    "title": "Amigos",
+    "subtitle": "Encontre jogadores, gerencie solicitações e monte sua lista de amigos.",
+    "search": {
+      "title": "Adicionar amigo",
+      "subtitle": "Busque pelo nick no jogo, apelido ou MSK ID.",
+      "placeholder": "Buscar jogador...",
+      "empty": "Nenhum jogador encontrado."
+    },
+      "duo": {
+        "invite": "Convidar para Duo",
+        "inviting": "Convidando...",
+        "incomingTitle": "Convite para Duo",
+        "incomingText": "{name} convidou você para formar um Duo.",
+        "outgoing": "Convite para Duo enviado para {name}.",
+        "accept": "Aceitar",
+        "reject": "Recusar",
+        "partyTitle": "Seu Duo",
+        "partyWith": "Você está em Duo com {name}.",
+        "leave": "Sair do Duo",
+        "inParty": "No seu Duo",
+        "player": "Jogador",
+        "errors": {
+          "offline": "Esse amigo não está online.",
+          "notFriends": "Vocês precisam ser amigos para formar um Duo.",
+          "busy": "Um dos jogadores já está na fila ou em uma partida.",
+          "alreadyInParty": "Um dos jogadores já está em outro Duo.",
+          "invitePending": "Um dos jogadores já possui um convite de Duo pendente.",
+          "notInvited": "Esse convite não está mais disponível.",
+          "notInParty": "Você não está em um Duo.",
+          "generic": "Não foi possível concluir a ação do Duo."
+      }
+    },
+    "requests": {
+      "title": "Solicitações",
+      "subtitle": "Pedidos recebidos e enviados."
+    },
+    "list": {
+      "title": "Seus amigos",
+      "count": "{n} amigos",
+      "empty": "Você ainda não adicionou nenhum amigo."
+    },
+    "actions": {
+      "add": "Adicionar",
+      "sent": "Solicitação enviada",
+      "accept": "Aceitar",
+      "reject": "Recusar",
+      "friends": "Amigos",
+      "remove": "Remover amizade"
+    },
+    "errors": {
+      "load": "Não foi possível carregar seus amigos.",
+      "search": "Não foi possível realizar a busca.",
+      "action": "Não foi possível concluir essa ação."
     }
   },
   "queue": {},

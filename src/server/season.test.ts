@@ -14,6 +14,16 @@ it("fecha: snapshot, elegíveis sem MSK, nova season do zero", async () => {
   await insertMatch(tdb, m);
   await recordCompletion(tdb, M.complete(m, "A", T0 + 1));
   await tdb.player.update({ where: { id: m.teams.A[0] }, data: { tags: ["MSK"] } });
+  await tdb.player.updateMany({
+  where: {
+    id: {
+      in: m.playerIds,
+    },
+  },
+  data: {
+    matchesPlayed: 10,
+  },
+});
   const eligible = await closeSeason(tdb, new Date(T0 + 2), "Season 2");
   expect(eligible).toHaveLength(10);
   expect(eligible.some((r) => r.player.id === m.teams.A[0])).toBe(false);

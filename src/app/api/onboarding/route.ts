@@ -1,41 +1,198 @@
 import { auth } from "@clerk/nextjs/server";
 import { Prisma } from "@prisma/client";
-import { rankScore } from "@/lib/game-data";
+
 import { db } from "@/lib/db/client";
-import { favoriteHeroes } from "@/lib/game/heroes";
-import { parseOnboarding } from "@/lib/game/onboarding";
-import { lookupPlayer } from "@/lib/mr-api";
+import { generateMosklubId } from "@/lib/mosklub-id";
 
-const fail = (error: string, status: number) => Response.json({ error }, { status });
+const fail = (
+  error: string,
+  status: number,
+) =>
+  Response.json(
+    { error },
+    { status },
+  );
 
-export async function POST(req: Request) {
-  const { userId } = await auth();
-  if (!userId) return fail("unauthorized", 401);
-  const input = parseOnboarding(await req.json().catch(() => null));
-  if (!input) return fail("invalid", 400);
-  const found = await lookupPlayer(input.mrId);
-  const name = found?.officialName ?? input.manual?.name;
-  const rank = found?.rank ?? input.manual?.rank;
-  if (!name || !rank) return fail("manual_required", 422);
-  try {
-    await db.player.create({
-      data: {
+const PLAYER_ROLES = [
+  "SUP",
+  "DPS",
+  "TANK",
+  "FLEX",
+] as const;
+
+function isValidRole(
+  value: unknown,
+): value is (typeof PLAYER_ROLES)[number] {
+  return (
+    typeof value === "string" &&
+    PLAYER_ROLES.some(
+      (role) => role === value,
+    )
+  );
+}
+
+async function generateUniqueMosklubId() {
+  while (true) {
+    const mosklubId =
+      generateMosklubId();
+
+    const existing =
+      await db.player.findUnique({
+        where: {
+          mosklubId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+    if (!existing) {
+      return mosklubId;
+    }
+  }
+}
+
+export async function POST(
+  req: Request,
+) {
+  const { userId } =
+    await auth();
+
+  if (!userId) {
+    return fail(
+      "unauthorized",
+      401,
+    );
+  }
+
+  const body =
+    await req
+      .json()
+      .catch(() => null);
+
+  if (
+    !body ||
+    typeof body !== "object"
+  ) {
+    return fail(
+      "invalid",
+      400,
+    );
+  }
+
+  const nickname =
+    typeof body.nickname ===
+    "string"
+      ? body.nickname.trim()
+      : "";
+
+  if (
+    !nickname ||
+    nickname.length > 24
+  ) {
+    return fail(
+      "invalid",
+      400,
+    );
+  }
+
+  const playRole =
+    isValidRole(body.playRole)
+      ? body.playRole
+      : "FLEX";
+
+  const existingPlayer =
+    await db.player.findUnique({
+      where: {
         clerkId: userId,
-        mrId: input.mrId,
-        name,
-        nickname: input.nickname,
-        rank,
-        rankScore: rankScore(rank),
-        rankSource: found ? "api" : "manual",
-        playRole: input.playRole,
-        favoriteHeroes: favoriteHeroes(input.playRole, input.mrId),
+      },
+      select: {
+        id: true,
       },
     });
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return fail(String(e.meta?.target ?? "").includes("mrId") ? "mr_id_taken" : "already", 409);
-    }
-    throw e;
+
+  if (existingPlayer) {
+    return fail(
+      "already",
+      409,
+    );
   }
-  return Response.json({ ok: true }, { status: 201 });
+
+  while (true) {
+    const mosklubId =
+      await generateUniqueMosklubId();
+
+    try {
+      await db.player.create({
+        data: {
+          clerkId: userId,
+          mosklubId,
+
+          // Apelido dentro do mosKlub.
+          // O usuário pode escolher isso.
+          nickname,
+
+          // O nick oficial do Marvel Rivals
+          // ("name") NÃO é definido aqui.
+          // Será preenchido pela moderação
+          // durante a aprovação da conta.
+
+          rank:
+            "UNVERIFIED",
+
+          rankScore:
+            1000,
+
+          rankSource:
+            "unverified",
+
+          playRole,
+
+          verificationStatus:
+            "NOT_SUBMITTED",
+        },
+      });
+
+      break;
+    } catch (error) {
+      if (
+        error instanceof
+          Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        const target =
+          String(
+            error.meta
+              ?.target ?? "",
+          );
+
+        // Extremamente improvável, mas se
+        // o ID público colidir, gera outro.
+        if (
+          target.includes(
+            "mosklubId",
+          )
+        ) {
+          continue;
+        }
+
+        // Por exemplo: clerkId duplicado.
+        return fail(
+          "already",
+          409,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  return Response.json(
+    {
+      ok: true,
+    },
+    {
+      status: 201,
+    },
+  );
 }

@@ -9,8 +9,49 @@ import { findMatch, type QueueEntry } from "@/lib/game/queue";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
 import { viewFor } from "@/lib/game/view";
 
-export type Emit = (playerId: string, event: "state" | "chat" | "notice", payload: unknown) => void;
-export type JoinError = "busy" | "banned" | "cooldown";
+export type Emit = (
+  playerId: string,
+  event:
+    | "state"
+    | "chat"
+    | "notice"
+    | "duo",
+  payload: unknown,
+) => void;
+
+export type JoinError =
+  | "busy"
+  | "banned"
+  | "cooldown";
+
+export type DuoError =
+  | "self"
+  | "not_friends"
+  | "offline"
+  | "busy"
+  | "already_in_party"
+  | "invite_pending"
+  | "not_invited"
+  | "not_in_party";
+
+export type DuoInvite = {
+  fromId: string;
+  toId: string;
+  createdAt: number;
+};
+
+export type DuoParty = {
+  id: string;
+  leaderId: string;
+  memberIds: [string, string];
+  createdAt: number;
+};
+
+export type DuoState = {
+  incoming: DuoInvite | null;
+  outgoing: DuoInvite | null;
+  party: DuoParty | null;
+};
 
 // ponytail: tudo em memória, num processo só. Pra rodar 2+ instâncias do game, fila e partidas vão pro Redis.
 export class Hub {
@@ -24,16 +65,28 @@ export class Hub {
   private cooldown = new Map<string, number>();
   private joining = new Set<string>();
   private leftWhileJoining = new Set<string>();
-  private offline = new Set<string>();
-  private chatAt = new Map<string, number>();
-  private chain = new Map<string, Promise<unknown>>();
-  private stepping = false;
+ private offline = new Set<string>();
+  private online = new Set<string>();
 
-  constructor(
-    private db: PrismaClient,
-    private emit: Emit,
-    private lockMs = M.LOCK_MS,
-  ) {}
+  private duoInvites =
+    new Map<string, DuoInvite>();
+
+  private duoParties =
+    new Map<string, DuoParty>();
+
+  private partyByPlayer =
+    new Map<string, string>();
+
+  private chatAt =
+    new Map<string, number>();
+    private chain = new Map<string, Promise<unknown>>();
+    private stepping = false;
+
+    constructor(
+      private db: PrismaClient,
+      private emit: Emit,
+      private lockMs = M.LOCK_MS,
+    ) {}
 
   async boot() {
     const ms = await loadActive(this.db);
@@ -51,43 +104,708 @@ export class Hub {
     return id ? this.active.get(id) : undefined;
   }
 
-  async join(pid: string, now: number): Promise<JoinError | null> {
-    if (this.queue.has(pid) || this.joining.has(pid) || this.seat.has(pid)) return "busy";
-    if ((this.cooldown.get(pid) ?? 0) > now) return "cooldown";
-    this.joining.add(pid);
-    this.leftWhileJoining.delete(pid);
-    try {
-      const p = await this.db.player.findUniqueOrThrow({ where: { id: pid } });
-      if (p.bannedUntil && p.bannedUntil.getTime() > now) return "banned";
-      if (p.cooldownUntil && p.cooldownUntil.getTime() > now) return "cooldown";
-      const season = await currentSeason(this.db);
-      const points = await pointsOf(this.db, season.id, pid);
-      this.people.set(pid, toPublic(p));
-      this.points.set(pid, points);
-      if (this.leftWhileJoining.delete(pid)) {
-        this.joining.delete(pid);
-        this.push(pid, now);
-        return null;
-      }
-      this.queue.set(pid, { playerId: pid, mm: mmScore({ rankScore: p.rankScore, points, matchesPlayed: p.matchesPlayed }), joinedAt: now });
-      this.last.delete(pid);
-    } finally {
-      this.joining.delete(pid);
-    }
-    this.push(pid, now);
-    return null;
+  async join(
+  pid: string,
+  now: number,
+): Promise<JoinError | null> {
+  /**
+   * Convite pendente continua bloqueando
+   * entrada na fila.
+   */
+  if (this.hasPendingDuo(pid)) {
+    return "busy";
   }
 
-  leave(pid: string, now: number) {
-    if (this.joining.has(pid)) this.leftWhileJoining.add(pid);
-    if (this.queue.delete(pid)) this.push(pid, now);
+  /**
+   * Se estiver em Duo, qualquer um dos
+   * dois membros pode iniciar a fila.
+   *
+   * O servidor coloca os dois juntos.
+   */
+  const partyId =
+    this.partyByPlayer.get(pid);
+
+  if (partyId) {
+    const party =
+      this.duoParties.get(
+        partyId,
+      );
+
+    if (!party) {
+      /**
+       * Estado inconsistente não deve
+       * permitir uma fila solo acidental.
+       */
+      this.partyByPlayer.delete(
+        pid,
+      );
+
+      return "busy";
+    }
+
+    return this.joinDuo(
+      party,
+      now,
+    );
   }
+
+  /**
+   * Daqui para baixo permanece
+   * o fluxo Solo original.
+   */
+  if (
+    this.queue.has(pid) ||
+    this.joining.has(pid) ||
+    this.seat.has(pid)
+  ) {
+    return "busy";
+  }
+
+  if (
+    (this.cooldown.get(pid) ??
+      0) > now
+  ) {
+    return "cooldown";
+  }
+
+  this.joining.add(pid);
+  this.leftWhileJoining.delete(
+    pid,
+  );
+
+  try {
+    const p =
+      await this.db.player.findUniqueOrThrow(
+        {
+          where: {
+            id: pid,
+          },
+        },
+      );
+
+    if (
+      p.bannedUntil &&
+      p.bannedUntil.getTime() >
+        now
+    ) {
+      return "banned";
+    }
+
+    if (
+      p.cooldownUntil &&
+      p.cooldownUntil.getTime() >
+        now
+    ) {
+      return "cooldown";
+    }
+
+    const season =
+      await currentSeason(
+        this.db,
+      );
+
+    const points =
+      await pointsOf(
+        this.db,
+        season.id,
+        pid,
+      );
+
+    this.people.set(
+      pid,
+      toPublic(p),
+    );
+
+    this.points.set(
+      pid,
+      points,
+    );
+
+    if (
+      this.leftWhileJoining.delete(
+        pid,
+      )
+    ) {
+      this.joining.delete(
+        pid,
+      );
+
+      this.push(
+        pid,
+        now,
+      );
+
+      return null;
+    }
+
+    this.queue.set(pid, {
+      playerId: pid,
+
+      mm: mmScore({
+        rankScore:
+          p.rankScore,
+
+        points,
+
+        matchesPlayed:
+          p.matchesPlayed,
+      }),
+
+      rankScore:
+        p.rankScore,
+
+      joinedAt: now,
+    });
+
+    this.last.delete(pid);
+  } finally {
+    this.joining.delete(pid);
+  }
+
+  this.push(
+    pid,
+    now,
+  );
+
+  return null;
+}
+
+
+  leave(
+  pid: string,
+  now: number,
+) {
+  /**
+   * Primeiro tenta descobrir a party
+   * pela própria entry da fila.
+   *
+   * Isso continua funcionando mesmo
+   * se algum estado de party mudar.
+   */
+  const queuedEntry =
+    this.queue.get(pid);
+
+  const partyId =
+    queuedEntry?.partyId ??
+    this.partyByPlayer.get(
+      pid,
+    );
+
+  if (partyId) {
+    const party =
+      this.duoParties.get(
+        partyId,
+      );
+
+    const members =
+      new Set<string>();
+
+    if (party) {
+      for (
+        const memberId
+        of party.memberIds
+      ) {
+        members.add(
+          memberId,
+        );
+      }
+    }
+
+    /**
+     * Também olha diretamente as entries
+     * da fila para não deixar uma metade
+     * órfã em caso de estado inconsistente.
+     */
+    for (
+      const entry
+      of this.queue.values()
+    ) {
+      if (
+        entry.partyId ===
+        partyId
+      ) {
+        members.add(
+          entry.playerId,
+        );
+      }
+    }
+
+    members.add(pid);
+
+    let queueChanged =
+      false;
+
+    for (
+      const memberId
+      of members
+    ) {
+      if (
+        this.joining.has(
+          memberId,
+        )
+      ) {
+        this.leftWhileJoining.add(
+          memberId,
+        );
+      }
+
+      if (
+        this.queue.delete(
+          memberId,
+        )
+      ) {
+        queueChanged =
+          true;
+      }
+    }
+
+    if (queueChanged) {
+      for (
+        const memberId
+        of members
+      ) {
+        this.push(
+          memberId,
+          now,
+        );
+      }
+    }
+
+    return;
+  }
+
+  /**
+   * Solo.
+   */
+  if (
+    this.joining.has(pid)
+  ) {
+    this.leftWhileJoining.add(
+      pid,
+    );
+  }
+
+  if (
+    this.queue.delete(pid)
+  ) {
+    this.push(
+      pid,
+      now,
+    );
+  }
+}
 
   /** O transporte avisa quando o jogador fica sem nenhuma aba aberta. */
-  setOnline(pid: string, online: boolean) {
-    if (online) this.offline.delete(pid);
-    else this.offline.add(pid);
+  setOnline(
+    pid: string,
+    online: boolean,
+  ) {
+    if (online) {
+      this.offline.delete(pid);
+      this.online.add(pid);
+      return;
+    }
+
+    this.offline.add(pid);
+    this.online.delete(pid);
   }
+  async duoInvite(
+  pid: string,
+  targetId: string,
+  now: number,
+): Promise<DuoError | null> {
+  if (pid === targetId) {
+    return "self";
+  }
+
+  if (
+    this.partyByPlayer.has(pid) ||
+    this.partyByPlayer.has(targetId)
+  ) {
+    return "already_in_party";
+  }
+
+  if (
+    this.busyForDuo(pid) ||
+    this.busyForDuo(targetId)
+  ) {
+    return "busy";
+  }
+
+  if (!this.online.has(targetId)) {
+    return "offline";
+  }
+
+  if (
+    this.hasPendingDuo(pid) ||
+    this.hasPendingDuo(targetId)
+  ) {
+    return "invite_pending";
+  }
+
+  const [userAId, userBId] =
+    pid < targetId
+      ? [pid, targetId]
+      : [targetId, pid];
+
+  const friendship =
+    await this.db.friendship.findUnique({
+      where: {
+        userAId_userBId: {
+          userAId,
+          userBId,
+        },
+      },
+      select: {
+        status: true,
+      },
+    });
+
+  if (
+    friendship?.status !==
+    "ACCEPTED"
+  ) {
+    return "not_friends";
+  }
+
+  // Confere novamente depois do await.
+  if (!this.online.has(targetId)) {
+    return "offline";
+  }
+
+  if (
+    this.partyByPlayer.has(pid) ||
+    this.partyByPlayer.has(targetId)
+  ) {
+    return "already_in_party";
+  }
+
+  if (
+    this.busyForDuo(pid) ||
+    this.busyForDuo(targetId)
+  ) {
+    return "busy";
+  }
+
+  if (
+    this.hasPendingDuo(pid) ||
+    this.hasPendingDuo(targetId)
+  ) {
+    return "invite_pending";
+  }
+
+  const invite: DuoInvite = {
+    fromId: pid,
+    toId: targetId,
+    createdAt: now,
+  };
+
+  this.duoInvites.set(
+    targetId,
+    invite,
+  );
+
+  this.pushDuo(pid);
+  this.pushDuo(targetId);
+
+  return null;
+}
+
+async duoAccept(
+  pid: string,
+  now: number,
+): Promise<DuoError | null> {
+  const invite =
+    this.duoInvites.get(pid);
+
+  if (!invite) {
+    return "not_invited";
+  }
+
+  // Remove imediatamente para impedir
+  // dois accepts simultâneos em abas diferentes.
+  this.duoInvites.delete(pid);
+
+  const inviterId =
+    invite.fromId;
+
+  if (
+    !this.online.has(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "offline";
+  }
+
+  if (
+    this.partyByPlayer.has(pid) ||
+    this.partyByPlayer.has(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "already_in_party";
+  }
+
+  if (
+    this.busyForDuo(pid) ||
+    this.busyForDuo(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "busy";
+  }
+
+  const [userAId, userBId] =
+    pid < inviterId
+      ? [pid, inviterId]
+      : [inviterId, pid];
+
+  const friendship =
+    await this.db.friendship.findUnique({
+      where: {
+        userAId_userBId: {
+          userAId,
+          userBId,
+        },
+      },
+      select: {
+        status: true,
+      },
+    });
+
+  if (
+    friendship?.status !==
+    "ACCEPTED"
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "not_friends";
+  }
+
+  // Pode ter mudado enquanto o banco respondia.
+  if (
+    !this.online.has(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "offline";
+  }
+
+  if (
+    this.partyByPlayer.has(pid) ||
+    this.partyByPlayer.has(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "already_in_party";
+  }
+
+  if (
+    this.busyForDuo(pid) ||
+    this.busyForDuo(inviterId)
+  ) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "busy";
+  }
+
+  const party: DuoParty = {
+    id: randomUUID(),
+    leaderId: inviterId,
+    memberIds: [
+      inviterId,
+      pid,
+    ],
+    createdAt: now,
+  };
+
+  this.duoParties.set(
+    party.id,
+    party,
+  );
+
+  this.partyByPlayer.set(
+    inviterId,
+    party.id,
+  );
+
+  this.partyByPlayer.set(
+    pid,
+    party.id,
+  );
+
+  this.pushDuo(inviterId);
+  this.pushDuo(pid);
+
+  return null;
+}
+
+duoReject(
+  pid: string,
+): DuoError | null {
+  const invite =
+    this.duoInvites.get(pid);
+
+  if (!invite) {
+    return "not_invited";
+  }
+
+  this.duoInvites.delete(pid);
+
+  this.pushDuo(invite.fromId);
+  this.pushDuo(pid);
+
+  return null;
+}
+
+duoLeave(
+  pid: string,
+): DuoError | null {
+  const partyId =
+    this.partyByPlayer.get(
+      pid,
+    );
+
+  if (!partyId) {
+    return "not_in_party";
+  }
+
+  const party =
+    this.duoParties.get(
+      partyId,
+    );
+
+  if (!party) {
+    this.partyByPlayer.delete(
+      pid,
+    );
+
+    return "not_in_party";
+  }
+
+  /**
+   * Não deixa a party ser dissolvida
+   * enquanto um dos membros está:
+   *
+   * - entrando na fila
+   * - na fila
+   * - em partida / ready check
+   *
+   * Primeiro precisa sair da fila.
+   */
+  if (
+    party.memberIds.some(
+      (memberId) =>
+        this.busyForDuo(
+          memberId,
+        ),
+    )
+  ) {
+    return "busy";
+  }
+
+  this.duoParties.delete(
+    partyId,
+  );
+
+  for (
+    const memberId
+    of party.memberIds
+  ) {
+    this.partyByPlayer.delete(
+      memberId,
+    );
+  }
+
+  for (
+    const memberId
+    of party.memberIds
+  ) {
+    this.pushDuo(
+      memberId,
+    );
+  }
+
+  return null;
+}
+
+duoDisconnect(pid: string) {
+  const affected =
+    new Set<string>();
+
+  for (
+    const [
+      targetId,
+      invite,
+    ] of this.duoInvites
+  ) {
+    if (
+      invite.fromId !== pid &&
+      invite.toId !== pid
+    ) {
+      continue;
+    }
+
+    this.duoInvites.delete(
+      targetId,
+    );
+
+    affected.add(
+      invite.fromId,
+    );
+
+    affected.add(
+      invite.toId,
+    );
+  }
+
+  const partyId =
+    this.partyByPlayer.get(pid);
+
+  if (partyId) {
+    const party =
+      this.duoParties.get(
+        partyId,
+      );
+
+    this.duoParties.delete(
+      partyId,
+    );
+
+    if (party) {
+      for (
+        const memberId of
+        party.memberIds
+      ) {
+        this.partyByPlayer.delete(
+          memberId,
+        );
+
+        affected.add(
+          memberId,
+        );
+      }
+    } else {
+      this.partyByPlayer.delete(
+        pid,
+      );
+    }
+  }
+
+  for (
+    const playerId of affected
+  ) {
+    this.pushDuo(playerId);
+  }
+}
+
+pushDuo(pid: string) {
+  this.emit(
+    pid,
+    "duo",
+    this.duoState(pid),
+  );
+}
 
   async step(now: number) {
     if (this.stepping) return;
@@ -172,6 +890,381 @@ export class Hub {
     };
     this.emit(pid, "state", state);
   }
+private async joinDuo(
+  party: DuoParty,
+  now: number,
+): Promise<JoinError | null> {
+  const memberIds = [
+    ...party.memberIds,
+  ];
+
+  /**
+   * Os dois precisam estar completamente
+   * livres antes de começarmos.
+   */
+  if (
+    memberIds.some(
+      (memberId) =>
+        this.queue.has(
+          memberId,
+        ) ||
+        this.joining.has(
+          memberId,
+        ) ||
+        this.seat.has(
+          memberId,
+        ),
+    )
+  ) {
+    return "busy";
+  }
+
+  /**
+   * Cooldown local de qualquer um
+   * bloqueia o Duo inteiro.
+   */
+  if (
+    memberIds.some(
+      (memberId) =>
+        (
+          this.cooldown.get(
+            memberId,
+          ) ?? 0
+        ) > now,
+    )
+  ) {
+    return "cooldown";
+  }
+
+  /**
+   * Lock nos dois antes de qualquer await.
+   *
+   * Isso impede ambos clicarem em
+   * "Entrar na fila" simultaneamente
+   * e criarem entries duplicadas.
+   */
+  for (
+    const memberId
+    of memberIds
+  ) {
+    this.joining.add(
+      memberId,
+    );
+
+    this.leftWhileJoining.delete(
+      memberId,
+    );
+  }
+
+  let cancelled =
+    false;
+
+  try {
+    const players =
+      await this.db.player.findMany(
+        {
+          where: {
+            id: {
+              in: memberIds,
+            },
+          },
+        },
+      );
+
+    if (
+      players.length !==
+      memberIds.length
+    ) {
+      return "busy";
+    }
+
+    if (
+      players.some(
+        (player) =>
+          player.bannedUntil &&
+          player.bannedUntil.getTime() >
+            now,
+      )
+    ) {
+      return "banned";
+    }
+
+    if (
+      players.some(
+        (player) =>
+          player.cooldownUntil &&
+          player.cooldownUntil.getTime() >
+            now,
+      )
+    ) {
+      return "cooldown";
+    }
+
+    const season =
+      await currentSeason(
+        this.db,
+      );
+
+    const pointPairs =
+      await Promise.all(
+        memberIds.map(
+          async (
+            memberId,
+          ) =>
+            [
+              memberId,
+              await pointsOf(
+                this.db,
+                season.id,
+                memberId,
+              ),
+            ] as const,
+        ),
+      );
+
+    /**
+     * A party pode teoricamente mudar
+     * enquanto o banco responde.
+     *
+     * Então validamos novamente.
+     */
+    const currentParty =
+      this.duoParties.get(
+        party.id,
+      );
+
+    if (
+      !currentParty ||
+      memberIds.some(
+        (memberId) =>
+          this.partyByPlayer.get(
+            memberId,
+          ) !== party.id,
+      )
+    ) {
+      return "busy";
+    }
+
+    if (
+      memberIds.some(
+        (memberId) =>
+          this.queue.has(
+            memberId,
+          ) ||
+          this.seat.has(
+            memberId,
+          ),
+      )
+    ) {
+      return "busy";
+    }
+
+    /**
+     * Se alguém clicou em sair enquanto
+     * estávamos esperando o banco,
+     * cancela a entrada dos DOIS.
+     */
+    for (
+      const memberId
+      of memberIds
+    ) {
+      if (
+        this.leftWhileJoining.delete(
+          memberId,
+        )
+      ) {
+        cancelled =
+          true;
+      }
+    }
+
+    if (!cancelled) {
+      const playersById =
+        new Map(
+          players.map(
+            (player) => [
+              player.id,
+              player,
+            ],
+          ),
+        );
+
+      const pointsById =
+        new Map(
+          pointPairs,
+        );
+
+      for (
+        const memberId
+        of memberIds
+      ) {
+        const player =
+          playersById.get(
+            memberId,
+          );
+
+        const points =
+          pointsById.get(
+            memberId,
+          );
+
+        if (
+          !player ||
+          points ===
+            undefined
+        ) {
+          throw new Error(
+            "Falha ao montar QueueEntry do Duo",
+          );
+        }
+
+        this.people.set(
+          memberId,
+          toPublic(player),
+        );
+
+        this.points.set(
+          memberId,
+          points,
+        );
+
+        this.queue.set(
+          memberId,
+          {
+            playerId:
+              memberId,
+
+            mm: mmScore({
+              rankScore:
+                player.rankScore,
+
+              points,
+
+              matchesPlayed:
+                player.matchesPlayed,
+            }),
+
+            rankScore:
+              player.rankScore,
+
+            /**
+             * Os dois recebem o mesmo
+             * partyId.
+             */
+            partyId:
+              party.id,
+
+            /**
+             * Mesmo início de fila.
+             */
+            joinedAt:
+              now,
+          },
+        );
+
+        this.last.delete(
+          memberId,
+        );
+      }
+    }
+  } finally {
+    for (
+      const memberId
+      of memberIds
+    ) {
+      this.joining.delete(
+        memberId,
+      );
+    }
+  }
+
+  /**
+   * Atualiza os dois clientes.
+   */
+  for (
+    const memberId
+    of memberIds
+  ) {
+    this.push(
+      memberId,
+      now,
+    );
+  }
+
+  return null;
+}
+  private busyForDuo(
+  pid: string,
+) {
+  return (
+    this.queue.has(pid) ||
+    this.joining.has(pid) ||
+    this.seat.has(pid)
+  );
+}
+
+private hasPendingDuo(
+  pid: string,
+) {
+  if (
+    this.duoInvites.has(pid)
+  ) {
+    return true;
+  }
+
+  for (
+    const invite of
+    this.duoInvites.values()
+  ) {
+    if (
+      invite.fromId === pid
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+private duoState(
+  pid: string,
+): DuoState {
+  const incoming =
+    this.duoInvites.get(pid) ??
+    null;
+
+  let outgoing:
+    | DuoInvite
+    | null = null;
+
+  for (
+    const invite of
+    this.duoInvites.values()
+  ) {
+    if (
+      invite.fromId === pid
+    ) {
+      outgoing = invite;
+      break;
+    }
+  }
+
+  const partyId =
+    this.partyByPlayer.get(pid);
+
+  const party =
+    partyId
+      ? (this.duoParties.get(
+          partyId,
+        ) ?? null)
+      : null;
+
+  return {
+    incoming,
+    outgoing,
+    party,
+  };
+}
 
   private act(pid: string, now: number, f: (m: LiveMatch) => LiveMatch) {
     const m = this.current(pid);
@@ -212,7 +1305,11 @@ export class Hub {
       randomUUID(),
       seasonId,
       now,
-      entries.map((e) => ({ id: e.playerId, mm: e.mm })),
+      entries.map((e) => ({
+  id: e.playerId,
+  mm: e.mm,
+  partyId: e.partyId,
+})),
       this.lockMs,
     );
     this.entries.set(m.id, entries);

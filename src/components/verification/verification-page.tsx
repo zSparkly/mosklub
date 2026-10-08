@@ -1,0 +1,385 @@
+"use client";
+
+import { useClerk } from "@clerk/nextjs";
+import {
+  Check,
+  Clipboard,
+  Clock3,
+  ExternalLink,
+  LogOut,
+  ShieldCheck,
+  TriangleAlert,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
+
+type VerificationStatus =
+  | "NOT_SUBMITTED"
+  | "PENDING"
+  | "REJECTED";
+
+type Props = {
+  mosklubId: string;
+  nickname: string | null;
+  status: VerificationStatus;
+  rejectionReason: string | null;
+  requestedAt: string | null;
+};
+
+const discordUrl =
+  process.env.NEXT_PUBLIC_DISCORD_VERIFICATION_URL;
+
+export function VerificationPage({
+  mosklubId,
+  nickname,
+  status,
+  rejectionReason,
+  requestedAt,
+}: Props) {
+  const router = useRouter();
+  const { signOut } = useClerk();
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [signingOut, setSigningOut] =
+    useState(false);
+
+  async function copyId() {
+    try {
+      await navigator.clipboard.writeText(
+        mosklubId,
+      );
+
+      toast.success(
+        "mosKlub ID copiado.",
+      );
+    } catch {
+      toast.error(
+        "Não foi possível copiar o ID.",
+      );
+    }
+  }
+
+  async function handleSignOut() {
+    if (signingOut) {
+      return;
+    }
+
+    setSigningOut(true);
+
+    try {
+      await signOut({
+        redirectUrl: "/",
+      });
+    } catch {
+      toast.error(
+        "Não foi possível sair da conta.",
+      );
+
+      setSigningOut(false);
+    }
+  }
+
+  async function submitVerification() {
+    if (submitting) {
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(
+        "/api/verification/submit",
+        {
+          method: "POST",
+        },
+      );
+
+      const body = (await response
+        .json()
+        .catch(() => ({}))) as {
+        error?: string;
+      };
+
+      if (response.ok) {
+        toast.success(
+          "Solicitação enviada para a moderação.",
+        );
+
+        router.refresh();
+        return;
+      }
+
+      if (
+        body.error ===
+        "already_pending"
+      ) {
+        router.refresh();
+        return;
+      }
+
+      if (
+        body.error ===
+        "already_approved"
+      ) {
+        router.push("/app");
+        return;
+      }
+
+      toast.error(
+        "Não foi possível enviar a solicitação.",
+      );
+    } catch {
+      toast.error(
+        "Não foi possível conectar ao servidor.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const pending =
+    status === "PENDING";
+
+  const rejected =
+    status === "REJECTED";
+
+  return (
+    <main className="relative min-h-screen bg-background px-4 py-10">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={signingOut}
+          onClick={handleSignOut}
+        >
+          <LogOut className="size-4" />
+
+          {signingOut
+            ? "Saindo..."
+            : "Sair"}
+        </Button>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <header className="space-y-2 text-center">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-full border bg-muted">
+            <ShieldCheck className="size-6" />
+          </div>
+
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Verificação de conta
+          </h1>
+
+          <p className="text-sm text-muted-foreground">
+            Olá
+            {nickname
+              ? `, ${nickname}`
+              : ""}
+            . Sua conta precisa ser
+            verificada pela moderação antes
+            de acessar o competitivo do
+            mosKlub.
+          </p>
+        </header>
+
+        <section className="rounded-xl border bg-card p-6">
+          <p className="mb-2 text-sm font-medium text-muted-foreground">
+            Seu mosKlub ID
+          </p>
+
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 rounded-lg border bg-muted/50 px-4 py-3 font-mono text-lg font-semibold tracking-wide">
+              {mosklubId}
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={copyId}
+              aria-label="Copiar mosKlub ID"
+            >
+              <Clipboard className="size-4" />
+            </Button>
+          </div>
+
+          <p className="mt-3 text-xs text-muted-foreground">
+            Esse é o seu identificador
+            público no mosKlub. Envie-o à
+            moderação junto com as provas
+            solicitadas.
+          </p>
+        </section>
+
+        {pending ? (
+          <section className="rounded-xl border bg-card p-6">
+            <div className="flex gap-3">
+              <Clock3 className="mt-0.5 size-5 shrink-0" />
+
+              <div className="space-y-2">
+                <h2 className="font-semibold">
+                  Verificação pendente
+                </h2>
+
+                <p className="text-sm text-muted-foreground">
+                  Sua solicitação já foi
+                  enviada. Aguarde a análise
+                  da moderação.
+                </p>
+
+                {requestedAt && (
+                  <p className="text-xs text-muted-foreground">
+                    Solicitação registrada em{" "}
+                    {new Date(
+                      requestedAt,
+                    ).toLocaleString(
+                      "pt-BR",
+                    )}
+                    .
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        ) : (
+          <>
+            {rejected && (
+              <section className="rounded-xl border border-destructive/40 bg-destructive/5 p-6">
+                <div className="flex gap-3">
+                  <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" />
+
+                  <div className="space-y-2">
+                    <h2 className="font-semibold">
+                      Verificação rejeitada
+                    </h2>
+
+                    <p className="text-sm text-muted-foreground">
+                      A moderação não conseguiu
+                      aprovar sua verificação.
+                    </p>
+
+                    {rejectionReason && (
+                      <div className="rounded-lg border bg-background/60 p-3 text-sm">
+                        <span className="font-medium">
+                          Motivo:{" "}
+                        </span>
+
+                        {rejectionReason}
+                      </div>
+                    )}
+
+                    <p className="text-sm text-muted-foreground">
+                      Corrija o problema,
+                      envie novamente as provas
+                      no Discord e depois clique
+                      no botão abaixo.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <section className="rounded-xl border bg-card p-6">
+              <h2 className="mb-4 font-semibold">
+                Como verificar sua conta
+              </h2>
+
+              <ol className="space-y-4 text-sm">
+                <li className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                    1
+                  </span>
+
+                  <span>
+                    Entre no Discord da mosKa.
+                  </span>
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                    2
+                  </span>
+
+                  <span>
+                    Envie seu mosKlub ID:{" "}
+                    <strong>
+                      {mosklubId}
+                    </strong>
+                  </span>
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                    3
+                  </span>
+
+                  <span>
+                    Envie uma prova da sua
+                    conta do Marvel Rivals e
+                    do seu Peak Rank.
+                  </span>
+                </li>
+
+                <li className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                    4
+                  </span>
+
+                  <span>
+                    Depois de enviar tudo,
+                    volte aqui e confirme o
+                    envio.
+                  </span>
+                </li>
+              </ol>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                {discordUrl && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="sm:flex-1"
+                  >
+                    <a
+                      href={discordUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <ExternalLink className="size-4" />
+                      Entrar no Discord
+                    </a>
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  className="sm:flex-1"
+                  disabled={submitting}
+                  onClick={
+                    submitVerification
+                  }
+                >
+                  {submitting ? (
+                    "Enviando..."
+                  ) : (
+                    <>
+                      <Check className="size-4" />
+                      Já enviei minha
+                      verificação
+                    </>
+                  )}
+                </Button>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

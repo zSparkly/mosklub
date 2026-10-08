@@ -24,6 +24,7 @@ export interface PublicPlayer {
   tags: Tag[];
   playRole: PlayerRole;
   favoriteHeroes: string[];
+  inMd10: boolean;
 }
 
 export interface LiveMatch {

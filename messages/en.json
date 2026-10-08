@@ -29,7 +29,8 @@
       "faq": "FAQ",
       "signIn": "Sign in",
       "play": "Play now",
-      "open": "Open the hub"
+      "open": "Open hub",
+      "signOut": "Sign out"
     },
     "hero": {
       "badge": "Competitive Marvel Rivals hub",
@@ -341,7 +342,8 @@
       "staff": "Staff",
       "mod": "Moderation",
       "lobbies": "Lobbies",
-      "players": "Players"
+      "players": "Players",
+      "friends": "Friends"
     },
     "crumbs": {
       "app": "Home",
@@ -351,7 +353,8 @@
       "mod": "Moderation",
       "onboarding": "Onboarding",
       "lobbies": "Lobbies",
-      "players": "Players"
+      "players": "Players",
+      "friends": "Friends"
     },
     "role": {
       "player": "Player",
@@ -445,6 +448,62 @@
       "COMPLETED": "Completed",
       "UNDER_REVIEW": "Under review",
       "INVALIDATED": "Voided"
+    }
+  },
+    "friends": {
+    "title": "Friends",
+    "subtitle": "Find players, manage requests and build your friends list.",
+    "search": {
+      "title": "Add friend",
+      "subtitle": "Search by in-game name, nickname or MSK ID.",
+      "placeholder": "Search player...",
+      "empty": "No players found."
+    },
+    "duo": {
+      "invite": "Invite to Duo",
+      "inviting": "Inviting...",
+      "incomingTitle": "Duo invite",
+      "incomingText": "{name} invited you to form a Duo.",
+      "outgoing": "Duo invite sent to {name}.",
+      "accept": "Accept",
+      "reject": "Decline",
+      "partyTitle": "Your Duo",
+      "partyWith": "You are in a Duo with {name}.",
+      "leave": "Leave Duo",
+      "inParty": "In your Duo",
+      "player": "Player",
+      "errors": {
+        "offline": "This friend is not online.",
+        "notFriends": "You need to be friends to form a Duo.",
+        "busy": "One of the players is already queued or in a match.",
+        "alreadyInParty": "One of the players is already in another Duo.",
+        "invitePending": "One of the players already has a pending Duo invite.",
+        "notInvited": "This invite is no longer available.",
+        "notInParty": "You are not in a Duo.",
+        "generic": "Could not complete the Duo action."
+      }
+    },
+    "requests": {
+      "title": "Friend requests",
+      "subtitle": "Incoming and outgoing requests."
+    },
+    "list": {
+      "title": "Your friends",
+      "count": "{n} friends",
+      "empty": "You haven't added any friends yet."
+    },
+    "actions": {
+      "add": "Add",
+      "sent": "Request sent",
+      "accept": "Accept",
+      "reject": "Reject",
+      "friends": "Friends",
+      "remove": "Remove friend"
+    },
+    "errors": {
+      "load": "Could not load your friends.",
+      "search": "Could not search for players.",
+      "action": "Could not complete this action."
     }
   },
   "queue": {},

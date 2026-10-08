@@ -14,6 +14,18 @@ enum Role {
   ADMIN
 }
 
+enum VerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
 enum MatchStatus {
   READY_CHECK
   MAP_VETO
@@ -32,36 +44,97 @@ enum TxKind {
 }
 
 model Player {
-  id             String         @id @default(cuid())
-  clerkId        String?        @unique
-  isBot          Boolean        @default(false)
-  mrId           String?        @unique
-  name           String
-  nickname       String?
-  rank           String
-  rankScore      Int
-  rankSource     String         @default("api")
-  playRole       String         @default("FLEX")
-  favoriteHeroes String[]       @default([])
-  tags           String[]       @default([])
-  role           Role           @default(PLAYER)
-  matchesPlayed  Int            @default(0)
-  cooldownUntil  DateTime?
-  bannedUntil    DateTime?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  seats          MatchPlayer[]
-  txs            PointTx[]
-  results        SeasonResult[]
+  id        String  @id @default(cuid())
+  mosklubId String  @unique
+  clerkId   String? @unique
+  isBot     Boolean @default(false)
+
+  // Discord vinculado à conta do mosKlub.
+  // Será preenchido posteriormente a partir do Clerk/Discord.
+  discordId String? @unique
+
+  // Dados do Marvel Rivals.
+  // Esses dados serão preenchidos pela moderação após a validação.
+  mrId       String? @unique
+  name       String?
+  nickname   String?
+  rank       String  @default("UNVERIFIED")
+  rankScore  Int     @default(1000)
+  rankSource String  @default("unverified")
+  rankSeason String?
+
+  // Verificação manual da conta competitiva.
+  verificationStatus          VerificationStatus @default(NOT_SUBMITTED)
+  verificationRequestedAt     DateTime?
+  verifiedAt                  DateTime?
+  verificationRejectionReason String?
+
+  // Moderador/Admin que aprovou a conta.
+  verifiedById    String?
+  verifiedBy      Player?  @relation("PlayerVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedPlayers Player[] @relation("PlayerVerifier")
+
+  // Sistema de amizade.
+  friendshipsAsA         Friendship[] @relation("FriendshipUserA")
+  friendshipsAsB         Friendship[] @relation("FriendshipUserB")
+  friendshipRequestsSent Friendship[] @relation("FriendshipRequestedBy")
+
+  playRole       String   @default("FLEX")
+  favoriteHeroes String[] @default([])
+  tags           String[] @default([])
+  role           Role     @default(PLAYER)
+
+  matchesPlayed Int @default(0)
+
+  cooldownUntil DateTime?
+  bannedUntil   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seats   MatchPlayer[]
+  txs     PointTx[]
+  results SeasonResult[]
+
+  @@index([verificationStatus])
+  @@index([verifiedById])
+}
+
+model Friendship {
+  id String @id @default(cuid())
+
+  // Os dois IDs sempre serão ordenados pelo backend.
+  // Assim A+B e B+A representam a mesma amizade.
+  userAId String
+  userBId String
+
+  // Jogador que enviou a solicitação.
+  requestedById String
+
+  status FriendshipStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userA       Player @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB       Player @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedBy Player @relation("FriendshipRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userAId, status])
+  @@index([userBId, status])
+  @@index([requestedById])
+  @@index([status])
 }
 
 model Season {
-  id        Int            @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   name      String
-  startedAt DateTime       @default(now())
+  startedAt DateTime  @default(now())
   endedAt   DateTime?
-  matches   Match[]
-  results   SeasonResult[]
+
+  matches Match[]
+  results SeasonResult[]
 }
 
 model SeasonResult {
@@ -72,15 +145,16 @@ model SeasonResult {
   wins           Int
   losses         Int
   rewardEligible Boolean
-  season         Season  @relation(fields: [seasonId], references: [id])
-  player         Player  @relation(fields: [playerId], references: [id])
+
+  season Season @relation(fields: [seasonId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
 
   @@id([seasonId, playerId])
 }
 
 /// `state` guarda o LiveMatch inteiro; as colunas soltas existem só pra filtrar.
 model Match {
-  id         String        @id
+  id         String      @id
   seasonId   Int
   status     MatchStatus
   state      Json
@@ -89,12 +163,13 @@ model Match {
   modById    String?
   modReason  String?
   modAt      DateTime?
-  createdAt  DateTime      @default(now())
+  createdAt  DateTime    @default(now())
   finishedAt DateTime?
-  season     Season        @relation(fields: [seasonId], references: [id])
-  seats      MatchPlayer[]
-  chat       ChatMessage[]
-  txs        PointTx[]
+
+  season Season        @relation(fields: [seasonId], references: [id])
+  seats  MatchPlayer[]
+  chat   ChatMessage[]
+  txs    PointTx[]
 
   @@index([status])
   @@index([seasonId, status])
@@ -104,8 +179,9 @@ model MatchPlayer {
   matchId  String
   playerId String
   team     String
-  match    Match  @relation(fields: [matchId], references: [id])
-  player   Player @relation(fields: [playerId], references: [id])
+
+  match  Match  @relation(fields: [matchId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
 
   @@id([matchId, playerId])
   @@index([playerId])
@@ -117,7 +193,8 @@ model ChatMessage {
   playerId  String
   text      String
   createdAt DateTime @default(now())
-  match     Match    @relation(fields: [matchId], references: [id])
+
+  match Match @relation(fields: [matchId], references: [id])
 
   @@index([matchId, id])
 }
@@ -135,8 +212,9 @@ model PointTx {
   reversedTxId String?
   byPlayerId   String?
   createdAt    DateTime @default(now())
-  match        Match    @relation(fields: [matchId], references: [id])
-  player       Player   @relation(fields: [playerId], references: [id])
+
+  match  Match  @relation(fields: [matchId], references: [id])
+  player Player @relation(fields: [playerId], references: [id])
 
   @@index([seasonId, playerId])
 }

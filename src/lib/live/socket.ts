@@ -1,38 +1,251 @@
 "use client";
 
-import { io, type Socket } from "socket.io-client";
-import type { ChatLine, LiveState } from "@/lib/game/types";
-import { useLive } from "./store";
+import {
+  io,
+  type Socket,
+} from "socket.io-client";
 
-let socket: Socket | null = null;
+import type {
+  ChatLine,
+  LiveState,
+} from "@/lib/game/types";
 
-export function connect(getToken: () => Promise<string | null>) {
-  const s = io(process.env.NEXT_PUBLIC_RT_URL || undefined, {
-    path: "/rt/socket.io",
-    transports: ["websocket"],
-    // Token novo a cada (re)conexão: o JWT do Clerk vale ~60s.
-    auth: (cb) => void getToken().then((token) => cb({ token })),
-  });
+import {
+  type DuoState,
+  useLive,
+} from "./store";
+
+let socket: Socket | null =
+  null;
+
+export function connect(
+  getToken: () => Promise<
+    string | null
+  >,
+) {
+  const s = io(
+    process.env
+      .NEXT_PUBLIC_RT_URL ||
+      undefined,
+    {
+      path: "/rt/socket.io",
+
+      transports: [
+        "websocket",
+      ],
+
+      // Token novo a cada
+      // (re)conexão: o JWT
+      // do Clerk vale ~60s.
+      auth: (cb) =>
+        void getToken().then(
+          (token) =>
+            cb({ token }),
+        ),
+    },
+  );
+
   socket = s;
-  s.on("connect", () => useLive.setState({ connected: true }));
-  s.on("disconnect", () => useLive.setState({ connected: false }));
-  s.on("state", (st: LiveState) =>
-    useLive.setState((d) => ({ s: st, offset: st.now - Date.now(), chat: st.match?.id === d.s?.match?.id ? d.chat : [] })),
+
+  s.on("connect", () =>
+    useLive.setState({
+      connected: true,
+    }),
   );
-  s.on("chat:history", (chat: ChatLine[]) => useLive.setState({ chat }));
-  s.on("chat", (line: ChatLine) => useLive.setState((d) => ({ chat: d.chat.some((c) => c.id === line.id) ? d.chat : [...d.chat, line] })));
-  s.on("notice", (n: { key: string }) =>
-    useLive.setState((d) => ({ notices: [...d.notices.slice(-19), { id: crypto.randomUUID(), key: n.key, at: Date.now() }] })),
+
+  s.on("disconnect", () =>
+    useLive.setState({
+      connected: false,
+    }),
   );
+
+  s.on(
+    "state",
+    (st: LiveState) =>
+      useLive.setState(
+        (d) => ({
+          s: st,
+
+          offset:
+            st.now -
+            Date.now(),
+
+          chat:
+            st.match?.id ===
+            d.s?.match?.id
+              ? d.chat
+              : [],
+        }),
+      ),
+  );
+
+s.on("duo", (duo: DuoState) => {
+  useLive.setState({ duo });
+});
+
+  s.on(
+    "chat:history",
+    (chat: ChatLine[]) =>
+      useLive.setState({
+        chat,
+      }),
+  );
+
+  s.on(
+    "chat",
+    (line: ChatLine) =>
+      useLive.setState(
+        (d) => ({
+          chat: d.chat.some(
+            (c) =>
+              c.id === line.id,
+          )
+            ? d.chat
+            : [
+                ...d.chat,
+                line,
+              ],
+        }),
+      ),
+  );
+
+  s.on(
+    "notice",
+    (n: { key: string }) =>
+      useLive.setState(
+        (d) => ({
+          notices: [
+            ...d.notices.slice(
+              -19,
+            ),
+            {
+              id:
+                crypto.randomUUID(),
+              key: n.key,
+              at: Date.now(),
+            },
+          ],
+        }),
+      ),
+  );
+
   return () => {
     s.disconnect();
-    if (socket === s) socket = null;
+
+    if (socket === s) {
+      socket = null;
+    }
   };
 }
 
-export const send = (event: string, ...args: unknown[]) => void socket?.emit(event, ...args);
+export const send = (
+  event: string,
+  ...args: unknown[]
+) =>
+  void socket?.emit(
+    event,
+    ...args,
+  );
 
 export const joinQueue = () =>
-  new Promise<string | null>((resolve) =>
-    socket?.connected ? socket.emit("queue:join", (r: { error: string | null }) => resolve(r.error)) : resolve("offline"),
+  new Promise<string | null>(
+    (resolve) =>
+      socket?.connected
+        ? socket.emit(
+            "queue:join",
+            (r: {
+              error:
+                | string
+                | null;
+            }) =>
+              resolve(
+                r.error,
+              ),
+          )
+        : resolve(
+            "offline",
+          ),
+  );
+
+export const inviteDuo = (
+  playerId: string,
+) =>
+  new Promise<string | null>(
+    (resolve) =>
+      socket?.connected
+        ? socket.emit(
+            "duo:invite",
+            playerId,
+            (r: {
+              error:
+                | string
+                | null;
+            }) =>
+              resolve(
+                r.error,
+              ),
+          )
+        : resolve(
+            "offline",
+          ),
+  );
+
+export const acceptDuo = () =>
+  new Promise<string | null>(
+    (resolve) =>
+      socket?.connected
+        ? socket.emit(
+            "duo:accept",
+            (r: {
+              error:
+                | string
+                | null;
+            }) =>
+              resolve(
+                r.error,
+              ),
+          )
+        : resolve(
+            "offline",
+          ),
+  );
+
+export const rejectDuo = () =>
+  new Promise<string | null>(
+    (resolve) =>
+      socket?.connected
+        ? socket.emit(
+            "duo:reject",
+            (r: {
+              error:
+                | string
+                | null;
+            }) =>
+              resolve(
+                r.error,
+              ),
+          )
+        : resolve(
+            "offline",
+          ),
+  );
+
+export const leaveDuo = () =>
+  new Promise<string | null>(
+    (resolve) =>
+      socket?.connected
+        ? socket.emit(
+            "duo:leave",
+            (r: {
+              error:
+                | string
+                | null;
+            }) =>
+              resolve(
+                r.error,
+              ),
+          )
+        : resolve(
+            "offline",
+          ),
   );

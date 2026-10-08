@@ -27,24 +27,323 @@ const votes = (m: LiveMatch, t: number, n: number, team: Team, from = 0) =>
   ids.slice(from, from + n).reduce((x, id) => M.voteResult(x, t, id, team), m);
 
 describe("fila", () => {
-  it("tolerância abre 10 por segundo e trava em 800", () => {
-    expect(tolerance(0)).toBe(50);
-    expect(tolerance(10_000)).toBe(150);
-    expect(tolerance(600_000)).toBe(800);
-  });
-  it("âncora é quem espera mais; pega os 12 mais próximos dela", () => {
-    const q = Array.from({ length: 14 }, (_, i) => ({ playerId: `q${i}`, mm: 1000 + i * 10, joinedAt: T0 + i }));
-    expect(findMatch(q, T0 + 60_000)).toEqual(q.slice(0, 12).map((e) => e.playerId));
-  });
-  it("níveis distantes só se juntam quando a faixa abre", () => {
-    const q = [
-      ...Array.from({ length: 6 }, (_, i) => ({ playerId: `a${i}`, mm: 800, joinedAt: T0 })),
-      ...Array.from({ length: 6 }, (_, i) => ({ playerId: `b${i}`, mm: 1300, joinedAt: T0 })),
-    ];
-    expect(findMatch(q, T0)).toBeNull();
-    expect(findMatch(q, T0 + 40_000)).toBeNull();
-    expect(findMatch(q, T0 + 50_000)).toHaveLength(12);
-  });
+  it(
+    "faixa de MM abre devagar e trava em 400",
+    () => {
+      expect(
+        tolerance(0),
+      ).toBe(50);
+
+      expect(
+        tolerance(
+          60_000,
+        ),
+      ).toBe(100);
+
+      expect(
+        tolerance(
+          180_000,
+        ),
+      ).toBe(200);
+
+      expect(
+        tolerance(
+          600_000,
+        ),
+      ).toBe(400);
+
+      expect(
+        tolerance(
+          3_600_000,
+        ),
+      ).toBe(400);
+    },
+  );
+
+  it(
+    "âncora é quem espera mais e pega os 12 mais próximos",
+    () => {
+      const q =
+        Array.from(
+          {
+            length: 14,
+          },
+          (_, i) => ({
+            playerId:
+              `q${i}`,
+
+            mm:
+              1000 +
+              i * 10,
+
+            rankScore:
+              1000,
+
+            joinedAt:
+              T0 + i,
+          }),
+        );
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            120_000,
+        ),
+      ).toEqual(
+        q
+          .slice(
+            0,
+            12,
+          )
+          .map(
+            (entry) =>
+              entry.playerId,
+          ),
+      );
+    },
+  );
+
+  it(
+    "níveis de MM distantes só se juntam quando a faixa abre",
+    () => {
+      const q = [
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `a${i}`,
+
+            mm: 900,
+
+            rankScore:
+              1000,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `b${i}`,
+
+            mm: 1200,
+
+            rankScore:
+              1000,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+      ];
+
+      expect(
+        findMatch(
+          q,
+          T0,
+        ),
+      ).toBeNull();
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            240_000,
+        ),
+      ).toBeNull();
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            300_000,
+        ),
+      ).toHaveLength(
+        12,
+      );
+    },
+  );
+
+  it(
+    "Platinum nunca joga com Celestial mesmo após fila longa",
+    () => {
+      const q = [
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `plat${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              900,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `cel${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              1200,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+      ];
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            3_600_000,
+        ),
+      ).toBeNull();
+    },
+  );
+
+  it(
+    "Diamond só joga com Celestial depois de 3 minutos",
+    () => {
+      const q = [
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `dia${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              1000,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `cel${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              1200,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+      ];
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            179_999,
+        ),
+      ).toBeNull();
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            180_000,
+        ),
+      ).toHaveLength(
+        12,
+      );
+    },
+  );
+
+  it(
+    "Diamond só joga com OAA depois de 10 minutos",
+    () => {
+      const q = [
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `dia${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              1000,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+
+        ...Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => ({
+            playerId:
+              `oaa${i}`,
+
+            mm: 1000,
+
+            rankScore:
+              1400,
+
+            joinedAt:
+              T0,
+          }),
+        ),
+      ];
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            599_999,
+        ),
+      ).toBeNull();
+
+      expect(
+        findMatch(
+          q,
+          T0 +
+            600_000,
+        ),
+      ).toHaveLength(
+        12,
+      );
+    },
+  );
 });
 
 describe("ready check", () => {
@@ -182,7 +481,16 @@ describe("ranking", () => {
     expect(slots.has(11)).toBe(true);
   });
   it("desempate: pontos, vitórias, nome", () => {
-    const p = (name: string) => ({ id: name, name, nickname: null, rank: "gold" as const, tags: [], playRole: "FLEX" as const, favoriteHeroes: [] });
+    const p = (name: string) => ({
+  id: name,
+  name,
+  nickname: null,
+  rank: "gold" as const,
+  tags: [],
+  playRole: "FLEX" as const,
+  favoriteHeroes: [],
+  inMd10: false,
+});
     const r = rankRows([
       { player: p("b"), points: 1000, wins: 1, losses: 0 },
       { player: p("a"), points: 1000, wins: 1, losses: 0 },
