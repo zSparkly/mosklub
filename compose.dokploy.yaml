@@ -1,0 +1,87 @@
+# Test deployment on the existing EC2. Secrets are supplied from the server.
+# External volumes preserve the database and uploads when containers are replaced.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mosklub
+      POSTGRES_USER: mosklub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [private]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U mosklub -d mosklub']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    image: mosklub-test-web
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Required}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Required}
+        NOINDEX: '1'
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Required}
+      NOINDEX: '1'
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private, dokploy-network]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:3000/").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.mosklub-web.rule: Host(`${MOSKLUB_HOST:-54.232.112.76}`)
+      traefik.http.routers.mosklub-web.entrypoints: web
+      traefik.http.routers.mosklub-web.priority: '10'
+      traefik.http.services.mosklub-web.loadbalancer.server.port: '3000'
+  game:
+    image: mosklub-test-game
+    build:
+      context: .
+      target: game
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Required}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Required}
+        NOINDEX: '1'
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Required}
+      SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Required}
+      RT_CORS_ORIGIN: ${NEXT_PUBLIC_SITE_URL:?Required}
+      UPLOAD_DIR: /data/uploads
+      RT_PORT: '4000'
+      RT_LOCK_MS: '60000'
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private, dokploy-network]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:4000/rt/health").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.mosklub-game.rule: Host(`${MOSKLUB_HOST:-54.232.112.76}`) && PathPrefix(`/rt`)
+      traefik.http.routers.mosklub-game.entrypoints: web
+      traefik.http.routers.mosklub-game.priority: '100'
+      traefik.http.services.mosklub-game.loadbalancer.server.port: '4000'
+volumes:
+  database: {external: true, name: mosklub-test_database}
+  uploads: {external: true, name: mosklub-test_uploads}
+networks:
+  private:
+  dokploy-network: {external: true}
