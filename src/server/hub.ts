@@ -5,7 +5,8 @@ import { insertMatch, loadActive, saveMatch } from "@/lib/db/matches";
 import { currentSeason, toPublic } from "@/lib/db/queries";
 import * as M from "@/lib/game/match";
 import { mmScore } from "@/lib/game/matchmaking";
-import { findMatch, type QueueEntry } from "@/lib/game/queue";
+import { findMatch, pairKey, type QueueEntry } from "@/lib/game/queue";
+import { readyRequeue } from "@/lib/game/party-queue";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
 import { viewFor } from "@/lib/game/view";
 
@@ -80,7 +81,8 @@ export class Hub {
   private chatAt =
     new Map<string, number>();
     private chain = new Map<string, Promise<unknown>>();
-    private stepping = false;
+  private stepping = false;
+  private recentLobbies: { ids: string[]; at: number }[] = [];
 
     constructor(
       private db: PrismaClient,
@@ -89,6 +91,11 @@ export class Hub {
     ) {}
 
   async boot() {
+    const recent = await this.db.match.findMany({
+      where: { createdAt: { gte: new Date(Date.now() - 86_400_000) }, status: { in: ["COMPLETED", "IN_PROGRESS", "UNDER_REVIEW"] } },
+      orderBy: { createdAt: "desc" }, take: 100, include: { seats: { select: { playerId: true } } },
+    });
+    this.recentLobbies = recent.reverse().map(m => ({ ids: m.seats.map(seat => seat.playerId), at: m.createdAt.getTime() }));
     const ms = await loadActive(this.db);
     const ids = [...new Set(ms.flatMap((m) => m.playerIds))];
     for (const p of await this.db.player.findMany({ where: { id: { in: ids } } })) this.people.set(p.id, toPublic(p));
@@ -815,7 +822,13 @@ pushDuo(pid: string) {
       if (this.queue.size >= 12) {
         const season = await currentSeason(this.db);
         let ids: string[] | null;
-        while ((ids = findMatch([...this.queue.values()], now))) this.start(ids, season.id, now);
+        this.recentLobbies = this.recentLobbies.filter(lobby => now - lobby.at < 86_400_000).slice(-100);
+        const repeats = new Map<string, number>();
+        for (const lobby of this.recentLobbies) for (let i = 0; i < lobby.ids.length; i++) for (let j = i + 1; j < lobby.ids.length; j++) {
+          const key = pairKey(lobby.ids[i], lobby.ids[j]);
+          repeats.set(key, (repeats.get(key) ?? 0) + 1);
+        }
+        while ((ids = findMatch([...this.queue.values()], now, repeats))) this.start(ids, season.id, now);
       }
       for (const pid of this.queue.keys()) this.push(pid, now);
     } finally {
@@ -1328,6 +1341,9 @@ private duoState(
 
   private commit(next: LiveMatch, prev: LiveMatch, now: number) {
     if (next === prev) return false;
+    if (next.status === "IN_PROGRESS" && prev.status !== "IN_PROGRESS") {
+      this.recentLobbies.push({ ids: [...next.playerIds], at: now });
+    }
     this.active.set(next.id, next);
     if (isActive(next.status)) this.persist(next.id, () => saveMatch(this.db, next));
     else this.finish(next, now);
@@ -1363,8 +1379,16 @@ private duoState(
       this.emit(pid, "notice", { key: "cooldown" });
     }
     this.persist(m.id, () => this.db.player.updateMany({ where: { id: { in: missing } }, data: { cooldownUntil: new Date(until) } }));
-    for (const e of this.entries.get(m.id) ?? []) {
-      if (!m.readyIds.includes(e.playerId) || this.offline.has(e.playerId)) continue;
+    const entries = this.entries.get(m.id) ?? [];
+    const requeued = readyRequeue(entries, m.readyIds, this.offline).filter(entry =>
+      !entry.partyId || (this.duoParties.has(entry.partyId) && this.partyByPlayer.get(entry.playerId) === entry.partyId),
+    );
+    for (const entry of entries) {
+      if (entry.partyId && !requeued.some(e => e.playerId === entry.playerId)) {
+        this.emit(entry.playerId, "notice", { key: "duoRequeueStopped" });
+      }
+    }
+    for (const e of requeued) {
       this.queue.set(e.playerId, e);
       this.last.delete(e.playerId);
       this.emit(e.playerId, "notice", { key: "requeued" });

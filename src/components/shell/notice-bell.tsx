@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, Volume2, VolumeX } from "lucide-react";
+import { primeSocialAudio, playSocialAudio } from "@/lib/desktop-notifications";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -13,6 +14,8 @@ export function NoticeBell() {
   const notices = useLive((d) => d.notices);
   const [seenAt, setSeenAt] = useState(0);
   const [open, setOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => { setMuted(localStorage.getItem("mosklub-social-muted") === "true"); }, []);
   const unread = notices.filter((notice) => notice.at > seenAt).length;
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function NoticeBell() {
       } catch { /* Retry on the next poll. */ } finally { loading = false; }
     }
     void poll();
-    const interval = window.setInterval(() => void poll(), 15000);
+    const interval = window.setInterval(() => void poll(), 5000);
     const refresh = () => void poll();
     window.addEventListener("focus", refresh);
     window.addEventListener("friends-updated", refresh);
@@ -51,7 +54,7 @@ export function NoticeBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={t("title")}
-        className="text-muted-foreground hover:text-foreground relative grid size-9 place-items-center rounded-md transition-colors hover:bg-white/5"
+        className={`relative grid size-9 place-items-center rounded-md transition-colors hover:bg-white/5 ${unread ? "bg-primary/15 text-primary ring-1 ring-primary/60" : "text-muted-foreground hover:text-foreground"}`}
       >
         <Bell className="size-[18px]" strokeWidth={1.75} />
         {unread > 0 ? (
@@ -61,7 +64,15 @@ export function NoticeBell() {
         ) : null}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <div className="border-border/60 border-b px-4 py-3 text-sm font-semibold">{t("title")}</div>
+        <div className="border-border/60 flex items-center justify-between border-b px-4 py-3 text-sm font-semibold">
+          {t("title")}
+          <button type="button" aria-label={t(muted ? "enableSound" : "muteSound")} aria-pressed={!muted} onClick={() => {
+            const next = !muted; setMuted(next); localStorage.setItem("mosklub-social-muted", String(next));
+            if (!next) { primeSocialAudio(); window.setTimeout(playSocialAudio, 100); }
+          }} className="rounded p-2 hover:bg-primary/15">
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
+        </div>
         <ul className="max-h-80 overflow-y-auto">
           {notices.length === 0 ? (
             <li className="text-muted-foreground px-4 py-6 text-center text-sm">{t("empty")}</li>

@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/shell/app-sidebar";
 import { LiveProvider } from "@/components/shell/live-provider";
 import { NoticeBell } from "@/components/shell/notice-bell";
 import { NoticeToaster } from "@/components/shell/notice-toaster";
+import { DuoWidget } from "@/components/shell/duo-widget";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import {
   SidebarInset,
@@ -112,6 +113,7 @@ export default async function ShellLayout({
 
         <ReadyCheckModal />
         <NoticeToaster />
+        <DuoWidget />
       </SidebarProvider>
     </LiveProvider>
   );

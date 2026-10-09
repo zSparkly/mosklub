@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { findMatch, pairKey, type QueueEntry } from "./queue";
+import { readyRequeue } from "./party-queue";
+
+const players = (count: number): QueueEntry[] => Array.from({ length: count }, (_, i) => ({ playerId: `p${i}`, mm: 1100, rankScore: 1100, joinedAt: i }));
+const duo = (entries: QueueEntry[]) => entries.map((entry, i) => i < 2 ? { ...entry, partyId: "duo" } : entry);
+const history = () => {
+  const history = new Map<string, number>();
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) history.set(pairKey(`p${i}`, `p${j}`), 1);
+  return history;
+};
+
+describe("queue rotation", () => {
+  it("does not change matchmaking with 24 or fewer queued players", () => {
+    for (const count of [12, 24]) {
+      const queue = players(count);
+      expect(findMatch(queue, 1000, history())).toEqual(findMatch(queue, 1000));
+    }
+  });
+  it("prefers a fresh lobby above 24 players and retains the oldest anchor", () => {
+    const chosen = findMatch(players(25), 1000, history())!;
+    expect(chosen).toHaveLength(12);
+    expect(chosen).toContain("p0");
+    // Split the previous 12-player lobby between fresh lobbies instead of
+    // leaving the other eleven together in the remainder of the queue.
+    expect(chosen.filter(id => Number(id.slice(1)) < 12)).toHaveLength(6);
+  });
+  it("does not prohibit matches when every possible pairing is a repeat", () => {
+    const queue = players(25);
+    const repeats = new Map<string, number>();
+    for (const a of queue) for (const b of queue) repeats.set(pairKey(a.playerId, b.playerId), 3);
+    expect(findMatch(queue, 1000, repeats)).toHaveLength(12);
+  });
+  it("preserves rank restrictions with rotation enabled", () => {
+    const queue = players(25).map((p, i) => ({ ...p, rankScore: i < 11 ? 1400 : 900 }));
+    const chosen = findMatch(queue, 1000, history())!;
+    expect(chosen.every(id => queue.find(p => p.playerId === id)!.rankScore === 900)).toBe(true);
+  });
+  it("never separates a duo during rotation", () => {
+    const chosen = findMatch(duo(players(25)), 1000, history())!;
+    expect(chosen).toHaveLength(12);
+    expect(chosen).toContain("p0");
+    expect(chosen).toContain("p1");
+  });
+});
+
+describe("duo integrity", () => {
+  it("does not match an orphan party member", () => {
+    const queue = players(12).map((p, i) => i === 0 ? { ...p, partyId: "orphan" } : p);
+    expect(findMatch(queue, 1000)).toBeNull();
+  });
+  it("OAA and Grandmaster can enter only together after the rank window expands", () => {
+    const queue = duo(players(12));
+    queue[0].rankScore = 1400;
+    queue[1].rankScore = 1100;
+    expect(findMatch(queue, 1000)).toBeNull();
+    expect(findMatch(queue, 360_001)).toHaveLength(12);
+  });
+  it("does not requeue either member when one misses the ready check", () => {
+    const queue = duo(players(12));
+    const ready = queue.slice(1).map(p => p.playerId);
+    const chosen = readyRequeue(queue, ready, new Set()).map(p => p.playerId);
+    expect(chosen).not.toContain("p0");
+    expect(chosen).not.toContain("p1");
+    expect(chosen).toHaveLength(10);
+  });
+  it("does not requeue either member when one is offline", () => {
+    const queue = duo(players(12));
+    const chosen = readyRequeue(queue, queue.map(p => p.playerId), new Set(["p1"]));
+    expect(chosen.some(p => p.partyId)).toBe(false);
+  });
+  it("requeues both members together when both confirmed and are online", () => {
+    const queue = duo(players(12));
+    expect(readyRequeue(queue, queue.map(p => p.playerId), new Set())).toEqual(queue);
+  });
+});

@@ -373,7 +373,11 @@
       "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade.",
       "matchFound": "Partida encontrada.",
       "friendRequest": "Você recebeu um pedido de amizade. Abrir amigos.",
-      "duoInvite": "Você recebeu um convite para Duo. Abrir amigos."
+      "duoInvite": "Você recebeu um convite para Duo. Abrir amigos.",
+      "openInvites": "Ver convites",
+      "duoRequeueStopped": "O Duo não voltou à fila: os dois precisam confirmar e estar online. Confira sua party antes de entrar novamente.",
+      "enableSound": "Ativar som dos convites",
+      "muteSound": "Silenciar som dos convites"
     },
     "home": {
       "title": "Início",

@@ -373,7 +373,11 @@
       "requeued": "Someone didn't confirm. You're back in queue with priority.",
       "matchFound": "Match found.",
       "friendRequest": "You received a friend request. Open friends.",
-      "duoInvite": "You received a Duo invitation. Open friends."
+      "duoInvite": "You received a Duo invitation. Open friends.",
+      "openInvites": "View invitations",
+      "duoRequeueStopped": "Your Duo was not requeued: both players must confirm and be online. Check your party before queuing again.",
+      "enableSound": "Enable invitation sounds",
+      "muteSound": "Mute invitation sounds"
     },
     "home": {
       "title": "Home",

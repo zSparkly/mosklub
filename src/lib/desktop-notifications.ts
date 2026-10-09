@@ -1,5 +1,26 @@
 "use client";
 let audio: HTMLAudioElement | null = null;
+let socialAudio: AudioContext | null = null;
+export function primeSocialAudio() {
+  socialAudio ??= new AudioContext();
+  void socialAudio.resume().catch(() => {});
+}
+export function playSocialAudio() {
+  if (localStorage.getItem("mosklub-social-muted") === "true" || socialAudio?.state !== "running") return;
+  const start = socialAudio.currentTime;
+  for (const [offset, frequency] of [[0, 660], [0.16, 880]]) {
+    const oscillator = socialAudio.createOscillator();
+    const gain = socialAudio.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0, start + offset);
+    gain.gain.linearRampToValueAtTime(0.14, start + offset + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.24);
+    oscillator.connect(gain); gain.connect(socialAudio.destination);
+    oscillator.start(start + offset); oscillator.stop(start + offset + 0.25);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  }
+}
 export function primeMatchAudio() {
   audio ??= new Audio("/sounds/match-found.mp3");
   audio.volume = 0;
@@ -11,14 +32,14 @@ export function playMatchAudio() {
   audio.currentTime = 0;
   void audio.play().catch(() => {});
 }
-export async function notifyDesktop(title: string, body: string, tag: string) {
+export async function notifyDesktop(title: string, body: string, tag: string, url = "/app/match") {
   if (!window.isSecureContext || typeof Notification === "undefined" || Notification.permission !== "granted") return;
   if (!document.hidden && document.hasFocus()) return;
   const icon = document.documentElement.dataset.brand === "moskete" ? "/brand/moskete-logo.png" : "/brand/moska-logo.jpg";
-  const options = { body, icon, tag, requireInteraction: true, data: { url: "/app/match" } };
+  const options = { body, icon, tag, requireInteraction: true, data: { url } };
   try {
     const notice = new Notification(title, options);
-    notice.onclick = () => { window.focus(); notice.close(); window.location.assign("/app/match"); };
+    notice.onclick = () => { window.focus(); notice.close(); window.location.assign(url); };
   } catch {
     try {
       await navigator.serviceWorker.register("/notification-worker.js");

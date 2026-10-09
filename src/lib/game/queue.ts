@@ -20,6 +20,19 @@ interface QueueUnit {
   joinedAt: number;
 }
 
+/** Soft preference only: rank/MM eligibility and the oldest anchor stay unchanged. */
+export type RepeatHistory = ReadonlyMap<string, number>;
+export const pairKey = (a: string, b: string) => JSON.stringify([a, b].sort());
+function repetitionCost(a: QueueEntry[], b: QueueEntry[], history?: RepeatHistory) {
+  if (!history) return 0;
+  let cost = 0;
+  for (const left of a) for (const right of b) {
+    if (left.playerId === right.playerId || (left.partyId && left.partyId === right.partyId)) continue;
+    cost += Math.min(history.get(pairKey(left.playerId, right.playerId)) ?? 0, 3) * 20;
+  }
+  return cost;
+}
+
 const HIGH_ELO_SCORE = 1200;
 const HIGH_ELO_FLOOR = 1000;
 
@@ -355,7 +368,7 @@ function buildUnits(
 
   return [
     ...grouped.entries(),
-  ].map(
+  ].filter(([id, entries]) => !id.startsWith("party:") || entries.length === 2).map(
     ([id, entries]) => ({
       id,
 
@@ -429,6 +442,7 @@ interface UnitSelection {
 function pickExactTwelve(
   candidates: QueueUnit[],
   anchor: QueueUnit,
+  repeats?: RepeatHistory,
 ): QueueUnit[] | null {
   if (
     !containsUnit(
@@ -528,7 +542,7 @@ function pickExactTwelve(
 
         cost:
           selection.cost +
-          distanceCost,
+          distanceCost + repetitionCost(flattenUnits(selection.units), unit.entries, repeats),
 
         joinedCost:
           selection.joinedCost +
@@ -557,17 +571,54 @@ function pickExactTwelve(
     }
   }
 
-  return (
-    dp.get(12)?.units ??
-    null
-  );
+  const picked = dp.get(12)?.units;
+  if (!picked) return null;
+  return repeats?.size ? rotateLobby(picked, candidates, anchor, repeats) : picked;
+}
+
+/** Bounded swaps consider the next lobby too, rather than leaving all familiar
+ * players together in the remaining queue. Every swap preserves party size,
+ * the oldest anchor, and the already validated rank/MM candidate window. */
+function rotateLobby(picked: QueueUnit[], candidates: QueueUnit[], anchor: QueueUnit, history: RepeatHistory) {
+  const pool = [...picked, ...candidates.filter(unit => !picked.includes(unit)).slice(0, 36)];
+  const pairs = pool.map(a => pool.map(b => repetitionCost(a.entries, b.entries, history)));
+  const distance = pool.map(unit => Math.abs(unit.searchMm - anchor.searchMm) * unit.entries.length);
+  let selected = new Set(picked.map(unit => pool.indexOf(unit)));
+  const score = (chosen: Set<number>) => {
+    let cost = 0;
+    for (let i = 0; i < pool.length; i++) {
+      if (chosen.has(i)) cost += distance[i];
+      for (let j = i + 1; j < pool.length; j++) {
+        if (chosen.has(i) === chosen.has(j)) cost += pairs[i][j];
+      }
+    }
+    return cost;
+  };
+  let best = score(selected);
+  for (let pass = 0; pass < 6; pass++) {
+    let improved: Set<number> | null = null;
+    for (const outgoing of selected) {
+      if (pool[outgoing].id === anchor.id) continue;
+      for (let incoming = 0; incoming < pool.length; incoming++) {
+        if (selected.has(incoming) || pool[incoming].entries.length !== pool[outgoing].entries.length) continue;
+        const next = new Set(selected); next.delete(outgoing); next.add(incoming);
+        const cost = score(next);
+        if (cost < best) { best = cost; improved = next; }
+      }
+    }
+    if (!improved) break;
+    selected = improved;
+  }
+  return [...selected].map(i => pool[i]);
 }
 
 function unitLobbyCost(
   units: QueueUnit[],
   anchor: QueueUnit,
+  repeats?: RepeatHistory,
 ) {
-  return units.reduce(
+  const entries = flattenUnits(units);
+  return repetitionCost(entries, entries, repeats) / 2 + units.reduce(
     (total, unit) =>
       total +
       Math.abs(
@@ -583,6 +634,7 @@ function pickPartyRankCompatibleLobby(
   nearUnits: QueueUnit[],
   anchor: QueueUnit,
   maxRankGap: number,
+  repeats?: RepeatHistory,
 ): QueueEntry[] | null {
   const nearEntries =
     flattenUnits(
@@ -718,6 +770,7 @@ function pickPartyRankCompatibleLobby(
         pickExactTwelve(
           variant,
           anchor,
+          repeats,
         );
 
       if (!pickedUnits) {
@@ -748,6 +801,7 @@ function pickPartyRankCompatibleLobby(
         unitLobbyCost(
           pickedUnits,
           anchor,
+          repeats,
         );
 
       if (
@@ -778,6 +832,7 @@ function pickPartyRankCompatibleLobby(
 export function findMatch(
   queue: QueueEntry[],
   now: number,
+  history?: RepeatHistory,
 ): string[] | null {
   if (
     queue.length < 12
@@ -797,7 +852,8 @@ export function findMatch(
    * Mantém comportamento antigo
    * exatamente igual para fila solo.
    */
-  if (!hasParties) {
+  const repeats = queue.length > 24 ? history : undefined;
+  if (!hasParties && !repeats?.size) {
     const anchors = [
       ...queue,
     ].sort(
@@ -910,6 +966,7 @@ export function findMatch(
         nearUnits,
         anchor,
         maxRankGap,
+        repeats,
       );
 
     if (lobby) {
