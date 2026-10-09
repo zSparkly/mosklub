@@ -72,10 +72,12 @@ type SidebarMe = {
 export function AppSidebar({
   me,
   isMod,
+  staffRole,
   ...props
 }: ComponentProps<typeof Sidebar> & {
   me: SidebarMe;
   isMod: boolean;
+  staffRole?: string;
 }) {
   const t =
     useTranslations(
@@ -237,6 +239,7 @@ useEffect(() => {
             label:
               t("staff"),
             items: [
+              ...(staffRole === "OWNER" ? [{ url: "/app/staff", title: "Gerenciar staff", icon: Crown }] : []),
               {
                 url: "/app/mod",
                 title:
@@ -269,7 +272,7 @@ useEffect(() => {
                   />
 
                   <span className="text-sidebar-foreground/55 truncate text-[11px] font-medium tracking-wide uppercase">
-                    {modView
+                    {staffRole === "OWNER" ? "OWNER" : staffRole === "ADMIN" ? "ADMIN" : modView
                       ? r(
                           "mod",
                         )

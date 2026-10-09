@@ -13,5 +13,6 @@ export async function getMe() {
 export const isMod = (
   p: { role: string } | null,
 ) =>
+  p?.role === "OWNER" ||
   p?.role === "MOD" ||
   p?.role === "ADMIN";

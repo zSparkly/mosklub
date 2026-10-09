@@ -88,6 +88,7 @@ export default async function ShellLayout({
             mrId: me.mrId,
           }}
           isMod={staff}
+          staffRole={me.role}
         />
 
         <SidebarInset>
