@@ -69,6 +69,7 @@ export const toPublic = (
   rank: p.rank as RankSlug,
   tags: p.tags as Tag[],
   playRole: p.playRole as PlayerRole,
+  playRoles: (p.playRoles.length ? p.playRoles : [p.playRole]) as PlayerRole[],
   favoriteHeroes: p.favoriteHeroes,
 
   inMd10: p.matchesPlayed < 10,

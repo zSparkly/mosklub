@@ -23,7 +23,7 @@ export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string })
   const filtered = rows.filter((r) => {
     const p = r.player;
     if (rank !== "all" && p.rank !== rank) return false;
-    if (role !== "all" && p.playRole !== role) return false;
+    if (role !== "all" && !(p.playRoles ?? [p.playRole]).some(r => r === role)) return false;
     if (tag !== "all" && !p.tags.includes(tag as "PRO")) return false;
     return !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()) || (p.nickname ?? "").toLowerCase().includes(q.trim().toLowerCase());
   });

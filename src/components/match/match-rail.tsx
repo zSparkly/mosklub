@@ -166,8 +166,9 @@ export function MatchRail({
                 <Input
                   id="lobby-code"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/[^A-Za-z0-9-]/g, "").slice(0, 20))}
-                  placeholder="MSK-1234"
+                  onChange={(e) => setCode(e.target.value.slice(0, 60))}
+                  maxLength={60}
+                  placeholder={t("roomNamePlaceholder")}
                   className="h-11 min-w-0 flex-1 font-mono tracking-wider"
                 />
                 <Button type="submit" className="h-11 gap-1.5" disabled={code.trim().length < 3}>

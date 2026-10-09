@@ -5,18 +5,47 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useLive } from "@/lib/live/store";
+import { useLive, pushNotice } from "@/lib/live/store";
+import { Link } from "@/i18n/navigation";
 
 export function NoticeBell() {
   const t = useTranslations("dashboard.bell");
   const notices = useLive((d) => d.notices);
-  const [seen, setSeen] = useState(notices.length);
+  const [seenAt, setSeenAt] = useState(0);
   const [open, setOpen] = useState(false);
-  const unread = Math.max(0, notices.length - seen);
+  const unread = notices.filter((notice) => notice.at > seenAt).length;
 
   useEffect(() => {
-    if (open) setSeen(notices.length);
-  }, [open, notices.length]);
+    if (open) setSeenAt(Date.now());
+  }, [open, notices]);
+
+  useEffect(() => {
+    let disposed = false;
+    let loading = false;
+    const known = new Set<string>();
+    async function poll() {
+      if (loading) return;
+      loading = true;
+      try {
+        const response = await fetch("/api/friends/requests", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json() as { incoming?: { friendshipId: string }[] };
+        if (disposed) return;
+        for (const request of data.incoming ?? []) {
+          if (!known.has(request.friendshipId)) {
+            known.add(request.friendshipId);
+            pushNotice("friendRequest", "/app/friends", `friend-${request.friendshipId}`);
+          }
+        }
+      } catch { /* Retry on the next poll. */ } finally { loading = false; }
+    }
+    void poll();
+    const interval = window.setInterval(() => void poll(), 15000);
+    const refresh = () => void poll();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("friends-updated", refresh);
+    return () => { disposed = true; clearInterval(interval); window.removeEventListener("focus", refresh); window.removeEventListener("friends-updated", refresh); };
+  }, []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -39,7 +68,7 @@ export function NoticeBell() {
           ) : (
             [...notices].reverse().map((n) => (
               <li key={n.id} className="border-border/40 border-b px-4 py-3 text-sm last:border-0">
-                {t(n.key as "cooldown")}
+                {n.href ? <Link href={n.href} onClick={() => setOpen(false)} className="block hover:text-primary">{t(n.key as "cooldown")}</Link> : t(n.key as "cooldown")}
               </li>
             ))
           )}

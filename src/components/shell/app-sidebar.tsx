@@ -279,11 +279,9 @@ useEffect(() => {
                   </span>
                 </div>
 
-                <Image
-                  src="/brand/moska-logo.jpg"
-                  alt=""
-                  width={32}
-                  height={32}
+                <Logo
+                  size={32}
+                  withText={false}
                   className="hidden size-8 shrink-0 rounded-lg group-data-[collapsible=icon]:block"
                 />
               </Link>

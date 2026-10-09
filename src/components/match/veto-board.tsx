@@ -194,6 +194,7 @@ export function VetoBoard({
               <motion.button
                 key={slug}
                 type="button"
+                aria-pressed={m.vetoVotes?.[meId] === slug}
                 disabled={
                   !canVeto
                 }
@@ -345,9 +346,7 @@ export function VetoBoard({
                       >
                         <Ban className="size-4" />
 
-                        {t(
-                          "veto",
-                        )}
+                        {t("voteToVeto", { n: Object.values(m.vetoVotes ?? {}).filter((map) => map === slug).length })}
                       </motion.span>
                     ) : null}
                   </AnimatePresence>

@@ -30,7 +30,7 @@ type Props = {
 };
 
 const discordUrl =
-  process.env.NEXT_PUBLIC_DISCORD_VERIFICATION_URL;
+  process.env.NEXT_PUBLIC_DISCORD_VERIFICATION_URL || "https://discord.com/channels/1542744377712181318/1554683040452710470";
 
 export function VerificationPage({
   mosklubId,
@@ -290,6 +290,7 @@ export function VerificationPage({
                 Como verificar sua conta
               </h2>
 
+              <p className="mb-4 text-sm text-muted-foreground">No canal de verificação do Discord, envie seu peak elo (maior rank alcançado), o UID da conta do Marvel Rivals e o nickname oficial dessa conta, junto com seu mosKlub ID e os comprovantes.</p>
               <ol className="space-y-4 text-sm">
                 <li className="flex gap-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">

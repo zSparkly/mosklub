@@ -80,6 +80,7 @@ model Player {
   friendshipRequestsSent Friendship[] @relation("FriendshipRequestedBy")
 
   playRole       String   @default("FLEX")
+  playRoles      String[] @default([])
   favoriteHeroes String[] @default([])
   tags           String[] @default([])
   role           Role     @default(PLAYER)

@@ -9,7 +9,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/i18n/routing";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { fontVariables } from "@/lib/fonts";
+import { ThemeSwitch } from "@/components/brand/theme-switch";
 import "../globals.css";
+import "../moskete.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -45,11 +47,13 @@ export default async function LocaleLayout({
       signInFallbackRedirectUrl={`${prefix}/app`}
       signUpFallbackRedirectUrl={`${prefix}/app`}
     >
-      <html lang={locale} className={fontVariables}>
+      <html lang={locale} className={fontVariables} data-brand="moska" suppressHydrationWarning>
+        <head><script dangerouslySetInnerHTML={{ __html: 'try{document.documentElement.dataset.brand=localStorage.getItem("mosklub-brand")==="moskete"?"moskete":"moska"}catch{}' }} /></head>
         <body className="min-h-screen overflow-x-clip">
           <NextIntlClientProvider>
             {children}
             <Toaster position="top-center" />
+            <ThemeSwitch />
             {/* Só em dev: esconde o aviso "Configure your application" do Clerk keyless. */}
             {process.env.NODE_ENV !== "production" ? <style>{"#clerk-components > [class^=\"cl-internal\"] { display: none; }"}</style> : null}
           </NextIntlClientProvider>

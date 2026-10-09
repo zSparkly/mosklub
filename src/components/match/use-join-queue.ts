@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { toast } from "sonner";
 
 import { joinQueue } from "@/lib/live/socket";
+import { primeMatchAudio } from "@/lib/desktop-notifications";
 
 const ERRORS = new Set(["busy", "banned", "cooldown", "offline"]);
 
@@ -12,7 +13,10 @@ const ERRORS = new Set(["busy", "banned", "cooldown", "offline"]);
 export function useJoinQueue() {
   const t = useTranslations("dashboard.focus.errors");
   return useCallback(() => {
-    if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission();
+    primeMatchAudio();
+    if (!window.isSecureContext) toast.info("O aviso do Windows exige HTTPS. Neste endereço HTTP, acompanhe a fila pelo site e pelo som.");
+    else if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
+    else if (typeof Notification !== "undefined" && Notification.permission === "denied") toast.info("Ative as notificações nas permissões deste site no navegador para receber o aviso do Windows.");
     void joinQueue().then((e) => {
       if (e) toast.error(t(ERRORS.has(e) ? (e as "busy") : "offline"));
     });

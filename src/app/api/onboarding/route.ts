@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db/client";
 import { generateMosklubId } from "@/lib/mosklub-id";
+import { validRoles } from "@/lib/game/player-roles";
 
 const fail = (
   error: string,
@@ -100,6 +101,8 @@ export async function POST(
     isValidRole(body.playRole)
       ? body.playRole
       : "FLEX";
+  const playRoles = body.playRoles ?? [playRole];
+  if (!validRoles(playRoles)) return fail("invalid_roles", 400);
 
   const existingPlayer =
     await db.player.findUnique({
@@ -146,7 +149,8 @@ export async function POST(
           rankSource:
             "unverified",
 
-          playRole,
+          playRole: playRoles[0],
+          playRoles,
 
           verificationStatus:
             "NOT_SUBMITTED",

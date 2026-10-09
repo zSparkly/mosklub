@@ -12,7 +12,11 @@ const ready = () => ids.reduce((m, id) => M.accept(m, T0 + 1, id), fresh());
 const remaining = (m: LiveMatch) => m.maps.filter((x) => !m.vetoes.some((v) => v.map === x));
 function vetoed() {
   let m = ready();
-  while (m.status === "MAP_VETO") m = M.veto(m, T0 + 2, m.teams[m.vetoTurn][0], remaining(m)[0]);
+  while (m.status === "MAP_VETO") {
+    const team = m.teams[m.vetoTurn].slice(0, 4);
+    const map = remaining(m)[0];
+    for (const pid of team) m = M.veto(m, T0 + 2, pid, map);
+  }
   return m;
 }
 const started = () => {
@@ -376,6 +380,25 @@ describe("ready check", () => {
 });
 
 describe("veto", () => {
+  it("waits for four distinct teammates voting for the same map", () => {
+    let m = ready();
+    const map = m.maps[0];
+    for (const pid of m.teams.A.slice(0,3)) m = M.veto(m,T0+2,pid,map);
+    expect(m.vetoes).toHaveLength(0);
+    m = M.veto(m,T0+3,m.teams.A[0],map);
+    expect(m.vetoes).toHaveLength(0);
+    m = M.veto(m,T0+4,m.teams.A[3],map);
+    expect(m.vetoes[0].map).toBe(map);
+    expect(m.vetoVotes).toEqual({});
+  });
+  it("uses the most voted map at thirty seconds and rejects late votes", () => {
+    let m = ready();
+    expect(M.VETO_MS).toBe(30_000);
+    const map = m.maps[1];
+    m = M.veto(m,T0+2,m.teams.A[0],map);
+    expect(M.veto(m,m.vetoDeadline!,m.teams.A[1],m.maps[0])).toBe(m);
+    expect(M.tick(m,m.vetoDeadline!).vetoes[0].map).toBe(map);
+  });
   it("time errado ou mapa inválido não vale", () => {
     const m = ready();
     expect(M.veto(m, T0 + 2, m.teams.B[0], m.maps[0])).toBe(m);
@@ -398,11 +421,21 @@ describe("veto", () => {
 });
 
 describe("lobby", () => {
+  it("accepts a room name with spaces and accents, only after the host submits it", () => {
+    const m = vetoed();
+    expect(m.startedAt).toBeNull();
+    const started = M.setLobbyCode(m,T0+3,m.hostId!,"Sala Moska — teste");
+    // Punctuation is restricted, but names with spaces and accents are supported.
+    expect(started).toBe(m);
+    const valid = M.setLobbyCode(m,T0+3,m.hostId!,"Sala São Paulo 1");
+    expect(valid.status).toBe("IN_PROGRESS");
+    expect(valid.lobbyCode).toBe("Sala São Paulo 1");
+  });
   it("só o host manda código, e código válido", () => {
     const m = vetoed();
     const other = ids.find((x) => x !== m.hostId)!;
     expect(M.setLobbyCode(m, T0 + 3, other, "MSK-1")).toBe(m);
-    expect(M.setLobbyCode(m, T0 + 3, m.hostId!, "a b")).toBe(m);
+    expect(M.setLobbyCode(m, T0 + 3, m.hostId!, "ab")).toBe(m);
     const s = started();
     expect(s.status).toBe("IN_PROGRESS");
     expect(s.lobbyCode).toBe("MSK-1234");

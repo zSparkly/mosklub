@@ -24,6 +24,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
+import { ProfileRoles } from "./profile-roles";
 
 type ProfileData = NonNullable<
   Awaited<
@@ -61,6 +62,7 @@ export function ProfileView({
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+      {isMe ? <ProfileRoles initial={p.playRoles ?? [p.playRole]} /> : null}
       <section className="border-border/70 bg-card/35 relative overflow-hidden rounded-lg border p-4 md:p-6">
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
           <div className="bg-(--dash-s3) ring-border grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl ring-1">

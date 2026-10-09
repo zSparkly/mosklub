@@ -23,6 +23,7 @@ export interface PublicPlayer {
   rank: RankSlug;
   tags: Tag[];
   playRole: PlayerRole;
+  playRoles?: PlayerRole[];
   favoriteHeroes: string[];
   inMd10: boolean;
 }
@@ -40,6 +41,7 @@ export interface LiveMatch {
   readyDeadline: number;
   maps: string[];
   vetoes: { map: string; team: Team; by: string | null }[];
+  vetoVotes?: Record<string, string>;
   vetoTurn: Team;
   vetoDeadline: number | null;
   selectedMap: string | null;

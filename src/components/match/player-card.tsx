@@ -39,7 +39,7 @@ export function PlayerCard({ row, meId }: { row: LeaderRow; meId: string }) {
           <div className="min-w-0">
             <p className="font-display truncate text-base font-bold">{p.name}</p>
             <p className="text-sm font-semibold">{rankLabel(p.rank)}</p>
-            <p className="text-muted-foreground text-xs">{pr(`roles.${p.playRole}`)}</p>
+            <p className="text-muted-foreground text-xs">{(p.playRoles ?? [p.playRole]).map(r => pr(`roles.${r}`)).join(" / ")}</p>
           </div>
         </div>
 

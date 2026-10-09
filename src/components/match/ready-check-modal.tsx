@@ -14,6 +14,8 @@ import { useLive } from "@/lib/live/store";
 import { mmss, useServerNow } from "@/lib/use-now";
 import { useTitleFlash } from "@/lib/use-title-flash";
 import { cn } from "@/lib/utils";
+import { notifyDesktop, playMatchAudio } from "@/lib/desktop-notifications";
+import { pushNotice } from "@/lib/live/store";
 
 const R = 54;
 const C = 2 * Math.PI * R;
@@ -35,12 +37,9 @@ export function ReadyCheckModal() {
   useEffect(() => {
     if (!open || !m || alerted.current === m.id) return;
     alerted.current = m.id;
-    const audio = new Audio("/sounds/match-found.mp3");
-    audio.volume = 0.6;
-    audio.play().catch(() => {});
-    if (document.hidden && typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification(t("found"), { body: t("subtitle"), icon: "/brand/moska-logo.jpg" });
-    }
+    playMatchAudio();
+    pushNotice("matchFound", "/app/match", `match-${m.id}`);
+    void notifyDesktop(t("found"), t("subtitle"), `match-${m.id}`);
   }, [open, m, t]);
 
   useEffect(() => {

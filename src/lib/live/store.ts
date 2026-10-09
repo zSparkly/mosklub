@@ -11,6 +11,7 @@ export type Notice = {
   id: string;
   key: string;
   at: number;
+  href?: string;
 };
 
 export type DuoInvite = {
@@ -62,3 +63,10 @@ export const useLive =
       party: null,
     },
   }));
+
+let noticeSequence = 0;
+export function pushNotice(key: string, href?: string, id = `notice-${Date.now()}-${++noticeSequence}`) {
+  useLive.setState((state) => state.notices.some((notice) => notice.id === id) ? state : ({
+    notices: [...state.notices.slice(-49), { id, key, at: Date.now(), href }],
+  }));
+}

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/i18n/navigation";
 import { ROLES } from "@/lib/game/onboarding";
+import { toggleRole } from "@/lib/game/player-roles";
 import type { PlayerRole } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ export function OnboardingForm() {
   const { user } = useUser();
 
   const [nickname, setNickname] = useState("");
-  const [role, setRole] = useState<PlayerRole>("FLEX");
+  const [roles, setRoles] = useState<PlayerRole[]>(["FLEX"]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function OnboardingForm() {
         },
         body: JSON.stringify({
           nickname: cleanNickname,
-          playRole: role,
+          playRoles: roles,
         }),
       });
 
@@ -133,7 +134,7 @@ export function OnboardingForm() {
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">
-            Função principal
+            Escolha até duas funções (FLEX é exclusivo)
           </legend>
 
           <div className="grid grid-cols-4 gap-2">
@@ -141,11 +142,11 @@ export function OnboardingForm() {
               <button
                 key={r}
                 type="button"
-                aria-pressed={role === r}
-                onClick={() => setRole(r)}
+                aria-pressed={roles.includes(r)}
+                onClick={() => setRoles(current => toggleRole(current, r))}
                 className={cn(
                   "rounded-md border px-2 py-2.5 text-sm font-semibold transition-colors",
-                  role === r
+                  roles.includes(r)
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-muted hover:border-primary/60",
                 )}

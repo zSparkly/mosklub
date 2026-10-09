@@ -8,7 +8,8 @@ import type {
 } from "./types";
 
 export const READY_MS = 60_000;
-export const VETO_MS = 20_000;
+export const VETO_MS = 30_000;
+export const VETO_VOTES = 4;
 export const LOBBY_MS = 600_000;
 export const LOCK_MS = 360_000;
 export const RESULT_MS =
@@ -22,7 +23,7 @@ const CANCEL_VOTES = 8;
 const RESULT_VOTES = 7;
 
 const LOBBY_CODE =
-  /^[A-Za-z0-9-]{3,20}$/;
+  /^[\p{L}\p{N}][\p{L}\p{N} ._#-]{2,59}$/u;
 
 const other = (
   team: Team,
@@ -129,6 +130,7 @@ export function createMatch(
     maps: [],
 
     vetoes: [],
+    vetoVotes: {},
 
     vetoTurn: "A",
 
@@ -255,6 +257,7 @@ function passVeto(
 
       vetoes,
 
+      vetoVotes: {},
       vetoTurn: other(
         match.vetoTurn,
       ),
@@ -276,6 +279,7 @@ function passVeto(
       "LOBBY_CREATING",
 
     vetoDeadline: null,
+    vetoVotes: {},
 
     selectedMap:
       remaining(done)[0],
@@ -311,6 +315,7 @@ export function veto(
       pid,
     ) !==
       match.vetoTurn ||
+    now >= (match.vetoDeadline ?? Infinity) ||
     !remaining(
       match,
     ).includes(map)
@@ -318,12 +323,10 @@ export function veto(
     return match;
   }
 
-  return passVeto(
-    match,
-    now,
-    map,
-    pid,
-  );
+  const vetoVotes = { ...match.vetoVotes, [pid]: map };
+  const updated = { ...match, vetoVotes };
+  const count = match.teams[match.vetoTurn].filter((id) => vetoVotes[id] === map).length;
+  return count >= VETO_VOTES ? passVeto(updated, now, map, pid) : updated;
 }
 
 export function setLobbyCode(
@@ -644,6 +647,9 @@ export function tick(
     const left =
       remaining(match);
 
+    const counts = left.map((map) => match.teams[match.vetoTurn].filter((id) => match.vetoVotes?.[id] === map).length);
+    const maximum = Math.max(...counts);
+    const tied = left.filter((_, index) => counts[index] === maximum);
     const index =
       Math.floor(
         rand(
@@ -652,14 +658,14 @@ export function tick(
           match.vetoes
             .length,
         ) *
-          left.length,
+          tied.length,
       );
 
     return tick(
       passVeto(
         match,
         now,
-        left[index],
+        tied[index],
         null,
       ),
       now,

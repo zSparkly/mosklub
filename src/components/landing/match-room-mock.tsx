@@ -112,7 +112,8 @@ export function MatchRoomMock() {
 
         <div className="mk-rank-room-services">
           <div className="mk-rank-room-services-head" data-preview={previewSlug ? "true" : undefined}>
-            <Image src="/brand/moska-logo.jpg" alt="" aria-hidden width={18} height={18} className="mk-rank-room-head-logo rounded" />
+            <Image src="/brand/moska-logo.jpg" alt="" aria-hidden width={18} height={18} className="mk-logo-moska mk-rank-room-head-logo rounded" />
+            <Image src="/brand/moskete-logo.png" alt="" aria-hidden width={18} height={18} className="mk-logo-moskete mk-rank-room-head-logo rounded" />
             <span>{headerMap.name}</span>
           </div>
           <div role="group" aria-label={t("phases")}>

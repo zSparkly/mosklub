@@ -20,7 +20,7 @@
   --accent-foreground: #f0f0f0;
   --destructive: #d32f2f;
   --destructive-foreground: #ffffff;
-  --border: rgba(224, 0, 0, 0.18);
+  --border: rgba(var(--brand-rgb, 224, 0, 0), 0.18);
   --input: rgba(240, 240, 240, 0.14);
   --ring: #e00000;
 
@@ -41,7 +41,7 @@
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #2a0a0b;
   --sidebar-accent-foreground: #f0f0f0;
-  --sidebar-border: rgba(224, 0, 0, 0.18);
+  --sidebar-border: rgba(var(--brand-rgb, 224, 0, 0), 0.18);
   --sidebar-ring: #e00000;
 }
 
@@ -141,7 +141,7 @@
   --shadow-card:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 24px 60px -28px rgba(0, 0, 0, 0.85);
-  --shadow-glow: 0 0 0 1px rgba(224, 0, 0, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(var(--brand-rgb, 224, 0, 0), 0.35);
   --shadow-silver:
     0 0 0 1px rgba(212, 212, 216, 0.26), 0 0 16px -6px rgba(212, 212, 216, 0.38);
 
@@ -244,7 +244,7 @@
     top: -220px;
     background: radial-gradient(
       circle,
-      rgba(224, 0, 0, 0.5),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.5),
       transparent 65%
     );
   }
@@ -469,7 +469,7 @@
   }
 
   ::selection {
-    background: rgba(224, 0, 0, 0.45);
+    background: rgba(var(--brand-rgb, 224, 0, 0), 0.45);
     color: #fff;
   }
 
@@ -998,7 +998,7 @@
     pointer-events: none;
     border: 1px solid rgba(242, 85, 99, .42);
     border-radius: 999px;
-    background: rgba(224, 0, 0, .16);
+    background: rgba(var(--brand-rgb, 224, 0, 0), .16);
     box-shadow: none;
     transition:
       width .2s cubic-bezier(.22, 1, .36, 1),
@@ -1217,7 +1217,7 @@
   .mk-nav-active {
     position: relative;
     overflow: hidden;
-    box-shadow: inset 3px 0 0 rgba(224, 0, 0,.82);
+    box-shadow: inset 3px 0 0 rgba(var(--brand-rgb, 224, 0, 0), .82);
   }
 
   .mk-nav-active::after {
@@ -1225,7 +1225,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(224, 0, 0,.14), transparent 68%);
+    background: linear-gradient(90deg, rgba(var(--brand-rgb, 224, 0, 0), .14), transparent 68%);
   }
 
   .mk-premium-action {
@@ -1263,7 +1263,7 @@
   .mk-control-chip:hover,
   .mk-control-chip:focus-visible {
     transform: translateY(-1px);
-    border-color: rgba(224, 0, 0,.44);
+    border-color: rgba(var(--brand-rgb, 224, 0, 0), .44);
     box-shadow: 0 18px 44px -30px rgba(0,0,0,.95);
   }
 

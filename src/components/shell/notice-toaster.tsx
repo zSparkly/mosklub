@@ -12,13 +12,13 @@ const KEY: Record<string, "cooldownToast" | "requeuedToast"> = { cooldown: "cool
 export function NoticeToaster() {
   const t = useTranslations("ready");
   const notices = useLive((d) => d.notices);
-  const seen = useRef(notices.length);
+  const seen = useRef(new Set(notices.map(n => n.id)));
   useEffect(() => {
-    for (const n of notices.slice(seen.current)) {
+    for (const n of notices.filter(n => !seen.current.has(n.id))) {
       const k = KEY[n.key];
       if (k) (n.key === "cooldown" ? toast.error : toast)(t(k));
     }
-    seen.current = notices.length;
+    seen.current = new Set(notices.map(n => n.id));
   }, [notices, t]);
   return null;
 }

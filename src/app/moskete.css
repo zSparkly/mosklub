@@ -1,0 +1,29 @@
+.mk-logo-moskete { display: none; }
+html[data-brand="moskete"] .mk-logo-moska { display: none; }
+html[data-brand="moskete"] .mk-logo-moskete { display: inline-block; }
+html[data-brand="moskete"] {
+  color-scheme: dark;
+  --background: #070509; --bg: #070509; --bg-2: #100a16;
+  --card: #140d1d; --popover: #1c102a;
+  --primary: #b565f2; --primary-foreground: #100719;
+  --secondary: #271337; --muted: #a99bb6; --accent: #381852;
+  --border: rgb(181 101 242 / .24); --ring: #c084fc;
+  --panel: #1c102a; --accent-glow: #d58aff;
+  --brand: #b565f2; --brand-1: #cf8cfc; --brand-2: #e3b8ff; --brand-deep: #632687;
+  --color-brand-50: #faf1ff; --color-brand-100: #f2deff;
+  --color-brand-200: #e9c2ff; --color-brand-300: #e3b8ff;
+  --color-brand-400: #cf8cfc; --color-brand-500: #b565f2;
+  --color-brand-600: #9844d0; --color-brand-700: #7b31ac;
+  --color-brand-800: #632687; --color-brand-900: #44165f; --color-brand-950: #230d33;
+  --color-surface-1: #0e0914; --color-surface-2: #140d1d; --color-surface-3: #1c102a;
+  --sidebar: #0e0914; --sidebar-primary: #b565f2; --sidebar-primary-foreground: #100719;
+  --sidebar-accent: #271337; --sidebar-border: rgb(181 101 242 / .24); --sidebar-ring: #c084fc;
+  --chart-1: #b565f2; --chart-3: #632687; --chart-5: #e58cd1;
+  --brand-rgb: 181, 101, 242;
+  --shadow-glow: 0 0 0 1px rgb(181 101 242 / .35), 0 0 20px -9px #b565f2;
+}
+html[data-brand="moskete"] body { background-image: radial-gradient(ellipse at 85% 0%, rgb(137 54 191 / .12), transparent 50%); }
+html[data-brand="moskete"] .mk-dashboard-shell { --dash-action: #b565f2; --dash-primary: #b565f2; }
+html[data-brand="moskete"] .mk-aurora { background: #070509; }
+html[data-brand="moskete"] .mk-theme-switch { box-shadow: 0 0 22px -9px #c084fc; }
+@media (prefers-reduced-motion: reduce) { .mk-theme-switch { transition: none; } }

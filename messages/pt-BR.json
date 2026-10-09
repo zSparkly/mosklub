@@ -371,7 +371,9 @@
       "empty": "Nada novo por aqui.",
       "cooldown": "Você não confirmou a partida. Fila bloqueada por 5 minutos.",
       "requeued": "Alguém não confirmou. Você voltou pra fila com prioridade.",
-      "matchFound": "Partida encontrada."
+      "matchFound": "Partida encontrada.",
+      "friendRequest": "Você recebeu um pedido de amizade. Abrir amigos.",
+      "duoInvite": "Você recebeu um convite para Duo. Abrir amigos."
     },
     "home": {
       "title": "Início",
@@ -535,7 +537,8 @@
     "back": "Voltar pro início",
     "empty": "Nenhuma partida aberta.",
     "emptyText": "Entre na fila pelo início pra encontrar uma partida.",
-    "lobbyCreating": "Criando o lobby..."
+    "lobbyCreating": "Aguardando o host informar o nome da sala...",
+    "voteToVeto": "Votar para vetar · {n}/4"
   },
   "room": {
     "back": "Voltar ao início",
@@ -547,11 +550,12 @@
     "teams": "Força dos times",
     "lobby": "Lobby",
     "host": "Host",
-    "code": "Código",
-    "copy": "Copiar código",
-    "copied": "Código copiado",
+    "code": "Nome da sala",
+    "copy": "Copiar nome da sala",
+    "copied": "Nome da sala copiado",
+    "roomNamePlaceholder": "Ex.: mosKlub Sala 1",
     "quitWarn": "Sair agora custa {pts} pontos (1,5x uma derrota normal).",
-    "creating": "Criando o lobby. A partida começa em instantes.",
+    "creating": "A partida começa quando o host informar o nome da sala.",
     "chatTitle": "Lobby da partida",
     "chatSub": "12 jogadores na sala",
     "connected": "Chat conectado",
@@ -569,8 +573,8 @@
       "progress": "Cancelamento: {n}/8 votos",
       "done": "Partida cancelada pelo lobby."
     },
-    "codeHost": "Você é o host. Crie a sala personalizada no jogo e cole o código aqui.",
-    "codeSend": "Enviar",
+    "codeHost": "Você é o host. Crie a sala personalizada no jogo e informe o NOME da sala. Só depois a partida começa.",
+    "codeSend": "Iniciar partida",
     "codeWaiting": "Esperando o host criar o lobby",
     "closed": "Chat encerrado",
     "chatEmpty": "Ninguém falou ainda. Manda um gl hf.",

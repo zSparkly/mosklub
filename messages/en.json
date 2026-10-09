@@ -371,7 +371,9 @@
       "empty": "Nothing new here.",
       "cooldown": "You didn't confirm the match. Queue locked for 5 minutes.",
       "requeued": "Someone didn't confirm. You're back in queue with priority.",
-      "matchFound": "Match found."
+      "matchFound": "Match found.",
+      "friendRequest": "You received a friend request. Open friends.",
+      "duoInvite": "You received a Duo invitation. Open friends."
     },
     "home": {
       "title": "Home",
@@ -535,7 +537,8 @@
     "back": "Back to home",
     "empty": "No open match.",
     "emptyText": "Join the queue from home to find a match.",
-    "lobbyCreating": "Creating the lobby..."
+    "lobbyCreating": "Waiting for the host to enter the room name...",
+    "voteToVeto": "Vote to veto · {n}/4"
   },
   "room": {
     "back": "Back to home",
@@ -547,11 +550,12 @@
     "teams": "Team strength",
     "lobby": "Lobby",
     "host": "Host",
-    "code": "Code",
-    "copy": "Copy code",
-    "copied": "Code copied",
+    "code": "Room name",
+    "copy": "Copy room name",
+    "copied": "Room name copied",
+    "roomNamePlaceholder": "E.g. mosKlub Room 1",
     "quitWarn": "Leaving now costs {pts} points (1.5x a normal loss).",
-    "creating": "Creating the lobby. The match starts shortly.",
+    "creating": "The match starts once the host enters the room name.",
     "chatTitle": "Match lobby",
     "chatSub": "12 players in the room",
     "connected": "Chat connected",
@@ -569,8 +573,8 @@
       "progress": "Cancellation: {n}/8 votes",
       "done": "Match cancelled by the lobby."
     },
-    "codeHost": "You're the host. Create the custom room in game and paste the code here.",
-    "codeSend": "Send",
+    "codeHost": "You're the host. Create the custom room in game and enter its NAME. Only then does the match start.",
+    "codeSend": "Start match",
     "codeWaiting": "Waiting for the host to create the lobby",
     "closed": "Chat closed",
     "chatEmpty": "No one has said anything yet. Drop a gl hf.",

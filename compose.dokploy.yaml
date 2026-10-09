@@ -44,6 +44,9 @@ services:
       traefik.http.routers.mosklub-web.rule: Host(`${MOSKLUB_HOST:-54.232.112.76}`)
       traefik.http.routers.mosklub-web.entrypoints: web
       traefik.http.routers.mosklub-web.priority: '10'
+      traefik.http.routers.mosklub-web.middlewares: mosklub-https-redirect
+      traefik.http.middlewares.mosklub-https-redirect.redirectscheme.scheme: https
+      traefik.http.middlewares.mosklub-https-redirect.redirectscheme.permanent: 'false'
       traefik.http.services.mosklub-web.loadbalancer.server.port: '3000'
   game:
     image: mosklub-test-game
@@ -78,6 +81,7 @@ services:
       traefik.http.routers.mosklub-game.rule: Host(`${MOSKLUB_HOST:-54.232.112.76}`) && PathPrefix(`/rt`)
       traefik.http.routers.mosklub-game.entrypoints: web
       traefik.http.routers.mosklub-game.priority: '100'
+      traefik.http.routers.mosklub-game.middlewares: mosklub-https-redirect
       traefik.http.services.mosklub-game.loadbalancer.server.port: '4000'
 volumes:
   database: {external: true, name: mosklub-test_database}

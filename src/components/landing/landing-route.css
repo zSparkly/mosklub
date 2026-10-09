@@ -132,16 +132,16 @@ body:has(.mk-landing) {
 }
 
 .mk-route-button-primary {
-  border-color: #e00000;
+  border-color: var(--primary);
   color: #fff;
-  background: #e00000;
-  box-shadow: 0 16px 42px -24px rgba(224, 0, 0, 0.95);
+  background: var(--primary);
+  box-shadow: 0 16px 42px -24px rgba(var(--brand-rgb, 224, 0, 0), 0.95);
 }
 
 .mk-route-button-primary:hover {
-  border-color: #ff5a5a;
+  border-color: var(--color-brand-400);
   background: #b00000;
-  box-shadow: 0 20px 46px -22px rgba(224, 0, 0, 0.9);
+  box-shadow: 0 20px 46px -22px rgba(var(--brand-rgb, 224, 0, 0), 0.9);
 }
 
 .mk-route-button-primary:active {
@@ -182,7 +182,7 @@ body:has(.mk-landing) .mk-site-header::after {
   width: min(22vw, 24rem);
   height: 1px;
   content: "";
-  background: #e00000;
+  background: var(--primary);
 }
 
 body:has(.mk-landing) .mk-site-header-inner {
@@ -224,12 +224,12 @@ body:has(.mk-landing) .mk-header-sign-in {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  border: 1px solid #e00000;
+  border: 1px solid var(--primary);
   border-radius: 0.55rem;
   padding: 0.65rem 1rem;
   color: #fff;
-  background: #e00000;
-  box-shadow: 0 14px 34px -22px rgba(224, 0, 0, 0.9);
+  background: var(--primary);
+  box-shadow: 0 14px 34px -22px rgba(var(--brand-rgb, 224, 0, 0), 0.9);
   font-family: var(--font-display), ui-sans-serif, sans-serif;
   font-size: 0.8125rem;
   font-variation-settings: "wdth" 108;
@@ -246,9 +246,9 @@ body:has(.mk-landing) .mk-header-sign-in {
 
 .mk-game-picker > summary:hover,
 .mk-game-picker[open] > summary {
-  border-color: #ff5a5a;
+  border-color: var(--color-brand-400);
   background: #b00000;
-  box-shadow: 0 18px 38px -22px rgba(224, 0, 0, 0.92);
+  box-shadow: 0 18px 38px -22px rgba(var(--brand-rgb, 224, 0, 0), 0.92);
 }
 
 .mk-game-picker-icon,
@@ -365,7 +365,7 @@ body:has(.mk-landing) .mk-header-sign-in {
 
 .mk-game-picker-arrow {
   justify-self: end;
-  color: #e00000;
+  color: var(--primary);
   font-size: 0.875rem;
 }
 
@@ -821,13 +821,13 @@ body:has(.mk-landing) .mk-header-sign-in {
   position: relative;
   display: flex;
   align-items: center;
-  color: #e00000;
+  color: var(--primary);
 }
 
 .mk-tour-rank-line > span {
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, rgba(224, 0, 0, 0.15), #e00000);
+  background: linear-gradient(90deg, rgba(var(--brand-rgb, 224, 0, 0), 0.15), var(--primary));
 }
 
 .mk-tour-rank-line > svg {
@@ -857,8 +857,8 @@ body:has(.mk-landing) .mk-header-sign-in {
 }
 
 .mk-tour-rank-selector > span[data-active="true"] {
-  background: rgba(224, 0, 0, 0.09);
-  box-shadow: inset 0 -2px #e00000;
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.09);
+  box-shadow: inset 0 -2px var(--primary);
 }
 
 .mk-tour-primary-action {
@@ -883,9 +883,9 @@ body:has(.mk-landing) .mk-header-sign-in {
 }
 
 .mk-tour-primary-action-brand {
-  border-color: rgba(224, 0, 0, 0.45);
+  border-color: rgba(var(--brand-rgb, 224, 0, 0), 0.45);
   color: #fff;
-  background: rgba(224, 0, 0, 0.16);
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.16);
 }
 
 .mk-tour-checkout {
@@ -1394,8 +1394,8 @@ body:has(.mk-landing) .mk-header-sign-in {
 }
 
 .mk-lobby-chat-bubble-mine {
-  border-color: rgba(224, 0, 0, 0.48) !important;
-  background: rgba(224, 0, 0, 0.12);
+  border-color: rgba(var(--brand-rgb, 224, 0, 0), 0.48) !important;
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.12);
 }
 
 .mk-lobby-chat-message-meta {
@@ -2155,7 +2155,7 @@ body:has(.mk-landing) .mk-footer-copyright {
 .mk-ambient-primary {
   background: radial-gradient(
     circle at 78% 8%,
-    rgba(224, 0, 0, 0.1),
+    rgba(var(--brand-rgb, 224, 0, 0), 0.1),
     transparent 28rem
   );
 }
@@ -2553,7 +2553,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   left: 0;
   z-index: -1;
   height: 2px;
-  background: linear-gradient(90deg, #e00000, #f0f0f0);
+  background: linear-gradient(90deg, var(--primary), #f0f0f0);
   transform-origin: left center;
 }
 
@@ -2612,9 +2612,9 @@ body:has(.mk-landing) .mk-footer-copyright {
 }
 
 .mk-tour-rank-selector > button[data-state="current"] {
-  border-color: rgba(224, 0, 0, 0.42);
+  border-color: rgba(var(--brand-rgb, 224, 0, 0), 0.42);
   color: #fff;
-  background: rgba(224, 0, 0, 0.09);
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.09);
 }
 
 .mk-tour-rank-selector > button[data-state="target"] {
@@ -2865,7 +2865,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 78% var(--mk-ambient-y),
-      rgba(224, 0, 0, 0.1),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.1),
       transparent 28rem
     ),
     radial-gradient(
@@ -3201,7 +3201,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 78% 8%,
-      rgba(224, 0, 0, 0.11),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.11),
       transparent 26rem
     ),
     radial-gradient(
@@ -3241,7 +3241,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   flex: 0 0 auto;
   border: 0;
   border-radius: 50%;
-  background: #e00000;
+  background: var(--primary);
   box-shadow: none;
   transform: none;
 }
@@ -3408,7 +3408,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   width: 0.2rem;
   height: 1.8rem;
   border-radius: 0 0.2rem 0.2rem 0;
-  background: #e00000;
+  background: var(--primary);
   transform: translateY(-50%);
 }
 
@@ -3995,7 +3995,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 50% 100%,
-      rgba(224, 0, 0, 0.12),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.12),
       transparent 28rem
     ),
     #07080d;
@@ -4021,7 +4021,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   margin-right: 0.7rem;
   border-radius: 50%;
   content: "";
-  background: #e00000;
+  background: var(--primary);
   box-shadow: none;
 }
 
@@ -4067,7 +4067,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 50% 48%,
-      rgba(224, 0, 0, 0.12),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.12),
       transparent 18rem
     ),
     radial-gradient(
@@ -4115,12 +4115,12 @@ body:has(.mk-landing) .mk-footer-copyright {
   height: 4.6rem;
   margin-top: clamp(2rem, 5vw, 4.5rem);
   place-items: center;
-  border: 1px solid rgba(224, 0, 0, 0.28);
+  border: 1px solid rgba(var(--brand-rgb, 224, 0, 0), 0.28);
   border-radius: 1.45rem;
   color: #fff;
   background: linear-gradient(
     145deg,
-    rgba(224, 0, 0, 0.2),
+    rgba(var(--brand-rgb, 224, 0, 0), 0.2),
     rgba(255, 255, 255, 0.025)
   );
   box-shadow: none;
@@ -4203,7 +4203,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
-  background: linear-gradient(#e00000, #f0f0f0);
+  background: linear-gradient(var(--primary), #f0f0f0);
 }
 
 .mk-rule-switcher-index {
@@ -4262,7 +4262,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   background:
     radial-gradient(
       circle at 12% 30%,
-      rgba(224, 0, 0, 0.2),
+      rgba(var(--brand-rgb, 224, 0, 0), 0.2),
       transparent 22rem
     ),
     radial-gradient(
@@ -4288,7 +4288,7 @@ body:has(.mk-landing) .mk-footer-copyright {
 
 .mk-reward-value > p,
 .mk-reward-live {
-  color: #ff5a5a;
+  color: var(--color-brand-400);
 }
 
 .mk-reward h2 {
@@ -4316,18 +4316,18 @@ body:has(.mk-landing) .mk-footer-copyright {
 
 .mk-reward-link {
   min-height: 3rem;
-  border: 1px solid rgba(224, 0, 0, 0.34);
+  border: 1px solid rgba(var(--brand-rgb, 224, 0, 0), 0.34);
   border-radius: 0.9rem;
   padding-inline: 1rem;
   color: #fff;
-  background: rgba(224, 0, 0, 0.1);
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.1);
   text-decoration: none;
 }
 
 .mk-reward-link:hover,
 .mk-reward-link:focus-visible {
   color: #fff;
-  background: rgba(224, 0, 0, 0.18);
+  background: rgba(var(--brand-rgb, 224, 0, 0), 0.18);
 }
 
 .mk-faq {
@@ -4365,7 +4365,7 @@ body:has(.mk-landing) .mk-footer-copyright {
 
 .mk-faq-item:has(> button[aria-expanded="true"]) {
   background:
-    linear-gradient(90deg, rgba(224, 0, 0, 0.085), transparent 70%),
+    linear-gradient(90deg, rgba(var(--brand-rgb, 224, 0, 0), 0.085), transparent 70%),
     rgba(255, 255, 255, 0.02) !important;
 }
 
@@ -4374,7 +4374,7 @@ body:has(.mk-landing) .mk-footer-copyright {
   inset: 0 auto 0 0;
   width: 3px;
   content: "";
-  background: linear-gradient(#e00000, #f0f0f0);
+  background: linear-gradient(var(--primary), #f0f0f0);
 }
 
 .mk-faq-item > button {

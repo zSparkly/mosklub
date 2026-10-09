@@ -13,6 +13,7 @@ import type {
 import {
   type DuoState,
   useLive,
+  pushNotice,
 } from "./store";
 
 let socket: Socket | null =
@@ -80,6 +81,10 @@ export function connect(
   );
 
 s.on("duo", (duo: DuoState) => {
+  const previous = useLive.getState().duo.incoming;
+  if (duo.incoming && (!previous || previous.fromId !== duo.incoming.fromId || previous.createdAt !== duo.incoming.createdAt)) {
+    pushNotice("duoInvite", "/app/friends", `duo-${duo.incoming.fromId}-${duo.incoming.createdAt}`);
+  }
   useLive.setState({ duo });
 });
 
@@ -111,22 +116,7 @@ s.on("duo", (duo: DuoState) => {
 
   s.on(
     "notice",
-    (n: { key: string }) =>
-      useLive.setState(
-        (d) => ({
-          notices: [
-            ...d.notices.slice(
-              -19,
-            ),
-            {
-              id:
-                crypto.randomUUID(),
-              key: n.key,
-              at: Date.now(),
-            },
-          ],
-        }),
-      ),
+    (n: { key: string }) => pushNotice(n.key),
   );
 
   return () => {
