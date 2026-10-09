@@ -157,9 +157,7 @@ export function ProfileView({
                 </span>
 
                 <b>
-                  {t(
-                    `roles.${p.playRole}`,
-                  )}
+                  {(p.playRoles ?? [p.playRole]).map(role => t(`roles.${role}`)).join(" / ")}
                 </b>
               </span>
             </div>

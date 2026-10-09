@@ -23,7 +23,10 @@ html[data-brand="moskete"] {
   --shadow-glow: 0 0 0 1px rgb(181 101 242 / .35), 0 0 20px -9px #b565f2;
 }
 html[data-brand="moskete"] body { background-image: radial-gradient(ellipse at 85% 0%, rgb(137 54 191 / .12), transparent 50%); }
-html[data-brand="moskete"] .mk-dashboard-shell { --dash-action: #b565f2; --dash-primary: #b565f2; }
+html[data-brand="moskete"] .mk-dashboard-shell {
+  --dash-action: #b565f2; --dash-action-hover: #9844d0; --dash-primary: #b565f2;
+  --dash-s1: #0e0914; --dash-s2: #140d1d; --dash-s3: #1c102a;
+}
 html[data-brand="moskete"] .mk-aurora { background: #070509; }
 html[data-brand="moskete"] .mk-theme-switch { box-shadow: 0 0 22px -9px #c084fc; }
 @media (prefers-reduced-motion: reduce) { .mk-theme-switch { transition: none; } }
