@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RANKS, rankImg, type RankSlug } from "@/lib/game-data";
+import { BADGES,badgeLabel } from "@/lib/game/badges";
 
 type Found = Awaited<ReturnType<typeof findPlayersAction>>[number];
 const day = (d: Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
@@ -70,9 +71,9 @@ function PlayerRow({ p, onSaved }: { p: Found; onSaved: () => void }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        {["PRO", "MSK"].map((tag) => (
+        {BADGES.map((tag) => (
           <label key={tag} className="flex min-h-11 items-center gap-1.5 text-sm">
-            <Checkbox checked={tags.includes(tag)} onCheckedChange={() => toggle(tag)} /> {tag}
+            <Checkbox checked={tags.includes(tag)} onCheckedChange={() => toggle(tag)} /> {badgeLabel(tag)}
           </label>
         ))}
         <select

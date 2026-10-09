@@ -84,6 +84,7 @@ model Player {
   favoriteHeroes String[] @default([])
   profileMedia   ProfileMedia?
   tags           String[] @default([])
+  selectedTag    String?
   role           Role     @default(PLAYER)
 
   matchesPlayed Int @default(0)

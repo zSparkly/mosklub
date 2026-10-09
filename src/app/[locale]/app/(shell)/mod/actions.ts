@@ -38,7 +38,11 @@ export async function penaltyAction(matchId: string, playerId: string) {
 
 export async function updatePlayerAction(playerId: string, body: Record<string, unknown>) {
   await requireMod();
-  await db.player.update({ where: { id: playerId }, data: parsePlayerPatch(body) });
+  const patch = parsePlayerPatch(body);
+  await db.$transaction(async tx => {
+    await tx.player.update({ where: { id: playerId }, data: patch });
+    if (patch.tags) await tx.player.updateMany({where:{id:playerId,selectedTag:{notIn:patch.tags}},data:{selectedTag:null}});
+  });
   return done(true);
 }
 

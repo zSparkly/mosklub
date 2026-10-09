@@ -4,6 +4,7 @@ import type {
 } from "@prisma/client";
 
 import type { RankSlug } from "@/lib/game-data";
+import {ownedBadges,displayedBadge} from "@/lib/game/badges";
 import { rankRows } from "@/lib/game/ranking";
 import type {
   ChatLine,
@@ -68,7 +69,8 @@ export const toPublic = (
 
   nickname: p.nickname,
   rank: p.rank as RankSlug,
-  tags: p.tags as Tag[],
+  tags: ownedBadges(p.tags),
+  selectedTag: displayedBadge(p.tags,p.selectedTag),
   playRole: p.playRole as PlayerRole,
   playRoles: (p.playRoles.length ? p.playRoles : [p.playRole]) as PlayerRole[],
   favoriteHeroes: p.favoriteHeroes,

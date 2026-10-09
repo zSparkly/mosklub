@@ -1,7 +1,7 @@
 import type { RankSlug } from "@/lib/game-data";
 
 export type Team = "A" | "B";
-export type Tag = "PRO" | "MSK";
+export type Tag = "PRO" | "MSK" | "BETA_TESTER";
 export type PlayerRole = "SUP" | "DPS" | "TANK" | "FLEX";
 export type MatchStatus =
   | "READY_CHECK"
@@ -23,6 +23,7 @@ export interface PublicPlayer {
   nickname: string | null;
   rank: RankSlug;
   tags: Tag[];
+  selectedTag?: Tag | null;
   playRole: PlayerRole;
   playRoles?: PlayerRole[];
   favoriteHeroes: string[];

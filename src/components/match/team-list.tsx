@@ -99,7 +99,7 @@ export function TeamList({
               ) : null}
 
               <span className="ml-auto">
-                <TagList tags={p.tags} />
+                <TagList tags={p.selectedTag ? [p.selectedTag] : []} />
               </span>
             </li>
           );

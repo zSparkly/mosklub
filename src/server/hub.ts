@@ -83,6 +83,7 @@ export class Hub {
     private chain = new Map<string, Promise<unknown>>();
   private stepping = false;
   private recentLobbies: { ids: string[]; at: number }[] = [];
+  private badgeRefreshAt = 0;
 
     constructor(
       private db: PrismaClient,
@@ -818,6 +819,18 @@ pushDuo(pid: string) {
     if (this.stepping) return;
     this.stepping = true;
     try {
+      if (this.active.size && now - this.badgeRefreshAt >= 5000) {
+        const ids = [...new Set([...this.active.values()].flatMap(match=>match.playerIds))];
+        let changed = false;
+        for (const player of await this.db.player.findMany({where:{id:{in:ids}}})) {
+          const fresh = toPublic(player);
+          const previous = this.people.get(player.id);
+          if (previous?.selectedTag !== fresh.selectedTag || JSON.stringify(previous?.tags) !== JSON.stringify(fresh.tags)) changed = true;
+          this.people.set(player.id,fresh);
+        }
+        this.badgeRefreshAt = now;
+        if (changed) for (const id of ids) this.push(id,now);
+      }
       for (const m of [...this.active.values()]) this.commit(M.tick(m, now), m, now);
       if (this.queue.size >= 12) {
         const season = await currentSeason(this.db);

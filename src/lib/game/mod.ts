@@ -1,7 +1,8 @@
 import { RANKS, rankScore, type RankSlug } from "@/lib/game-data";
 import type { Tag } from "./types";
+import { BADGES } from "./badges";
 
-const TAGS: Tag[] = ["PRO", "MSK"];
+const TAGS: Tag[] = BADGES;
 export type PlayerPatch = { tags?: Tag[]; rank?: RankSlug; rankScore?: number; bannedUntil?: Date | null };
 
 export function parsePlayerPatch(body: Record<string, unknown>): PlayerPatch {

@@ -1,9 +1,11 @@
 import type { Tag } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
+import {badgeLabel} from "@/lib/game/badges";
 
 const STYLE: Record<Tag, string> = {
   PRO: "border-primary/60 bg-primary/15 text-brand-300",
   MSK: "border-chrome-muted/50 bg-white/10 text-foreground",
+  BETA_TESTER: "border-amber-400/60 bg-amber-400/15 text-amber-300",
 };
 
 export function TagBadge({ tag, className }: { tag: Tag; className?: string }) {
@@ -15,7 +17,7 @@ export function TagBadge({ tag, className }: { tag: Tag; className?: string }) {
         className,
       )}
     >
-      {tag}
+      {badgeLabel(tag)}
     </span>
   );
 }
