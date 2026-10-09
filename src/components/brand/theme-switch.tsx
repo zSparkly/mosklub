@@ -5,6 +5,9 @@ const KEY = "mosklub-brand";
 export function ThemeSwitch() {
   const [moskete, setMoskete] = useState(false);
   useEffect(() => {
+    try {
+      document.documentElement.dataset.brand = localStorage.getItem(KEY) === "moskete" ? "moskete" : "moska";
+    } catch { /* Keep the default theme when storage is unavailable. */ }
     const sync = () => setMoskete(document.documentElement.dataset.brand === "moskete");
     sync();
     const onStorage = (event: StorageEvent) => {
