@@ -11,7 +11,7 @@ export function validProfileDetails(value: unknown): value is {nickname: string;
   const v = value as Record<string, unknown>;
   return typeof v.nickname === "string" && v.nickname.trim().length >= 2 && v.nickname.trim().length <= 24
     && !/[\u0000-\u001f\u007f]/.test(v.nickname)
-    && Array.isArray(v.favoriteHeroes) && v.favoriteHeroes.length >= 3 && v.favoriteHeroes.length <= HEROES.length
+    && Array.isArray(v.favoriteHeroes) && v.favoriteHeroes.length <= 3
     && new Set(v.favoriteHeroes).size === v.favoriteHeroes.length
     && v.favoriteHeroes.every(h => typeof h === "string" && HEROES.some(hero => hero.slug === h));
 }

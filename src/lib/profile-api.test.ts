@@ -29,7 +29,8 @@ describe("profile API",()=>{
     expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{nickname:"New nickname",favoriteHeroes:profile.favoriteHeroes}});
     expect(mocks.upsert).not.toHaveBeenCalled();
   });
-  it("rejects an invalid hero selection without writing",async()=>{expect((await POST(req({...profile,favoriteHeroes:["loki"]}))).status).toBe(400);expect(mocks.update).not.toHaveBeenCalled();});
+  it("rejects an invalid hero selection without writing",async()=>{expect((await POST(req({...profile,favoriteHeroes:["fake"]}))).status).toBe(400);expect(mocks.update).not.toHaveBeenCalled();});
+  it("saves zero, one and two favorites",async()=>{for(const favoriteHeroes of [[],["loki"],["loki","thor"]])expect((await POST(req({favoriteHeroes}))).status).toBe(200);});
   it("rejects SVG and external image URLs",async()=>{for(const avatar of ["data:image/svg+xml;base64,AAAA","https://external.test/photo.png"])expect((await POST(req({...profile,avatar}))).status).toBe(400);expect(mocks.update).not.toHaveBeenCalled();});
   it("normalizes images to WebP and stores them atomically",async()=>{
     const input=await sharp({create:{width:20,height:10,channels:3,background:"purple"}}).png().toBuffer();
@@ -41,5 +42,11 @@ describe("profile API",()=>{
   it("can explicitly clear a photo without clearing the banner",async()=>{
     expect((await POST(req({...profile,avatar:null}))).status).toBe(200);
     expect(mocks.upsert.mock.calls[0][0].update).toEqual({avatar:null,banner:undefined});
+  });
+  it("normalizes a banner to panoramic WebP",async()=>{
+    const input=await sharp({create:{width:50,height:50,channels:3,background:"blue"}}).jpeg().toBuffer();
+    expect((await POST(req({banner:`data:image/jpeg;base64,${input.toString("base64")}`}))).status).toBe(200);
+    const meta=await sharp(mocks.upsert.mock.calls[0][0].create.banner).metadata();
+    expect(meta.format).toBe("webp");expect(meta.width).toBe(1400);expect(meta.height).toBe(400);
   });
 });

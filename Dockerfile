@@ -19,6 +19,8 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# Verify the standalone image contains a compatible JS/native Sharp pair.
+RUN node -e "require('sharp')({create:{width:1,height:1,channels:3,background:'black'}}).webp().toBuffer().catch(e=>{console.error(e);process.exit(1)})"
 CMD ["node", "server.js"]
 
 # ponytail: node_modules completo; podar dev deps se o tamanho da imagem incomodar.

@@ -31,7 +31,9 @@ async function image(value: unknown, kind: "avatar" | "banner") {
 }
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return Response.json({error:"origin"}, {status:403});
+  try {
+    if (!origin || new URL(origin).host !== req.headers.get("host")) return Response.json({error:"origin"}, {status:403});
+  } catch { return Response.json({error:"origin"}, {status:403}); }
   const me = await getMe();
   if (!me) return Response.json({error:"unauthorized"}, {status:401});
   let body, avatar, banner;
