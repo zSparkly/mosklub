@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "adam-warlock",
+    "name": "Adam Warlock",
+    "image": "/lord-icons/adam-warlock.webp"
+  },
+  {
+    "slug": "angela",
+    "name": "Angela",
+    "image": "/lord-icons/angela.webp"
+  },
+  {
+    "slug": "black-panther",
+    "name": "Black Panther",
+    "image": "/lord-icons/black-panther.webp"
+  },
+  {
+    "slug": "black-widow",
+    "name": "Black Widow",
+    "image": "/lord-icons/black-widow.webp"
+  },
+  {
+    "slug": "blade",
+    "name": "Blade",
+    "image": "/lord-icons/blade.webp"
+  },
+  {
+    "slug": "bruce-banner",
+    "name": "Bruce Banner",
+    "image": "/lord-icons/bruce-banner.webp"
+  },
+  {
+    "slug": "captain-america",
+    "name": "Captain America",
+    "image": "/lord-icons/captain-america.webp"
+  },
+  {
+    "slug": "cloak-dagger",
+    "name": "Cloak & Dagger",
+    "image": "/lord-icons/cloak-dagger.webp"
+  },
+  {
+    "slug": "cloak",
+    "name": "Cloak",
+    "image": "/lord-icons/cloak.webp"
+  },
+  {
+    "slug": "dagger",
+    "name": "Dagger",
+    "image": "/lord-icons/dagger.webp"
+  },
+  {
+    "slug": "daredevil",
+    "name": "Daredevil",
+    "image": "/lord-icons/daredevil.webp"
+  },
+  {
+    "slug": "doctor-strange",
+    "name": "Doctor Strange",
+    "image": "/lord-icons/doctor-strange.webp"
+  },
+  {
+    "slug": "emma-frost",
+    "name": "Emma Frost",
+    "image": "/lord-icons/emma-frost.webp"
+  },
+  {
+    "slug": "gambit",
+    "name": "Gambit",
+    "image": "/lord-icons/gambit.webp"
+  },
+  {
+    "slug": "groot",
+    "name": "Groot",
+    "image": "/lord-icons/groot.webp"
+  },
+  {
+    "slug": "hawkeye",
+    "name": "Hawkeye",
+    "image": "/lord-icons/hawkeye.webp"
+  },
+  {
+    "slug": "hela",
+    "name": "Hela",
+    "image": "/lord-icons/hela.webp"
+  },
+  {
+    "slug": "hero-hulk",
+    "name": "Hero Hulk",
+    "image": "/lord-icons/hero-hulk.webp"
+  },
+  {
+    "slug": "human-torch",
+    "name": "Human Torch",
+    "image": "/lord-icons/human-torch.webp"
+  },
+  {
+    "slug": "invisible-woman",
+    "name": "Invisible Woman",
+    "image": "/lord-icons/invisible-woman.webp"
+  },
+  {
+    "slug": "iron-fist",
+    "name": "Iron Fist",
+    "image": "/lord-icons/iron-fist.webp"
+  },
+  {
+    "slug": "iron-man",
+    "name": "Iron Man",
+    "image": "/lord-icons/iron-man.webp"
+  },
+  {
+    "slug": "jeff-the-land-shark",
+    "name": "Jeff the Land Shark",
+    "image": "/lord-icons/jeff-the-land-shark.webp"
+  },
+  {
+    "slug": "loki",
+    "name": "Loki",
+    "image": "/lord-icons/loki.webp"
+  },
+  {
+    "slug": "luna-snow",
+    "name": "Luna Snow",
+    "image": "/lord-icons/luna-snow.webp"
+  },
+  {
+    "slug": "magik",
+    "name": "Magik",
+    "image": "/lord-icons/magik.webp"
+  },
+  {
+    "slug": "magneto",
+    "name": "Magneto",
+    "image": "/lord-icons/magneto.webp"
+  },
+  {
+    "slug": "mantis",
+    "name": "Mantis",
+    "image": "/lord-icons/mantis.webp"
+  },
+  {
+    "slug": "mister-fantastic",
+    "name": "Mister Fantastic",
+    "image": "/lord-icons/mister-fantastic.webp"
+  },
+  {
+    "slug": "monster-hulk",
+    "name": "Monster Hulk",
+    "image": "/lord-icons/monster-hulk.webp"
+  },
+  {
+    "slug": "moon-knight",
+    "name": "Moon Knight",
+    "image": "/lord-icons/moon-knight.webp"
+  },
+  {
+    "slug": "namor",
+    "name": "Namor",
+    "image": "/lord-icons/namor.webp"
+  },
+  {
+    "slug": "peni-parker",
+    "name": "Peni Parker",
+    "image": "/lord-icons/peni-parker.webp"
+  },
+  {
+    "slug": "phoenix",
+    "name": "Phoenix",
+    "image": "/lord-icons/phoenix.webp"
+  },
+  {
+    "slug": "psylocke",
+    "name": "Psylocke",
+    "image": "/lord-icons/psylocke.webp"
+  },
+  {
+    "slug": "rocket-raccoon",
+    "name": "Rocket Raccoon",
+    "image": "/lord-icons/rocket-raccoon.webp"
+  },
+  {
+    "slug": "scarlet-witch",
+    "name": "Scarlet Witch",
+    "image": "/lord-icons/scarlet-witch.webp"
+  },
+  {
+    "slug": "spider-man",
+    "name": "Spider-Man",
+    "image": "/lord-icons/spider-man.webp"
+  },
+  {
+    "slug": "squirrel-girl",
+    "name": "Squirrel Girl",
+    "image": "/lord-icons/squirrel-girl.webp"
+  },
+  {
+    "slug": "star-lord",
+    "name": "Star-Lord",
+    "image": "/lord-icons/star-lord.webp"
+  },
+  {
+    "slug": "storm",
+    "name": "Storm",
+    "image": "/lord-icons/storm.webp"
+  },
+  {
+    "slug": "the-punisher",
+    "name": "The Punisher",
+    "image": "/lord-icons/the-punisher.webp"
+  },
+  {
+    "slug": "the-thing",
+    "name": "The Thing",
+    "image": "/lord-icons/the-thing.webp"
+  },
+  {
+    "slug": "thor",
+    "name": "Thor",
+    "image": "/lord-icons/thor.webp"
+  },
+  {
+    "slug": "ultron",
+    "name": "Ultron",
+    "image": "/lord-icons/ultron.webp"
+  },
+  {
+    "slug": "venom",
+    "name": "Venom",
+    "image": "/lord-icons/venom.webp"
+  },
+  {
+    "slug": "winter-soldier",
+    "name": "Winter Soldier",
+    "image": "/lord-icons/winter-soldier.webp"
+  },
+  {
+    "slug": "wolverine",
+    "name": "Wolverine",
+    "image": "/lord-icons/wolverine.webp"
+  }
+]

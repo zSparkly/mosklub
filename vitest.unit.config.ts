@@ -5,6 +5,6 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
     environment: "node",
-    include: ["src/lib/game-data.test.ts", "src/lib/game/match.test.ts", "src/lib/game/player-roles.test.ts", "src/lib/game/queue.test.ts", "src/server/hub-duo.unit.test.ts"],
+    include: ["src/lib/profile-customization.test.ts", "src/lib/game-data.test.ts", "src/lib/game/match.test.ts", "src/lib/game/player-roles.test.ts", "src/lib/game/queue.test.ts", "src/server/hub-duo.unit.test.ts"],
   },
 });

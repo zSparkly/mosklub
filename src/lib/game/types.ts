@@ -19,6 +19,7 @@ export const isActive = (s: MatchStatus) => ACTIVE_STATUSES.includes(s);
 export interface PublicPlayer {
   id: string;
   name: string;
+  officialName?: string | null;
   nickname: string | null;
   rank: RankSlug;
   tags: Tag[];

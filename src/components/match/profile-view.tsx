@@ -11,8 +11,6 @@ import {
 import { NovatoBadge } from "@/components/player/novato-badge";
 import { Link } from "@/i18n/navigation";
 import {
-  heroImg,
-  heroName,
   mapInfo,
   rankImg,
   rankLabel,
@@ -25,6 +23,8 @@ import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
 import { ProfileRoles } from "./profile-roles";
+import { ProfileEditor } from "./profile-editor";
+import {lordImg,profileHeroName} from "@/lib/profile-heroes";
 
 type ProfileData = NonNullable<
   Awaited<
@@ -56,14 +56,14 @@ export function ProfileView({
   const history =
     data.history;
 
-  const avatar = isMe
-    ? clerkUser?.imageUrl
-    : undefined;
+  const avatar = data.media.avatar ?? (isMe ? clerkUser?.imageUrl : undefined);
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
+      {isMe && <ProfileEditor nickname={p.nickname ?? p.name} favorites={p.favoriteHeroes} avatar={data.media.avatar} banner={data.media.banner} />}
       {isMe ? <ProfileRoles initial={p.playRoles ?? [p.playRole]} /> : null}
       <section className="border-border/70 bg-card/35 relative overflow-hidden rounded-lg border p-4 md:p-6">
+        {data.media.banner && <img src={data.media.banner} alt="" className="-mt-4 -mx-4 mb-5 h-40 w-[calc(100%+2rem)] object-cover md:-mt-6 md:-mx-6 md:w-[calc(100%+3rem)] md:h-48" />}
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
           <div className="bg-(--dash-s3) ring-border grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl ring-1">
             {avatar ? (
@@ -84,12 +84,12 @@ export function ProfileView({
 
           <div className="min-w-0 flex-1">
             <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-              {t("official")}
+              {t("nickname")}
             </p>
 
             <h1 className="mk-page-title flex flex-wrap items-center gap-2">
               <span>
-                {p.name}
+                {p.nickname ?? p.name}
               </span>
 
               {p.inMd10 ? (
@@ -101,16 +101,15 @@ export function ProfileView({
               />
             </h1>
 
-            {p.nickname ? (
+            {p.officialName ? (
               <p className="text-muted-foreground text-sm">
                 {t(
-                  "nickname",
+                  "official",
                 )}
                 :{" "}
                 <span className="text-foreground">
-                  @
                   {
-                    p.nickname
+                    p.officialName
                   }
                 </span>
               </p>
@@ -240,7 +239,7 @@ export function ProfileView({
                 className="border-border/70 bg-card/35 group flex flex-col items-center gap-2 rounded-lg border p-3 transition-colors hover:border-primary/50"
               >
                 <Image
-                  src={heroImg(
+                  src={lordImg(
                     h,
                   )}
                   alt=""
@@ -254,7 +253,7 @@ export function ProfileView({
                 />
 
                 <span className="truncate text-xs font-semibold">
-                  {heroName(
+                  {profileHeroName(
                     h,
                   )}
                 </span>

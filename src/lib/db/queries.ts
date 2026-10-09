@@ -61,9 +61,10 @@ export const toPublic = (
   id: p.id,
 
   name:
-    p.name ??
     p.nickname ??
+    p.name ??
     "Jogador",
+  officialName: p.name,
 
   nickname: p.nickname,
   rank: p.rank as RankSlug,
@@ -575,6 +576,10 @@ export async function playerPage(
 
   return {
     player: toPublic(p),
+    media: await db.profileMedia.findUnique({where:{playerId:id}}).then(media => ({
+      avatar: media?.avatar ? `/api/profile/${id}/avatar?v=${media.updatedAt.getTime()}` : null,
+      banner: media?.banner ? `/api/profile/${id}/banner?v=${media.updatedAt.getTime()}` : null,
+    })),
 
     rankSource:
       p.rankSource,

@@ -62,7 +62,7 @@ type RequestRow = {
 };
 
 function playerName(player: SocialPlayer) {
-  return player.name ?? player.nickname ?? "Jogador";
+  return player.nickname ?? player.name ?? "Jogador";
 }
 
 export function FriendsView() {

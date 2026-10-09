@@ -82,6 +82,7 @@ model Player {
   playRole       String   @default("FLEX")
   playRoles      String[] @default([])
   favoriteHeroes String[] @default([])
+  profileMedia   ProfileMedia?
   tags           String[] @default([])
   role           Role     @default(PLAYER)
 
@@ -99,6 +100,14 @@ model Player {
 
   @@index([verificationStatus])
   @@index([verifiedById])
+}
+
+model ProfileMedia {
+  playerId String @id
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  avatar Bytes?
+  banner Bytes?
+  updatedAt DateTime @updatedAt
 }
 
 model Friendship {
