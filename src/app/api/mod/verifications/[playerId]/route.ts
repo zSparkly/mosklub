@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db/client";
 import { getMe, isMod } from "@/lib/db/me";
+import { PARTICIPATION_POLICY_VERSION } from "@/lib/eligibility";
 import {
   RANKS,
   rankScore,
@@ -95,6 +96,9 @@ export async function PATCH(
       select: {
         id: true,
         verificationStatus: true,
+        participationAgeBand: true,
+        participationAcceptedAt: true,
+        participationPolicyVersion: true,
       },
     });
 
@@ -172,6 +176,15 @@ export async function PATCH(
       ? body.name.trim()
       : "";
 
+  if (!player.participationAcceptedAt ||
+      player.participationPolicyVersion !== PARTICIPATION_POLICY_VERSION ||
+      !["16_17", "18_PLUS"].includes(player.participationAgeBand ?? "")) {
+    return fail("participation_declaration_required", 409);
+  }
+  if (player.participationAgeBand === "16_17" && body.guardianAuthorizationReviewed !== true) {
+    return fail("guardian_review_required", 400);
+  }
+
   const mrId =
     typeof body.mrId ===
     "string"
@@ -219,6 +232,8 @@ export async function PATCH(
       data: {
         name,
         mrId,
+        guardianReviewedAt: player.participationAgeBand === "16_17" ? new Date() : null,
+        guardianReviewedById: player.participationAgeBand === "16_17" ? moderator.id : null,
 
         rank,
         rankScore:

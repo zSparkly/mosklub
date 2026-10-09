@@ -1,0 +1,97 @@
+# Hostinger production. Do not reuse AWS test volumes or commit secrets.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mosklub
+      POSTGRES_USER: mosklub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U mosklub -d mosklub']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    image: mosklub-production-web
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Required}
+        NEXT_PUBLIC_SITE_URL: https://mosklub.com
+        NOINDEX: '0'
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Required}
+      NEXT_PUBLIC_SITE_URL: https://mosklub.com
+      NOINDEX: '0'
+    depends_on:
+      db: {condition: service_healthy}
+      game: {condition: service_healthy}
+    networks: [private, dokploy-network]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:3000/").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.mosklub-prod-http.rule: Host(`mosklub.com`)
+      traefik.http.routers.mosklub-prod-http.entrypoints: web
+      traefik.http.routers.mosklub-prod-http.middlewares: mosklub-prod-https
+      traefik.http.middlewares.mosklub-prod-https.redirectscheme.scheme: https
+      traefik.http.middlewares.mosklub-prod-https.redirectscheme.permanent: 'true'
+      traefik.http.routers.mosklub-prod-web.rule: Host(`mosklub.com`)
+      traefik.http.routers.mosklub-prod-web.entrypoints: websecure
+      traefik.http.routers.mosklub-prod-web.tls.certresolver: letsencrypt
+      traefik.http.routers.mosklub-prod-web.service: mosklub-prod-web
+      traefik.http.services.mosklub-prod-web.loadbalancer.server.port: '3000'
+  game:
+    image: mosklub-production-game
+    build:
+      context: .
+      target: game
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?Required}
+        NEXT_PUBLIC_SITE_URL: https://mosklub.com
+        NOINDEX: '0'
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Required}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Required}
+      SITE_URL: https://mosklub.com
+      RT_CORS_ORIGIN: https://mosklub.com
+      UPLOAD_DIR: /data/uploads
+      RT_PORT: '4000'
+      RT_LOCK_MS: '60000'
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private, dokploy-network]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:4000/rt/health").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 20
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.mosklub-prod-game.rule: Host(`mosklub.com`) && PathPrefix(`/rt`)
+      traefik.http.routers.mosklub-prod-game.entrypoints: websecure
+      traefik.http.routers.mosklub-prod-game.priority: '100'
+      traefik.http.routers.mosklub-prod-game.tls.certresolver: letsencrypt
+      traefik.http.routers.mosklub-prod-game.service: mosklub-prod-game
+      traefik.http.services.mosklub-prod-game.loadbalancer.server.port: '4000'
+volumes:
+  database: {name: mosklub-production_database}
+  uploads: {name: mosklub-production_uploads}
+networks:
+  private:
+  dokploy-network: {external: true}

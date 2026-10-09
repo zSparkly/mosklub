@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/lib/db/client";
+import { validParticipationDeclaration } from "@/lib/eligibility";
 
 const fail = (
   error: string,
@@ -11,11 +12,16 @@ const fail = (
     { status },
   );
 
-export async function POST() {
+export async function POST(req: Request) {
   const { userId } = await auth();
 
   if (!userId) {
     return fail("unauthorized", 401);
+  }
+
+  const declaration = await req.json().catch(() => null);
+  if (!validParticipationDeclaration(declaration)) {
+    return fail("participation_declaration_required", 400);
   }
 
   const player =
@@ -62,6 +68,11 @@ export async function POST() {
         id: player.id,
       },
       data: {
+        participationAgeBand: declaration.ageBand,
+        participationPolicyVersion: declaration.policyVersion,
+        participationAcceptedAt: new Date(),
+        guardianReviewedAt: null,
+        guardianReviewedById: null,
         verificationStatus:
           "PENDING",
 

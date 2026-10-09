@@ -36,6 +36,7 @@ export type HistoryRow = {
 };
 
 export type VerificationQueueRow = {
+  participationAgeBand: string | null;
   id: string;
   mosklubId: string;
   nickname: string | null;
@@ -677,10 +678,12 @@ export async function pendingVerifications(
       nickname: true,
       playRole: true,
       verificationRequestedAt: true,
+      participationAgeBand: true,
     },
   });
 
   return rows.map((player) => ({
+    participationAgeBand: player.participationAgeBand,
     id: player.id,
     mosklubId: player.mosklubId,
     nickname: player.nickname,

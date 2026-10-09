@@ -68,6 +68,12 @@ model Player {
   verificationRequestedAt     DateTime?
   verifiedAt                  DateTime?
   verificationRejectionReason String?
+  // Declaração privada: não coletamos data de nascimento nem documentos aqui.
+  participationAgeBand        String?
+  participationPolicyVersion  String?
+  participationAcceptedAt     DateTime?
+  guardianReviewedAt          DateTime?
+  guardianReviewedById        String?
 
   // Moderador/Admin que aprovou a conta.
   verifiedById    String?

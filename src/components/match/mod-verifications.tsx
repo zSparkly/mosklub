@@ -34,6 +34,7 @@ export function ModVerifications({
   initialRows: VerificationQueueRow[];
 }) {
   const locale = useLocale();
+  const [guardianReviewed, setGuardianReviewed] = useState(false);
   const router = useRouter();
 
   const [rows, setRows] =
@@ -67,6 +68,7 @@ export function ModVerifications({
     playerId: string,
   ) {
     setSelectedId(playerId);
+    setGuardianReviewed(false);
 
     setName("");
     setMrId("");
@@ -157,6 +159,7 @@ export function ModVerifications({
                 cleanMrId,
 
               rank,
+              guardianAuthorizationReviewed: guardianReviewed,
             }),
           },
         );
@@ -604,6 +607,14 @@ export function ModVerifications({
           </div>
 
           <div className="mt-6">
+            {selected.participationAgeBand === "16_17" && (
+              <label className="mb-4 flex items-start gap-3 text-sm">
+                <input type="checkbox" checked={guardianReviewed} disabled={submitting}
+                  onChange={(event) => setGuardianReviewed(event.target.checked)} />
+                Confirmei diretamente com o responsável legal, por atendimento privado, a autorização de participação deste adolescente (16 ou 17 anos). A declaração do jogador sozinha não é suficiente.
+              </label>
+            )}
+            <p className="mb-3 text-sm text-muted-foreground">Faixa declarada: {selected.participationAgeBand === "18_PLUS" ? "18 anos ou mais" : selected.participationAgeBand === "16_17" ? "16 ou 17 anos" : "Não informada — solicite nova verificação"}. Não solicite documentos em canais públicos.</p>
             <Button
               type="button"
               disabled={

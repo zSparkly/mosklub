@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
+import { PARTICIPATION_POLICY_VERSION } from "@/lib/eligibility";
 
 type VerificationStatus =
   | "NOT_SUBMITTED"
@@ -41,6 +42,8 @@ export function VerificationPage({
   requestedAt,
 }: Props) {
   const router = useRouter();
+  const [ageBand, setAgeBand] = useState("");
+  const [policyAccepted, setPolicyAccepted] = useState(false);
   const { signOut } = useClerk();
 
   const [submitting, setSubmitting] =
@@ -97,6 +100,8 @@ export function VerificationPage({
         "/api/verification/submit",
         {
           method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ageBand, policyAccepted, policyVersion: PARTICIPATION_POLICY_VERSION }),
         },
       );
 
@@ -348,6 +353,24 @@ export function VerificationPage({
                 </figcaption>
               </figure>
 
+              <fieldset className="mt-6 space-y-3 rounded-lg border p-4">
+                <legend className="px-2 font-semibold">Regras de participação · 16+</legend>
+                <label className="block text-sm" htmlFor="participation-age">Sua faixa etária (não será exibida no perfil)</label>
+                <select id="participation-age" value={ageBand} disabled={submitting}
+                  onChange={(event) => { setAgeBand(event.target.value); setPolicyAccepted(false); }}
+                  className="w-full rounded-md border bg-background p-2 text-sm">
+                  <option value="">Selecione</option>
+                  <option value="UNDER_16">Menos de 16 anos</option>
+                  <option value="16_17">16 ou 17 anos</option>
+                  <option value="18_PLUS">18 anos ou mais</option>
+                </select>
+                {ageBand === "UNDER_16" && <p role="alert" className="text-sm text-destructive">A participação nesta versão da comunidade é permitida somente a partir de 16 anos.</p>}
+                {ageBand === "16_17" && <p className="text-sm text-muted-foreground">Antes da aprovação, peça ao seu responsável legal que entre em contato diretamente com a moderação no Discord por atendimento privado. A moderação precisa confirmar a autorização. Não publique documentos, idade ou dados do responsável no canal de verificação.</p>}
+                <label className="flex items-start gap-3 text-sm">
+                  <input type="checkbox" checked={policyAccepted} disabled={submitting || !["16_17", "18_PLUS"].includes(ageBand)} onChange={(event) => setPolicyAccepted(event.target.checked)} />
+                  Declaro que a faixa etária informada é verdadeira e aceito a regra de participação a partir de 16 anos. Se tenho 16 ou 17 anos, entendo que a autorização do responsável deve ser confirmada pela moderação antes de participar.
+                </label>
+              </fieldset>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 {discordUrl && (
                   <Button
@@ -369,7 +392,7 @@ export function VerificationPage({
                 <Button
                   type="button"
                   className="sm:flex-1"
-                  disabled={submitting}
+                  disabled={submitting || !policyAccepted || !["16_17", "18_PLUS"].includes(ageBand)}
                   onClick={
                     submitVerification
                   }
