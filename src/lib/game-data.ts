@@ -490,8 +490,10 @@ export const heroImg = (
 ) => `/heroes/${slug}.webp`;
 
 export const rankImg = (
-  slug: RankSlug,
-) => `/ranks/${slug}.webp`;
+  slug: string | null | undefined,
+) => RANKS.some((rank) => rank.slug === slug)
+  ? `/ranks/${slug}.webp`
+  : "/ranks/unverified.svg";
 
 export const rankScore = (
   slug: RankSlug,
@@ -502,12 +504,12 @@ export const rankScore = (
   )!.score;
 
 export const rankLabel = (
-  slug: RankSlug,
+  slug: string | null | undefined,
 ) =>
   RANKS.find(
     (rank) =>
       rank.slug === slug,
-  )!.label;
+  )?.label ?? "Não verificado";
 
 export const heroName = (
   slug: string,
