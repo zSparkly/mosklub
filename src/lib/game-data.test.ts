@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { RANKS, rankImg, rankLabel } from "./game-data";
+import { RANKS, MAPS, mapInfo, rankImg, rankLabel } from "./game-data";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+describe("competitive maps", () => {
+  it("has 16 distinct standard maps, excluding Yggsgard", () => {
+    expect(MAPS).toHaveLength(16);
+    expect(new Set(MAPS.map(map => map.slug)).size).toBe(MAPS.length);
+    expect(new Set(MAPS.map(map => map.name)).size).toBe(MAPS.length);
+    expect(MAPS.some(map => /ygg|royal-palace/.test(map.slug))).toBe(false);
+    expect(MAPS.map(map => map.slug)).toContain("lower-manhattan");
+    expect(MAPS.map(map => map.slug)).toContain("thebes");
+    expect(MAPS.map(map => map.slug)).not.toContain("empire-of-eternal-night");
+    expect(MAPS.map(map => map.slug)).not.toContain("midtown-thebes");
+  });
+  it("has a local photograph for every eligible map", () => {
+    for (const map of MAPS) expect(existsSync(resolve("public", map.image!.slice(1)))).toBe(true);
+  });
+  it("still resolves historic aliases without including them in draws", () => {
+    expect(mapInfo("empire-of-eternal-night")?.slug).toBe("central-park");
+    expect(mapInfo("midtown-thebes")?.slug).toBe("thebes");
+  });
+});
 
 describe("rank display", () => {
   it("preserves all competitive ranks", () => {

@@ -406,10 +406,10 @@ export const MAPS: {
     image: "/maps/shin-shibuya.webp",
   },
   {
-    slug: "empire-of-eternal-night",
-    name: "Empire of Eternal Night",
+    slug: "lower-manhattan",
+    name: "Lower Manhattan",
     mode: "Convergence",
-    image: "/maps/empire-of-eternal-night.webp",
+    image: "/maps/lower-manhattan.jpg",
   },
 
   // CONVOY
@@ -421,22 +421,16 @@ export const MAPS: {
     image: "/maps/museum-of-contemplation.webp",
   },
   {
-    slug: "midtown-thebes",
-    name: "Midtown Thebes",
+    slug: "thebes",
+    name: "Thebes",
     mode: "Convoy",
-    image: "/maps/midtown-thebes.webp",
+    image: "/maps/thebes.webp",
   },
   {
     slug: "spider-islands",
     name: "Spider-Islands",
     mode: "Convoy",
     image: "/maps/spider-islands.webp",
-  },
-  {
-    slug: "yggdrasill-path",
-    name: "Yggdrasill Path",
-    mode: "Convoy",
-    image: "/maps/yggdrasill-path.webp",
   },
   {
     slug: "midtown",
@@ -524,7 +518,7 @@ export const mapInfo = (
 ) =>
   MAPS.find(
     (map) =>
-      map.slug === slug,
+      map.slug === (({ "empire-of-eternal-night": "central-park", "midtown-thebes": "thebes" } as Record<string, string>)[slug] ?? slug),
   );
 
 export const mapModeLabel = (

@@ -506,6 +506,11 @@
       "friends": "Friends",
       "remove": "Remove friend"
     },
+    "removeConfirm": {
+      "title": "Remove friend?",
+      "description": "Remove {name} from your friends? To become friends again, a new request must be sent and accepted.",
+      "removing": "Removing..."
+    },
     "errors": {
       "load": "Could not load your friends.",
       "search": "Could not search for players.",

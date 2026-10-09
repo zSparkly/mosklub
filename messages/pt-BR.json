@@ -506,6 +506,11 @@
       "friends": "Amigos",
       "remove": "Remover amizade"
     },
+    "removeConfirm": {
+      "title": "Remover amizade?",
+      "description": "Deseja remover {name} da sua lista de amigos? Para voltar a ser amigos, será necessário enviar e aceitar um novo pedido.",
+      "removing": "Removendo..."
+    },
     "errors": {
       "load": "Não foi possível carregar seus amigos.",
       "search": "Não foi possível realizar a busca.",

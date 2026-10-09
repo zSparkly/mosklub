@@ -23,6 +23,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 
 import { rankImg, type RankSlug } from "@/lib/game-data";
@@ -66,6 +67,8 @@ function playerName(player: SocialPlayer) {
 
 export function FriendsView() {
   const t = useTranslations("friends");
+  const common = useTranslations("common");
+  const [removingFriend, setRemovingFriend] = useState<FriendRow | null>(null);
 
   const duo = useLive((state) => state.duo);
 
@@ -380,8 +383,10 @@ async function handleLeaveDuo() {
       }
 
       await refresh();
+      return true;
     } catch {
       setError(t("errors.action"));
+      return false;
     } finally {
       setActionKey(null);
     }
@@ -855,7 +860,8 @@ async function handleLeaveDuo() {
                 disabled={
                     actionKey === `remove:${friend.friendshipId}`
                 }
-                onClick={() => void removeFriend(friend.friendshipId)}
+                onClick={() => { setError(null); setRemovingFriend(friend); }}
+                aria-label={t("actions.remove")}
                 title={t("actions.remove")}
                 className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive grid size-9 shrink-0 place-items-center rounded-md transition-colors disabled:opacity-50"
                 >
@@ -870,6 +876,22 @@ async function handleLeaveDuo() {
           </div>
         )}
       </section>
+      <AlertDialog open={removingFriend !== null} onOpenChange={open => { if (!open && !actionKey) setRemovingFriend(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("removeConfirm.title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("removeConfirm.description", { name: removingFriend ? playerName(removingFriend.player) : "" })}</AlertDialogDescription>
+          </AlertDialogHeader>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={actionKey !== null}>{common("cancel")}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={actionKey !== null} onClick={event => {
+              event.preventDefault();
+              if (removingFriend) void removeFriend(removingFriend.friendshipId).then(success => { if (success) setRemovingFriend(null); });
+            }}>{actionKey ? t("removeConfirm.removing") : t("actions.remove")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
