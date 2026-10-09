@@ -12,6 +12,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -457,18 +458,19 @@ export function ModVerifications({
       </div>
 
       {selected && (
-        <section className="border-border/70 rounded-lg border bg-card p-5">
+        <Dialog open={!!selected} onOpenChange={(open) => { if (!open && !submitting) closeReview(); }}>
+        <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <BadgeCheck className="size-5" />
 
-                <h2 className="font-semibold">
+                <DialogTitle className="font-semibold">
                   Revisar verificação
-                </h2>
+                </DialogTitle>
               </div>
 
-              <p className="text-muted-foreground mt-1 text-sm">
+              <DialogDescription className="text-muted-foreground mt-1 text-sm">
                 {selected.nickname ??
                   "Sem apelido"}{" "}
                 ·{" "}
@@ -477,11 +479,12 @@ export function ModVerifications({
                     selected.mosklubId
                   }
                 </span>
-              </p>
+              </DialogDescription>
             </div>
 
             <Button
               type="button"
+              aria-label="Fechar revisão"
               variant="ghost"
               size="icon"
               disabled={
@@ -673,7 +676,8 @@ export function ModVerifications({
               </Button>
             </div>
           </div>
-        </section>
+        </DialogContent>
+        </Dialog>
       )}
     </div>
   );
