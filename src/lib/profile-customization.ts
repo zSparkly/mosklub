@@ -1,4 +1,10 @@
 import { PROFILE_HEROES as HEROES } from "@/lib/profile-heroes";
+export function validProfilePatch(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const v=value as Record<string,unknown>;
+  if (!["nickname","favoriteHeroes","avatar","banner"].some(key=>Object.hasOwn(v,key))) return false;
+  return validProfileDetails({nickname:Object.hasOwn(v,"nickname")?v.nickname:"valid",favoriteHeroes:Object.hasOwn(v,"favoriteHeroes")?v.favoriteHeroes:["loki","thor","hela"]});
+}
 
 export function validProfileDetails(value: unknown): value is {nickname: string; favoriteHeroes: string[]} {
   if (!value || typeof value !== "object") return false;

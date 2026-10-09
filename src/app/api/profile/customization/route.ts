@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { db } from "@/lib/db/client";
 import { getMe } from "@/lib/db/me";
-import { validProfileDetails } from "@/lib/profile-customization";
+import { validProfilePatch } from "@/lib/profile-customization";
 
 const LIMIT = 6 * 1024 * 1024;
 async function readBody(req: Request) {
@@ -39,10 +39,10 @@ export async function POST(req: Request) {
     body = await readBody(req);
     avatar = await image(body.avatar, "avatar");
     banner = await image(body.banner, "banner");
-    if (!validProfileDetails(body)) return Response.json({error:"invalid_profile"}, {status:400});
+    if (!validProfilePatch(body)) return Response.json({error:"invalid_profile"}, {status:400});
   } catch { return Response.json({error:"invalid_image_or_size"}, {status:400}); }
   await db.$transaction(async tx => {
-    await tx.player.update({where:{id:me.id}, data:{nickname:body.nickname.trim(), favoriteHeroes:body.favoriteHeroes}});
+    if (body.nickname !== undefined || body.favoriteHeroes !== undefined) await tx.player.update({where:{id:me.id}, data:{...(body.nickname!==undefined?{nickname:body.nickname.trim()}:{}),...(body.favoriteHeroes!==undefined?{favoriteHeroes:body.favoriteHeroes}:{})}});
     if (avatar !== undefined || banner !== undefined) await tx.profileMedia.upsert({
       where:{playerId:me.id}, create:{playerId:me.id, avatar, banner}, update:{avatar, banner},
     });

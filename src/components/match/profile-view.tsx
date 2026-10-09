@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight,Plus,ImagePlus,Pencil } from "lucide-react";
 import Image from "next/image";
 import {
   useLocale,
@@ -58,29 +58,18 @@ export function ProfileView({
     data.history;
 
   const avatar = data.media.avatar ?? (isMe ? clerkUser?.imageUrl : undefined);
+  const editorProps={nickname:p.nickname??p.name,favorites:p.favoriteHeroes,avatar:avatar??null,banner:data.media.banner};
+  const photo=<>{avatar?<img src={avatar} alt="" className="size-full object-cover"/>:<span className="font-display text-3xl font-bold">{p.name.slice(0,2).toUpperCase()}</span>}</>;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-      {isMe && <ProfileEditor nickname={p.nickname ?? p.name} favorites={p.favoriteHeroes} avatar={data.media.avatar} banner={data.media.banner} />}
+    <div className="relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl p-4 md:gap-6 md:p-6">
+      {data.media.banner&&<><img src={data.media.banner} alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"/><div className="pointer-events-none absolute inset-0 -z-10 bg-background/85"/></>}
+      {isMe&&<div className="flex justify-end"><ProfileEditor {...editorProps} mode="banner" className="flex items-center gap-2 rounded-lg border border-border bg-background/80 px-3 py-2 text-sm"><ImagePlus className="size-4"/>{locale==="en"?"Change background":"Alterar banner"}</ProfileEditor></div>}
       {isMe ? <ProfileRoles initial={p.playRoles ?? [p.playRole]} /> : null}
       <section className="border-border/70 bg-card/35 relative overflow-hidden rounded-lg border p-4 md:p-6">
-        {data.media.banner && <img src={data.media.banner} alt="" className="-mt-4 -mx-4 mb-5 h-40 w-[calc(100%+2rem)] object-cover md:-mt-6 md:-mx-6 md:w-[calc(100%+3rem)] md:h-48" />}
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
           <div className="bg-(--dash-s3) ring-border grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl ring-1">
-            {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element -- avatar do Clerk
-              <img
-                src={avatar}
-                alt=""
-                className="size-full object-cover"
-              />
-            ) : (
-              <span className="font-display text-3xl font-bold">
-                {p.name
-                  .slice(0, 2)
-                  .toUpperCase()}
-              </span>
-            )}
+            {isMe?<ProfileEditor {...editorProps} mode="avatar" className="grid size-full place-items-center hover:opacity-80">{photo}</ProfileEditor>:photo}
           </div>
 
           <div className="min-w-0 flex-1">
@@ -89,9 +78,7 @@ export function ProfileView({
             </p>
 
             <h1 className="mk-page-title flex flex-wrap items-center gap-2">
-              <span>
-                {p.nickname ?? p.name}
-              </span>
+              {isMe?<ProfileEditor {...editorProps} mode="nickname" className="flex items-center gap-2 hover:text-primary">{p.nickname??p.name}<Pencil className="size-4"/></ProfileEditor>:<span>{p.nickname??p.name}</span>}
 
               {p.inMd10 ? (
                 <NovatoBadge />
@@ -234,6 +221,7 @@ export function ProfileView({
         </h2>
 
         <div className="grid grid-cols-3 gap-3 sm:max-w-md">
+          {isMe&&Array.from({length:Math.max(1,3-p.favoriteHeroes.length)},(_,index)=><ProfileEditor {...editorProps} mode="heroes" key={`add-${index}`} className="grid aspect-square place-items-center rounded-xl border-2 border-dashed border-primary/40 bg-background/40 hover:border-primary hover:bg-primary/10"><Plus className="size-8 text-primary"/><span className="text-xs">{locale==="en"?"Choose heroes":"Escolher heróis"}</span></ProfileEditor>)}
           {p.favoriteHeroes.map(
             (h) => (
               <div

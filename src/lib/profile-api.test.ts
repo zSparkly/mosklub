@@ -8,6 +8,20 @@ const profile={nickname:" New nickname ",favoriteHeroes:["loki","thor","hela"]};
 const req=(body:unknown,origin="https://mosklub.test")=>new Request("http://internal:3000/api/profile/customization",{method:"POST",headers:{host:"mosklub.test",origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
 beforeEach(()=>{vi.clearAllMocks();mocks.getMe.mockResolvedValue({id:"signed-in-player"});});
 describe("profile API",()=>{
+  it("edits a nickname without requiring or overwriting favorite heroes",async()=>{
+    expect((await POST(req({nickname:"Sparkly"}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{nickname:"Sparkly"}});
+  });
+  it("edits favorites independently of the nickname",async()=>{
+    expect((await POST(req({favoriteHeroes:profile.favoriteHeroes}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{favoriteHeroes:profile.favoriteHeroes}});
+  });
+  it("changes only the requested image",async()=>{
+    expect((await POST(req({banner:null}))).status).toBe(200);
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.upsert.mock.calls[0][0].update).toEqual({avatar:undefined,banner:null});
+  });
+  it("rejects empty patches",async()=>expect((await POST(req({}))).status).toBe(400));
   it("rejects cross-origin edits",async()=>expect((await POST(req(profile,"https://other.test"))).status).toBe(403));
   it("requires authentication",async()=>{mocks.getMe.mockResolvedValue(null);expect((await POST(req(profile))).status).toBe(401);expect(mocks.update).not.toHaveBeenCalled();});
   it("updates only the signed-in player and preserves media when omitted",async()=>{
