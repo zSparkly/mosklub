@@ -11,6 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -290,7 +291,7 @@ export function VerificationPage({
                 Como verificar sua conta
               </h2>
 
-              <p className="mb-4 text-sm text-muted-foreground">No canal de verificação do Discord, envie seu peak elo (maior rank alcançado), o UID da conta do Marvel Rivals e o nickname oficial dessa conta, junto com seu mosKlub ID e os comprovantes.</p>
+              <p className="mb-4 text-sm text-muted-foreground">No canal de verificação do Discord, envie seu UID do Marvel Rivals por escrito e uma print da sua tela de carreira, como no exemplo abaixo. Inclua também seu nickname oficial, seu peak elo (maior rank alcançado) e seu mosKlub ID.</p>
               <ol className="space-y-4 text-sm">
                 <li className="flex gap-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
@@ -308,7 +309,7 @@ export function VerificationPage({
                   </span>
 
                   <span>
-                    Envie seu mosKlub ID:{" "}
+                    Na mensagem, escreva seu UID do jogo, nickname oficial, peak elo e seu mosKlub ID:{" "}
                     <strong>
                       {mosklubId}
                     </strong>
@@ -321,9 +322,7 @@ export function VerificationPage({
                   </span>
 
                   <span>
-                    Envie uma prova da sua
-                    conta do Marvel Rivals e
-                    do seu Peak Rank.
+                    Anexe uma print de Carreira → Visão geral (Career → Overview), mostrando seu nickname, UID e maior rank alcançado. O UID precisa estar escrito na mensagem também, não apenas na imagem.
                   </span>
                 </li>
 
@@ -339,6 +338,15 @@ export function VerificationPage({
                   </span>
                 </li>
               </ol>
+
+              <figure className="mt-6 overflow-hidden rounded-lg border bg-background">
+                <a href="/verification/career-example.png" target="_blank" rel="noreferrer" aria-label="Abrir print de exemplo em tamanho completo">
+                  <Image src="/verification/career-example.png" alt="Exemplo da tela Career Overview do Marvel Rivals: nickname e UID no topo e maior rank na seção Career Highest à esquerda." width={1919} height={1079} className="h-auto w-full" />
+                </a>
+                <figcaption className="p-3 text-xs text-muted-foreground">
+                  Exemplo: o nickname e o UID aparecem no topo; o maior rank fica à esquerda, em Career Highest. Envie a print da sua própria conta e escreva seu próprio UID na mensagem. Clique na imagem para ampliar.
+                </figcaption>
+              </figure>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 {discordUrl && (
