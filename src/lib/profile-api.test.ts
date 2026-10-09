@@ -1,0 +1,31 @@
+import {beforeEach,describe,it,expect,vi} from "vitest";
+import sharp from "sharp";
+const mocks=vi.hoisted(()=>({getMe:vi.fn(),update:vi.fn(),upsert:vi.fn()}));
+vi.mock("@/lib/db/me",()=>({getMe:mocks.getMe}));
+vi.mock("@/lib/db/client",()=>({db:{$transaction:async(fn:Function)=>fn({player:{update:mocks.update},profileMedia:{upsert:mocks.upsert}})}}));
+import {POST} from "@/app/api/profile/customization/route";
+const profile={nickname:" New nickname ",favoriteHeroes:["loki","thor","hela"]};
+const req=(body:unknown,origin="https://mosklub.test")=>new Request("http://internal:3000/api/profile/customization",{method:"POST",headers:{host:"mosklub.test",origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
+beforeEach(()=>{vi.clearAllMocks();mocks.getMe.mockResolvedValue({id:"signed-in-player"});});
+describe("profile API",()=>{
+  it("rejects cross-origin edits",async()=>expect((await POST(req(profile,"https://other.test"))).status).toBe(403));
+  it("requires authentication",async()=>{mocks.getMe.mockResolvedValue(null);expect((await POST(req(profile))).status).toBe(401);expect(mocks.update).not.toHaveBeenCalled();});
+  it("updates only the signed-in player and preserves media when omitted",async()=>{
+    expect((await POST(req({...profile,id:"someone-else",role:"ADMIN",name:"wrong"}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{nickname:"New nickname",favoriteHeroes:profile.favoriteHeroes}});
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+  it("rejects an invalid hero selection without writing",async()=>{expect((await POST(req({...profile,favoriteHeroes:["loki"]}))).status).toBe(400);expect(mocks.update).not.toHaveBeenCalled();});
+  it("rejects SVG and external image URLs",async()=>{for(const avatar of ["data:image/svg+xml;base64,AAAA","https://external.test/photo.png"])expect((await POST(req({...profile,avatar}))).status).toBe(400);expect(mocks.update).not.toHaveBeenCalled();});
+  it("normalizes images to WebP and stores them atomically",async()=>{
+    const input=await sharp({create:{width:20,height:10,channels:3,background:"purple"}}).png().toBuffer();
+    expect((await POST(req({...profile,avatar:`data:image/png;base64,${input.toString("base64")}`}))).status).toBe(200);
+    const bytes=mocks.upsert.mock.calls[0][0].create.avatar;
+    const meta=await sharp(bytes).metadata();
+    expect(meta.format).toBe("webp");expect(meta.width).toBe(400);expect(meta.height).toBe(400);
+  });
+  it("can explicitly clear a photo without clearing the banner",async()=>{
+    expect((await POST(req({...profile,avatar:null}))).status).toBe(200);
+    expect(mocks.upsert.mock.calls[0][0].update).toEqual({avatar:null,banner:undefined});
+  });
+});
