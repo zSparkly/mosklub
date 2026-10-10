@@ -13,6 +13,7 @@ import { NoticeBell } from "@/components/shell/notice-bell";
 import { NoticeToaster } from "@/components/shell/notice-toaster";
 import { DuoWidget } from "@/components/shell/duo-widget";
 import { HostReminder } from "@/components/shell/host-reminder";
+import { QueueStatus } from "@/components/shell/queue-status";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import {
   SidebarInset,
@@ -125,6 +126,7 @@ export default async function ShellLayout({
         </SidebarInset>
 
         <ReadyCheckModal />
+        <QueueStatus />
         <NoticeToaster />
         <DuoWidget />
         <HostReminder />
