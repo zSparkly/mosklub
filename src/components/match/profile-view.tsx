@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { ArrowRight,Plus,ImagePlus,Pencil } from "lucide-react";
+import { ArrowRight,Plus,ImagePlus,Pencil,ShieldCheck,ShieldAlert } from "lucide-react";
 import Image from "next/image";
 import {
   useLocale,
@@ -51,7 +51,11 @@ export function ProfileView({
 
   const {
     user: clerkUser,
+    isLoaded: clerkLoaded,
   } = useUser();
+  const discordVerified = clerkUser?.externalAccounts.some(account =>
+    ["discord", "oauth_discord"].includes(account.provider) &&
+    account.verification?.status === "verified" && /^\d{17,20}$/.test(account.providerUserId));
 
   const p = data.player;
   const row = data.row;
@@ -216,6 +220,19 @@ export function ProfileView({
       </section>
 
       <ProfileBio bio={data.bio} isMe={isMe} />
+      {isMe && <section aria-label={locale === "en" ? "Discord connection" : "Vinculação do Discord"} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-card/35 p-4">
+        <div className="flex items-center gap-3">
+          {discordVerified ? <ShieldCheck className="size-5 text-success" aria-hidden /> : <ShieldAlert className="size-5 text-muted-foreground" aria-hidden />}
+          <div>
+            <h2 className="text-sm font-semibold">Discord</h2>
+            <p role="status" className={cn("text-sm", discordVerified ? "text-success" : "text-muted-foreground")}>
+              {!clerkLoaded ? (locale === "en" ? "Checking connection…" : "Verificando vínculo…") : discordVerified ? (locale === "en" ? "Discord verified" : "Discord verificado") : (locale === "en" ? "Discord not verified" : "Discord não verificado")}
+            </p>
+            <p className="text-xs text-muted-foreground">{locale === "en" ? "Used to access your team's private voice room." : "Usado para acessar a sala de voz privada do seu time."}</p>
+          </div>
+        </div>
+        {clerkLoaded && !discordVerified && <Link href="/app/discord" className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">{locale === "en" ? "Link Discord" : "Vincular Discord"}</Link>}
+      </section>}
       <ProfileBadges tags={p.tags} selected={p.selectedTag??null} isMe={isMe}/>
       <section className="flex flex-col gap-3">
         <h2 className="mk-section-title">
