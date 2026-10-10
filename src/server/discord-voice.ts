@@ -12,7 +12,7 @@ type Channel = { id: string; type: number; guild_id: string; parent_id?: string;
 type Room = { matchId: string; team: Team; guildId: string; categoryId: string; channelId: string | null; memberIds: string[] };
 export function voicePermissions(guild: string, bot: string, members: string[]) {
   return [
-    { id: guild, type: 0, allow: "0", deny: VOICE_ACCESS },
+    { id: guild, type: 0, allow: "1024", deny: (1048576n | 2097152n).toString() },
     { id: bot, type: 1, allow: BOT_ACCESS, deny: "0" },
     ...[...new Set(members)].filter(id => id !== bot).map(id => ({ id, type: 1, allow: VOICE_ACCESS, deny: "0" })),
   ];
@@ -86,6 +86,13 @@ export class DiscordVoice {
           category = await this.request<Channel>(`/guilds/${this.guild}/channels`, "POST", {
             name: "mosKlub — Partidas", type: 4, permission_overwrites: voicePermissions(this.guild, bot.id, []),
           });
+        } else {
+          const everyone = category.permission_overwrites?.find(o => o.id === this.guild && o.type === 0);
+          if (everyone?.allow !== "1024" || everyone?.deny !== (1048576n | 2097152n).toString()) {
+            await this.request(`/channels/${category.id}/permissions/${this.guild}`, "PUT", {
+              type: 0, allow: "1024", deny: (1048576n | 2097152n).toString(),
+            });
+          }
         }
         for (const row of rows) {
           const m = fromRow(row);
