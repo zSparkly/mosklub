@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 import {badgeLabel} from "@/lib/game/badges";
 
 const STYLE: Record<Tag, string> = {
-  PRO: "border-primary/60 bg-primary/15 text-brand-300",
-  MSK: "border-chrome-muted/50 bg-white/10 text-foreground",
-  BETA_TESTER: "border-amber-400/60 bg-amber-400/15 text-amber-300",
+  PRO: "border-amber-400/60 bg-amber-400/15 text-amber-300",
+  MSK: "border-red-400/60 bg-red-400/15 text-red-300",
+  BETA_TESTER: "border-slate-300/60 bg-slate-300/15 text-slate-200",
 };
 
 export function TagBadge({ tag, className }: { tag: Tag; className?: string }) {
