@@ -15,18 +15,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 
-export function ProfileMenu({ name: playerName }: { name: string }) {
+export function ProfileMenu({ name: playerName, avatar: profileAvatar }: { name: string; avatar?: string | null }) {
   const t = useTranslations("dashboard.menu");
   const { user: clerkUser, isSignedIn } = useUser();
   const name = playerName || clerkUser?.username || clerkUser?.firstName || "mosKlub";
-  const avatar = clerkUser?.imageUrl;
+  const avatar = profileAvatar || clerkUser?.imageUrl;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex h-9 items-center gap-2 rounded-md px-1.5 text-sm font-medium transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-primary">
         <span className="bg-sidebar-accent ring-sidebar-border grid size-7 place-items-center overflow-hidden rounded-full text-xs font-semibold ring-1">
           {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element -- avatar do Clerk, domínio externo
+            // eslint-disable-next-line @next/next/no-img-element -- authenticated profile image or Clerk fallback
             <img src={avatar} alt="" className="size-full object-cover" />
           ) : (
             name.slice(0, 1).toUpperCase()

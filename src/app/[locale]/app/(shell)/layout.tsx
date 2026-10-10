@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import { redirect } from "@/i18n/navigation";
 import { getMe, isMod } from "@/lib/db/me";
+import { db } from "@/lib/db/client";
 import type { RankSlug } from "@/lib/game-data";
 
 export default async function ShellLayout({
@@ -60,6 +61,13 @@ export default async function ShellLayout({
     me.name ??
     "Jogador";
 
+  const media = await db.profileMedia.findUnique({
+    where: {playerId:me.id}, select: {avatar:true,updatedAt:true},
+  });
+  const profileAvatar = media?.avatar
+    ? `/api/profile/${me.id}/avatar?v=${media.updatedAt.getTime()}`
+    : null;
+
   return (
     <LiveProvider>
       <SidebarProvider
@@ -100,6 +108,7 @@ export default async function ShellLayout({
                 <NoticeBell />
                 <ProfileMenu
                   name={displayName}
+                  avatar={profileAvatar}
                 />
               </>
             }
