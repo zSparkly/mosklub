@@ -63,6 +63,7 @@ export function TeamList({
           }
 
           const me = id === meId;
+          const gameName = p.officialName?.trim() || p.name;
 
           return (
             <li
@@ -83,7 +84,7 @@ export function TeamList({
                 href={`/app/profile/${me ? "me" : id}`}
                 className="inline-flex min-w-0 items-center text-sm font-medium hover:underline"
               >
-                <span className="truncate">{p.name}</span>
+                <span className="truncate" title={gameName}>{gameName}</span>
               </Link>
 
               {p.inMd10 ? <NovatoBadge /> : null}
