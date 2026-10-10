@@ -44,6 +44,7 @@ export async function POST(req: Request) {
     if (!validProfilePatch(body)) return Response.json({error:"invalid_profile"}, {status:400});
   } catch { return Response.json({error:"invalid_image_or_size"}, {status:400}); }
   await db.$transaction(async tx => {
+    if (body.bio !== undefined) await tx.player.update({where:{id:me.id},data:{bio:body.bio.trim() || null}});
     if (body.nickname !== undefined || body.favoriteHeroes !== undefined) await tx.player.update({where:{id:me.id}, data:{...(body.nickname!==undefined?{nickname:body.nickname.trim()}:{}),...(body.favoriteHeroes!==undefined?{favoriteHeroes:body.favoriteHeroes}:{})}});
     if (avatar !== undefined || banner !== undefined) await tx.profileMedia.upsert({
       where:{playerId:me.id}, create:{playerId:me.id, avatar, banner}, update:{avatar, banner},

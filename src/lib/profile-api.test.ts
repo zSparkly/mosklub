@@ -8,6 +8,19 @@ const profile={nickname:" New nickname ",favoriteHeroes:["loki","thor","hela"]};
 const req=(body:unknown,origin="https://mosklub.test")=>new Request("http://internal:3000/api/profile/customization",{method:"POST",headers:{host:"mosklub.test",origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
 beforeEach(()=>{vi.clearAllMocks();mocks.getMe.mockResolvedValue({id:"signed-in-player"});});
 describe("profile API",()=>{
+  it("saves the signed-in player's plain-text bio without changing other fields",async()=>{
+    expect((await POST(req({bio:"  DPS\nGosto de jogar!  ",id:"someone-else"}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{bio:"DPS\nGosto de jogar!"}});
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+  it("can clear a bio",async()=>{
+    expect((await POST(req({bio:" "}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{bio:null}});
+  });
+  it("rejects oversized, invalid and control-character bios",async()=>{
+    for(const bio of ["x".repeat(501),42,null,"bad\u0000bio"]) expect((await POST(req({bio}))).status).toBe(400);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("edits a nickname without requiring or overwriting favorite heroes",async()=>{
     expect((await POST(req({nickname:"Sparkly"}))).status).toBe(200);
     expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{nickname:"Sparkly"}});

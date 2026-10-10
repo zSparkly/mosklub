@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { TagList } from "./tag-badge";
 import { ProfileRoles } from "./profile-roles";
 import { ProfileEditor } from "./profile-editor";
+import { ProfileBio } from "./profile-bio";
 import {ProfileBadges} from "./profile-badges";
 import {lordImg,profileHeroName} from "@/lib/profile-heroes";
 
@@ -214,6 +215,7 @@ export function ProfileView({
         </div>
       </section>
 
+      <ProfileBio bio={data.bio} isMe={isMe} />
       <ProfileBadges tags={p.tags} selected={p.selectedTag??null} isMe={isMe}/>
       <section className="flex flex-col gap-3">
         <h2 className="mk-section-title">
