@@ -21,9 +21,11 @@ export function PlayerCard({ row, meId, friendship, allowFriendRequest = false }
   const pr = useTranslations("profile");
   const p = row.player;
   const me = p.id === meId;
+  const profileHref = `/app/profile/${me ? "me" : p.id}`;
 
   return (
     <Card className={cn("mk-interactive-card relative isolate gap-0 overflow-hidden rounded-lg border-border/70 py-0 shadow-none", me && "border-primary/50")}>
+      <Link href={profileHref} aria-label={`${t("view")}: ${p.name}`} className="absolute inset-0 z-10 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
       {p.bannerUrl && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{
         backgroundImage: `linear-gradient(rgba(8, 5, 12, 0.70), rgba(8, 5, 12, 0.86)), url("${p.bannerUrl}")`,
         backgroundPosition: "center", backgroundSize: "cover", backgroundRepeat: "no-repeat",
@@ -74,10 +76,10 @@ export function PlayerCard({ row, meId, friendship, allowFriendRequest = false }
         </div>
       </CardContent>
 
-      <CardFooter className="border-border/60 flex-wrap justify-between gap-2 border-t px-3 py-2.5">
+      <CardFooter className="border-border/60 pointer-events-none relative z-20 flex-wrap justify-between gap-2 border-t px-3 py-2.5 [&>*]:pointer-events-auto">
         {allowFriendRequest && !me ? <PlayerFriendButton playerId={p.id} initialRelationship={friendship} /> : <span />}
         <Button asChild size="sm" variant={me ? "default" : "secondary"} className="h-9 gap-1.5">
-          <Link href={`/app/profile/${me ? "me" : p.id}`}>
+          <Link href={profileHref}>
             {t("view")} <ArrowRight className="size-4" aria-hidden />
           </Link>
         </Button>
