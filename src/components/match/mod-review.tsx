@@ -33,11 +33,13 @@ export function ModReview({
   players,
   mod,
   onClose,
+  canInvalidate,
 }: {
   m: LiveMatch | null;
   players: Record<string, PublicPlayer>;
   mod?: ModInfo;
   onClose: () => void;
+  canInvalidate: boolean;
 }) {
   const t = useTranslations("mod");
   const c = useTranslations("common");
@@ -167,7 +169,7 @@ export function ModReview({
                         </Button>
                       ))
                     : null}
-                  <AlertDialog>
+                  {canInvalidate ? <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" className="min-h-11 flex-1 gap-1.5">
                         <Ban className="size-4" aria-hidden /> {t("invalidate")}
@@ -189,7 +191,7 @@ export function ModReview({
                         </Button>
                       </AlertDialogFooter>
                     </AlertDialogContent>
-                  </AlertDialog>
+                  </AlertDialog> : null}
                 </div>
               ) : null}
             </div>

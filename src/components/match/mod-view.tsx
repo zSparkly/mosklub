@@ -62,6 +62,7 @@ export function ModView({
   players,
   mod,
   verifications,
+  canInvalidate,
 }: {
   review: LiveMatch[];
   recent: LiveMatch[];
@@ -74,6 +75,7 @@ export function ModView({
     ModInfo
   >;
   verifications: VerificationQueueRow[];
+  canInvalidate: boolean;
 }) {
   const t =
     useTranslations("mod");
@@ -512,6 +514,7 @@ export function ModView({
       </div>
 
       <ModReview
+        canInvalidate={canInvalidate}
         m={open}
         players={
           players

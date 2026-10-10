@@ -455,7 +455,7 @@
       "CANCELLED": "Cancelada",
       "COMPLETED": "Concluída",
       "UNDER_REVIEW": "Em revisão",
-      "INVALIDATED": "Anulada"
+      "INVALIDATED": "Cancelada por invalidação"
     }
   },
         "friends": {
@@ -686,14 +686,14 @@
     "votesBy": "Votos por time",
     "teamWon": "Time {team}",
     "confirm": "Confirmar resultado",
-    "invalidate": "Anular partida",
-    "dialogTitle": "Anular esta partida?",
+    "invalidate": "Invalidar partida",
+    "dialogTitle": "Invalidar e cancelar esta partida?",
     "dialogText": "Todos os pontos ganhos e perdidos nela voltam pros 12 jogadores. A partida fica no histórico como anulada, com motivo, moderador e horário.",
     "reason": "Motivo",
     "reasonPlaceholder": "Ex.: print mostra vitória do outro time",
     "cancel": "Voltar",
     "doInvalidate": "Anular e reverter pontos",
-    "done": "Partida anulada. {n} jogadores tiveram pontos revertidos.",
+    "done": "Partida cancelada por invalidação. {n} estornos de pontos registrados.",
     "confirmed": "Resultado confirmado.",
     "seeBoard": "Ver leaderboard",
     "invalidatedInfo": "Anulada por {mod} em {when}. Motivo: {reason}",

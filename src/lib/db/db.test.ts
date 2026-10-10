@@ -151,6 +151,9 @@ it(
 
     expect(r).toContain(12);
     expect(r).toContain(null);
+    expect((await tdb.player.findUnique({ where: { id: m.teams.A[0] } }))!.matchesPlayed).toBe(0);
+    expect(await recordCompletion(tdb, m)).toBe(0);
+    expect(await applyQuitPenalty(tdb, m.id, m.teams.A[0], "mod1")).toBe(0);
 
     expect(
       await invalidateMatch(

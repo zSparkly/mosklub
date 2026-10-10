@@ -25,6 +25,7 @@ export async function resolveAction(matchId: string, winner: Team) {
 
 export async function invalidateAction(matchId: string, reason: string) {
   const me = await requireMod();
+  if (me.role !== "ADMIN" && me.role !== "OWNER") throw new Error("forbidden");
   const r = String(reason ?? "").trim().slice(0, 300);
   if (!r) return { ok: false };
   const n = await invalidateMatch(db, matchId, me.id, r, Date.now());

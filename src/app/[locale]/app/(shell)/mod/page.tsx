@@ -36,6 +36,7 @@ export default async function ModPage({
   return (
     <ModView
       {...queue}
+      canInvalidate={me?.role === "ADMIN" || me?.role === "OWNER"}
       verifications={verifications}
     />
   );

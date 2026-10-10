@@ -31,7 +31,8 @@ async function insertDeltas(tx: Tx, m: LiveMatch) {
 /** Fecha a partida no banco junto com os pontos. Rodar de novo não duplica. */
 export function recordCompletion(db: PrismaClient, m: LiveMatch) {
   return db.$transaction(async (tx) => {
-    await tx.match.update({ where: { id: m.id }, data: matchRow(m) });
+    const claimed = await tx.match.updateMany({ where: { id: m.id, status: { notIn: ["INVALIDATED", "CANCELLED"] } }, data: matchRow(m) });
+    if (!claimed.count) return 0;
     return insertDeltas(tx, m);
   });
 }
@@ -64,6 +65,11 @@ export function invalidateMatch(db: PrismaClient, matchId: string, modId: string
     });
     if (claimed.count === 0) return null;
     const txs = await tx.pointTx.findMany({ where: { matchId, kind: { not: "REVERSAL" } } });
+    const countedPlayers = [...new Set(txs.filter(t => t.kind === "MATCH").map(t => t.playerId))];
+    if (countedPlayers.length) await tx.player.updateMany({
+      where: { id: { in: countedPlayers }, matchesPlayed: { gt: 0 } },
+      data: { matchesPlayed: { decrement: 1 } },
+    });
     const { count } = await tx.pointTx.createMany({
       data: txs.map((t) => ({
         dedupeKey: `rev:${t.id}`,
@@ -82,15 +88,19 @@ export function invalidateMatch(db: PrismaClient, matchId: string, modId: string
 }
 
 export async function applyQuitPenalty(db: PrismaClient, matchId: string, playerId: string, modId: string) {
-  const row = await db.match.findUnique({ where: { id: matchId } });
+  return db.$transaction(async tx => {
+  const claimed = await tx.match.updateMany({ where: { id: matchId, status: { in: ["COMPLETED", "UNDER_REVIEW"] } }, data: { id: matchId } });
+  if (!claimed.count) return 0;
+  const row = await tx.match.findUnique({ where: { id: matchId } });
   if (!row) return 0;
   const m = fromRow(row);
   const team = teamOf(m, playerId);
   if (!team) return 0;
   const amount = quitPenalty(m.strength[team], m.strength[team === "A" ? "B" : "A"]);
-  const { count } = await db.pointTx.createMany({
+  const { count } = await tx.pointTx.createMany({
     data: [{ dedupeKey: `${matchId}:${playerId}:QUIT_PENALTY`, seasonId: m.seasonId, matchId, playerId, amount, kind: "QUIT_PENALTY", byPlayerId: modId }],
     skipDuplicates: true,
   });
   return count;
+  });
 }
