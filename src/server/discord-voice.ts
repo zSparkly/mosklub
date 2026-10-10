@@ -3,7 +3,9 @@ import { discordIdFor } from "@/lib/discord-account";
 import type { LiveMatch, Team } from "@/lib/game/types";
 
 export const VOICE_ACCESS = (1024n | 1048576n | 2097152n).toString();
-const BOT_ACCESS = (BigInt(VOICE_ACCESS) | 16n | 268435456n).toString();
+// Manage Roles is inherited from the bot's guild role. Discord rejects an
+// explicit Manage Roles overwrite when creating a category with a non-admin bot.
+const BOT_ACCESS = (BigInt(VOICE_ACCESS) | 16n).toString();
 const VOICE_STATUSES = ["MAP_VETO", "LOBBY_CREATING", "IN_PROGRESS"];
 type Channel = { id: string; type: number; guild_id: string; parent_id?: string; name: string; user_limit?: number; permission_overwrites?: { id: string; type: number; allow: string; deny: string }[] };
 type Room = { matchId: string; team: Team; guildId: string; categoryId: string; channelId: string | null; memberIds: string[] };
@@ -35,7 +37,11 @@ export class DiscordVoice {
     }
     if (response.status === 404 && method === "DELETE") return undefined as T;
     if (response.status === 404 && method === "GET" && path.includes("/members/")) return null as T;
-    if (!response.ok) throw new Error(`Discord HTTP ${response.status}`);
+    if (!response.ok) {
+      const failure = await response.json().catch(() => ({}));
+      const code = Number.isInteger(failure.code) ? failure.code : 0;
+      throw new Error(`Discord HTTP ${response.status} code ${code} (${method} ${path.replace(/\d+/g, ":id")})`);
+    }
     return response.status === 204 ? undefined as T : await response.json();
   }
   start() { void this.tick(); this.timer = setInterval(() => void this.tick(), 15_000); }
@@ -101,7 +107,9 @@ export class DiscordVoice {
             else {
               if (channel.type !== 2 || channel.parent_id !== category.id || !owned(channel)) throw new Error("Discord room ownership mismatch");
               const normalize = (list: { id: string; type: number; allow: string; deny: string }[]) => JSON.stringify(list.map(o => `${o.id}:${o.type}:${o.allow}:${o.deny}`).sort());
-              if (normalize(channel.permission_overwrites ?? []) !== normalize(payload.permission_overwrites) || channel.user_limit !== 6) await this.request(`/channels/${channel.id}`, "PATCH", payload);
+              if (normalize(channel.permission_overwrites ?? []) !== normalize(payload.permission_overwrites) || channel.user_limit !== 6) {
+                await this.request(`/channels/${channel.id}`, "PATCH", {name:payload.name,parent_id:payload.parent_id,user_limit:payload.user_limit,permission_overwrites:payload.permission_overwrites});
+              }
             }
             await tx.$executeRaw`UPDATE "DiscordVoiceRoom" SET "channelId"=${channel.id},"memberIds"=${JSON.stringify(ids)}::jsonb WHERE "matchId"=${m.id} AND "team"=${team}`;
           }

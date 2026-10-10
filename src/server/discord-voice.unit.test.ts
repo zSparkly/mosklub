@@ -8,6 +8,8 @@ it("denies public access and grants only the bot and this team's members", () =>
   expect(permissions.filter(p => p.type === 1).map(p => p.id)).toEqual(["bot", "a", "b"]);
   expect(permissions.find(p => p.id === "a")?.allow).toBe(VOICE_ACCESS);
   expect(permissions.some(p => p.id === "opponent")).toBe(false);
+  // Discord forbids this overwrite during category creation for non-admin bots.
+  expect(BigInt(permissions.find(p => p.id === "bot")!.allow) & 268435456n).toBe(0n);
 });
 it("uses stable unique channel names for recovery", () => {
   expect(voiceRoomName("match-123", "A")).toBe("Time A - #match-123");
