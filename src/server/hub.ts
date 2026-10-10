@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { pointsOf, recordCompletion } from "@/lib/db/ledger";
+import { discordIdFor, discordRequired } from "@/lib/discord-account";
 import { insertMatch, loadActive, saveMatch } from "@/lib/db/matches";
 import { currentSeason, toPublic } from "@/lib/db/queries";
 import * as M from "@/lib/game/match";
@@ -21,6 +22,7 @@ export type Emit = (
 ) => void;
 
 export type JoinError =
+  | "discord_required"
   | "busy"
   | "banned"
   | "cooldown";
@@ -199,6 +201,7 @@ export class Hub {
         },
       );
 
+    if (discordRequired() && !p.isBot && (!p.clerkId || !await discordIdFor(p.clerkId))) return "discord_required";
     if (
       p.bannedUntil &&
       p.bannedUntil.getTime() >
@@ -1006,6 +1009,9 @@ private async joinDuo(
       memberIds.length
     ) {
       return "busy";
+    }
+    if (discordRequired()) for (const player of players) {
+      if (!player.isBot && (!player.clerkId || !await discordIdFor(player.clerkId))) return "discord_required";
     }
 
     if (

@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db/client";
 import { generateMosklubId } from "@/lib/mosklub-id";
 import { validRoles } from "@/lib/game/player-roles";
+import { discordIdFor, discordRequired } from "@/lib/discord-account";
 
 const fail = (
   error: string,
@@ -58,6 +59,8 @@ export async function POST(
 ) {
   const { userId } =
     await auth();
+  const discordId = userId && discordRequired() ? await discordIdFor(userId) : null;
+  if (userId && discordRequired() && !discordId) return fail("discord_required", 403);
 
   if (!userId) {
     return fail(
@@ -128,6 +131,7 @@ export async function POST(
     try {
       await db.player.create({
         data: {
+          discordId,
           clerkId: userId,
           mosklubId,
 

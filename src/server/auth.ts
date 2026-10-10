@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { verifyToken } from "@clerk/backend";
 import type { PrismaClient } from "@prisma/client";
+import { discordIdFor, discordRequired } from "@/lib/discord-account";
 
 export type Verify = (token: string) => Promise<string | null>;
 
@@ -30,7 +31,14 @@ export function makeVerify(db: PrismaClient, env: Record<string, string | undefi
         // Só em dev: tolera relógio da máquina fora de sincronia (o padrão do Clerk é 5s).
         clockSkewInMs: env.NODE_ENV === "production" ? undefined : 120_000,
       });
-      return (await db.player.findUnique({ where: { clerkId: sub } }))?.id ?? null;
+      const p = await db.player.findUnique({ where: { clerkId: sub } });
+      if (!p) return null;
+      if (discordRequired()) {
+        const discordId = await discordIdFor(sub);
+        if (p.discordId !== discordId) await db.player.update({ where: { id: p.id }, data: { discordId } });
+        if (!discordId) return null;
+      }
+      return p.id;
     } catch {
       return null;
     }

@@ -16,6 +16,7 @@ import { ResultBanner } from "./result-banner";
 import { RoomChat } from "./room-chat";
 import { TeamList } from "./team-list";
 import { VetoBoard } from "./veto-board";
+import { DiscordVoiceLink } from "./discord-voice";
 
 const FINISHED = new Set(["COMPLETED", "UNDER_REVIEW", "INVALIDATED", "CANCELLED"]);
 
@@ -52,12 +53,13 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
     );
   }
 
-  if (m.status === "MAP_VETO") return <VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} />;
+  if (m.status === "MAP_VETO") return <><DiscordVoiceLink matchId={m.id} /><VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} /></>;
 
   const shortId = `#${m.id.replace(/[^0-9a-f]/g, "").slice(0, 6)}`;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-5">
+      {!readOnly && !FINISHED.has(m.status) && m.playerIds.includes(meId) ? <DiscordVoiceLink matchId={m.id} /> : null}
       <div className="flex items-center justify-between gap-3">
         <Link href="/app" className="text-brand-400 hover:text-brand-300 inline-flex items-center gap-1.5 text-sm font-semibold">
           <ArrowLeft className="size-4" aria-hidden /> {r("back")}

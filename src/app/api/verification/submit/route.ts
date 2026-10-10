@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/lib/db/client";
 import { validParticipationDeclaration } from "@/lib/eligibility";
+import { discordIdFor, discordRequired } from "@/lib/discord-account";
 
 const fail = (
   error: string,
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   if (!userId) {
     return fail("unauthorized", 401);
   }
+  if (discordRequired() && !await discordIdFor(userId)) return fail("discord_required", 403);
 
   const declaration = await req.json().catch(() => null);
   if (!validParticipationDeclaration(declaration)) {
