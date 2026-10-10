@@ -87,6 +87,7 @@ export function ModReview({
 
               <section className="flex flex-col gap-2">
                 <p className="mk-section-title">{t("print")}</p>
+                {m.evidence ? <p className="text-sm text-muted-foreground">{locale === "pt-BR" ? "Enviado por: " : "Submitted by: "}{m.evidenceBy ? (players[m.evidenceBy]?.officialName || players[m.evidenceBy]?.name || m.evidenceBy) : (locale === "pt-BR" ? "Não registrado (partida antiga)" : "Not recorded (older match)")}{m.evidenceAt ? ` · ${new Date(m.evidenceAt).toLocaleString(locale)}` : ""}</p> : null}
                 {m.evidence ? (
                   <div className="border-border/70 relative aspect-video overflow-hidden rounded-lg border">
                     {/* eslint-disable-next-line @next/next/no-img-element -- print servido pelo game */}

@@ -697,7 +697,14 @@ export async function pendingVerifications(
 
 export async function modQueue(
   db: PrismaClient,
+  page = 1,
+  status: "ALL" | "COMPLETED" | "CANCELLED" | "INVALIDATED" | "UNDER_REVIEW" = "COMPLETED",
 ) {
+  const counts = await db.match.groupBy({ by: ["status"], _count: { _all: true } });
+  const totals = Object.fromEntries(counts.map(r => [r.status, r._count._all]));
+  totals.ALL = counts.reduce((sum, r) => sum + r._count._all, 0);
+  const totalPages = Math.max(1, Math.ceil((totals[status] ?? 0) / 30));
+  const currentPage = Math.min(totalPages, Math.max(1, Number.isSafeInteger(page) ? page : 1));
   const [review, recent] =
     await Promise.all([
       db.match.findMany({
@@ -705,25 +712,18 @@ export async function modQueue(
           status:
             "UNDER_REVIEW",
         },
-        orderBy: {
-          finishedAt: "asc",
-        },
+        orderBy: [{ finishedAt: "asc" }, { id: "asc" }],
+        skip: status === "UNDER_REVIEW" ? (currentPage - 1) * 30 : 0,
+        take: 30,
         include: withSeats,
       }),
 
       db.match.findMany({
         where: {
-          status: {
-            in: [
-              "COMPLETED",
-              "INVALIDATED",
-              "CANCELLED",
-            ],
-          },
+          ...(status === "ALL" ? {} : { status }),
         },
-        orderBy: {
-          finishedAt: "desc",
-        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (currentPage - 1) * 30,
         take: 30,
         include: withSeats,
       }),
@@ -735,16 +735,13 @@ export async function modQueue(
   ];
 
   return {
+    pagination: { page: currentPage, totalPages, total: totals[status] ?? 0 },
+    totals,
     review:
       review.map(fromRow),
 
     recent:
-      recent
-        .map(fromRow)
-        .filter(
-          (m) =>
-            m.maps.length > 0,
-        ),
+      recent.map(fromRow),
 
     players:
       peopleOf(all),

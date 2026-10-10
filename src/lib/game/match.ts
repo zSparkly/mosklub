@@ -613,6 +613,8 @@ export function attachEvidence(
     {
       ...match,
       evidence: key,
+      evidenceBy: pid,
+      evidenceAt: now,
     },
 
     now,

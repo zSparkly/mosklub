@@ -559,6 +559,8 @@ describe("correções da revisão", () => {
   it("print: o primeiro fica, ninguém troca depois", () => {
     const { m, t } = unlocked();
     const a = M.attachEvidence(m, t, "p0", "primeiro.webp");
+    expect(a.evidenceBy).toBe("p0");
+    expect(a.evidenceAt).toBe(t);
     expect(M.attachEvidence(a, t, "p1", "troca.webp")).toBe(a);
   });
   it("quem não está na partida não vê código, votos nem pedidos de cancelamento", () => {

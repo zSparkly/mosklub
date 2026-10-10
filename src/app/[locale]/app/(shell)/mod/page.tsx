@@ -11,12 +11,17 @@ export const dynamic = "force-dynamic";
 
 export default async function ModPage({
   params,
+  searchParams,
 }: {
   params: Promise<{
     locale: string;
   }>;
+  searchParams: Promise<{ page?: string; tab?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
+  const initialBucket = ["ALL", "COMPLETED", "CANCELLED", "INVALIDATED", "UNDER_REVIEW", "PLAYERS"].includes(query.tab ?? "") ? query.tab! : "VERIFICATIONS";
+  const status = (["ALL", "COMPLETED", "CANCELLED", "INVALIDATED", "UNDER_REVIEW"].includes(initialBucket) ? initialBucket : "ALL") as "ALL" | "COMPLETED" | "CANCELLED" | "INVALIDATED" | "UNDER_REVIEW";
 
   const me = await getMe();
 
@@ -29,12 +34,14 @@ export default async function ModPage({
 
   const [queue, verifications] =
     await Promise.all([
-      modQueue(db),
+      modQueue(db, Number(query.page ?? 1), status),
       pendingVerifications(db),
     ]);
 
   return (
     <ModView
+      key={`${initialBucket}:${queue.pagination.page}`}
+      initialBucket={initialBucket as "ALL" | "COMPLETED" | "CANCELLED" | "INVALIDATED" | "UNDER_REVIEW" | "PLAYERS" | "VERIFICATIONS"}
       {...queue}
       canInvalidate={me?.role === "ADMIN" || me?.role === "OWNER"}
       verifications={verifications}

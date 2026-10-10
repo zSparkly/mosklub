@@ -56,6 +56,8 @@ export interface LiveMatch {
   cancelYes: string[];
   resultVotes: Record<string, Team>;
   evidence: string | null;
+  evidenceBy?: string;
+  evidenceAt?: number;
   winner: Team | null;
   deltas: Record<string, number> | null;
   reviewReason: "split" | "timeout" | null;

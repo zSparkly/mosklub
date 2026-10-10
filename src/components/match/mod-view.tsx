@@ -18,6 +18,7 @@ import {
 } from "react";
 
 import { MatchStatusBadge } from "./match-status-badge";
+import { useRouter } from "@/i18n/navigation";
 import { MetricsStrip } from "./metrics-strip";
 import { ModPlayers } from "./mod-players";
 import { ModReview } from "./mod-review";
@@ -49,6 +50,7 @@ import type {
 } from "@/lib/game/types";
 
 type Bucket =
+  | "ALL"
   | "VERIFICATIONS"
   | "UNDER_REVIEW"
   | "COMPLETED"
@@ -63,6 +65,9 @@ export function ModView({
   mod,
   verifications,
   canInvalidate,
+  initialBucket = "VERIFICATIONS",
+  pagination,
+  totals,
 }: {
   review: LiveMatch[];
   recent: LiveMatch[];
@@ -76,19 +81,24 @@ export function ModView({
   >;
   verifications: VerificationQueueRow[];
   canInvalidate: boolean;
+  initialBucket?: Bucket;
+  pagination: { page: number; totalPages: number; total: number };
+  totals: Record<string, number>;
 }) {
   const t =
     useTranslations("mod");
 
   const locale =
     useLocale();
+  const router = useRouter();
+  const navigate = (tab: string, page = 1) => router.push(`/app/mod?tab=${tab}&page=${page}`);
 
   const [
     bucket,
     setBucket,
   ] =
     useState<Bucket>(
-      "VERIFICATIONS",
+      initialBucket,
     );
 
   const [
@@ -111,6 +121,7 @@ export function ModView({
         );
 
       return {
+        ALL: recent,
         VERIFICATIONS:
           [] as LiveMatch[],
 
@@ -180,9 +191,7 @@ export function ModView({
               label:
                 t("review"),
               value:
-                byStatus
-                  .UNDER_REVIEW
-                  .length,
+                totals.UNDER_REVIEW ?? 0,
               icon:
                 ShieldAlert,
               tone:
@@ -192,9 +201,7 @@ export function ModView({
               label:
                 t("completed"),
               value:
-                byStatus
-                  .COMPLETED
-                  .length,
+                totals.COMPLETED ?? 0,
               icon:
                 Archive,
             },
@@ -204,9 +211,7 @@ export function ModView({
                   "invalidated",
                 ),
               value:
-                byStatus
-                  .INVALIDATED
-                  .length,
+                totals.INVALIDATED ?? 0,
               icon:
                 Ban,
               tone:
@@ -218,13 +223,10 @@ export function ModView({
 
       <Tabs
         value={bucket}
-        onValueChange={(value) =>
-          setBucket(
-            value as Bucket,
-          )
-        }
+        onValueChange={(value) => { setBucket(value as Bucket); navigate(value); }}
       >
         <TabsList>
+          <TabsTrigger value="ALL">{locale === "pt-BR" ? "Todas as partidas" : "All matches"}</TabsTrigger>
           <TabsTrigger value="VERIFICATIONS">
             <BadgeCheck
               className="size-3.5"
@@ -513,6 +515,11 @@ export function ModView({
         </Table>
       </div>
 
+      {bucket !== "PLAYERS" && bucket !== "VERIFICATIONS" ? <div className="flex items-center justify-between gap-3 text-sm">
+        <Button variant="outline" disabled={pagination.page <= 1} onClick={() => navigate(bucket, pagination.page - 1)}>{locale === "pt-BR" ? "Anterior" : "Previous"}</Button>
+        <span>{locale === "pt-BR" ? "Página" : "Page"} {pagination.page} / {pagination.totalPages} · {pagination.total} {locale === "pt-BR" ? "partidas" : "matches"}</span>
+        <Button variant="outline" disabled={pagination.page >= pagination.totalPages} onClick={() => navigate(bucket, pagination.page + 1)}>{locale === "pt-BR" ? "Próxima" : "Next"}</Button>
+      </div> : null}
       <ModReview
         canInvalidate={canInvalidate}
         m={open}
