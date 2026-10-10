@@ -1,6 +1,6 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
+import { useUser, SignOutButton } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ export function OnboardingForm() {
   const [nickname, setNickname] = useState("");
   const [roles, setRoles] = useState<PlayerRole[]>(["FLEX"]);
   const [saving, setSaving] = useState(false);
+  const [newProfileConfirmed, setNewProfileConfirmed] = useState(false);
 
   useEffect(() => {
     if (!user || nickname) {
@@ -37,6 +38,7 @@ export function OnboardingForm() {
   }, [user, nickname]);
 
   async function finish() {
+    if (!newProfileConfirmed) return;
     const cleanNickname = nickname.trim();
 
     if (!cleanNickname) {
@@ -108,6 +110,12 @@ export function OnboardingForm() {
           </p>
         </div>
 
+        <div className="rounded-card border border-primary/40 bg-primary/10 p-4 text-sm">
+          <p className="font-semibold">Já tem perfil, pontos ou partidas no mosKlub?</p>
+          <p className="mt-2">Não crie outro perfil. Saia e entre pelo Google ou e-mail usado originalmente; depois vincule o Discord. Esta identidade de login ainda não tem um perfil associado.</p>
+          <SignOutButton redirectUrl="/sign-in"><Button variant="outline" className="mt-3">Entrar na minha conta original</Button></SignOutButton>
+        </div>
+
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nick">
             Nickname
@@ -175,11 +183,16 @@ export function OnboardingForm() {
           </p>
         </div>
 
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={newProfileConfirmed} onChange={e => setNewProfileConfirmed(e.target.checked)} className="mt-1" />
+          <span>Sou novo no mosKlub e quero criar meu primeiro perfil. Não estou tentando recuperar uma conta existente.</span>
+        </label>
+
         <Button
           type="button"
           onClick={() => void finish()}
           disabled={
-            saving || !nickname.trim()
+            saving || !nickname.trim() || !newProfileConfirmed
           }
           className="h-12 font-display text-base"
         >
