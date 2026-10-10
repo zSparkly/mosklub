@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { NovatoBadge } from "@/components/player/novato-badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "@/i18n/navigation";
 import { rankImg, rankLabel } from "@/lib/game-data";
 import type { PublicPlayer, Team } from "@/lib/game/types";
@@ -79,6 +80,11 @@ export function TeamList({
                 width={26}
                 height={26}
               />
+
+              <Avatar className="size-7 ring-1 ring-border/60">
+                <AvatarImage src={`/api/profile/${encodeURIComponent(id)}/avatar`} alt="" className="object-cover" />
+                <AvatarFallback className="text-[10px] font-semibold">{gameName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
 
               <Link
                 href={`/app/profile/${me ? "me" : id}`}
