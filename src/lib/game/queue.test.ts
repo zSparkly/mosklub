@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findMatch, pairKey, type QueueEntry } from "./queue";
 import { readyRequeue } from "./party-queue";
 import { splitTeams } from "./matchmaking";
-import { assignRoles } from "./role-assignment";
+import { assignRoles, compositionPenalty } from "./role-assignment";
 
 const players = (count: number): QueueEntry[] => Array.from({ length: count }, (_, i) => ({ playerId: `p${i}`, mm: 1100, rankScore: 1100, joinedAt: i }));
 const duo = (entries: QueueEntry[]) => entries.map((entry, i) => i < 2 ? { ...entry, partyId: "duo" } : entry);
@@ -48,6 +48,14 @@ describe("queue rotation", () => {
 });
 
 describe("role limits", () => {
+  it("accepts the four requested team compositions", () => {
+    for (const [tank, sup, dps] of [[3,2,1], [2,2,2], [1,2,3], [2,3,1]]) {
+      const roles = [...Array(tank).fill("TANK"), ...Array(sup).fill("SUP"), ...Array(dps).fill("DPS")];
+      const assigned = assignRoles(roles.map((role, i) => ({id: String(i), playRoles: [role]})))!;
+      expect(assigned).not.toBeNull();
+      expect(compositionPenalty(assigned)).toBe(0);
+    }
+  });
   it("assigns a two-role player to DPS when three SUP slots are occupied", () => {
     const team = Array.from({length: 3}, (_, i) => ({id: `s${i}`, playRoles: ["SUP"]}));
     expect(assignRoles([...team, {id: "dual", playRoles: ["SUP", "DPS"]}])?.dual).toBe("DPS");

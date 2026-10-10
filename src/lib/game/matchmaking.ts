@@ -31,7 +31,7 @@ export function mmScore(p: {
   );
 }
 
-import { assignRoles } from "./role-assignment";
+import { assignRoles, compositionPenalty } from "./role-assignment";
 
 export interface Split {
   A: string[];
@@ -275,7 +275,7 @@ export function splitTeams(
       const cost =
         balanceCost +
         extremesCost +
-        duoCost;
+        duoCost + 30 * (compositionPenalty(rolesA) + compositionPenalty(rolesB));
 
       if (
         cost <
