@@ -13,6 +13,45 @@ export function CommunitySurprise({playerId}:{playerId:string}) {
     const timer = setTimeout(()=>setOpen(false),Math.max(0,Date.parse(COMMUNITY_EVENT.expiresAt)-Date.now()));
     return ()=>clearTimeout(timer);
   },[key]);
+  useEffect(()=>{
+    if (!open || !window.AudioContext) return;
+    const audio = new AudioContext();
+    let played = false, disposed = false;
+    const play = async () => {
+      try {
+        await audio.resume();
+        if (disposed || played || audio.state !== "running") return;
+        played = true;
+        // Short birthday melody, soft volume, no external audio or tracking.
+        const notes = [[261.63,.22],[261.63,.22],[293.66,.44],[261.63,.44],[349.23,.44],[329.63,.66],
+          [261.63,.22],[261.63,.22],[293.66,.44],[261.63,.44],[392,.44],[349.23,.66]];
+        let at = audio.currentTime + .05;
+        for (const [frequency,duration] of notes) {
+          const oscillator = audio.createOscillator(), gain = audio.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0,at);
+          gain.gain.linearRampToValueAtTime(.06,at+.02);
+          gain.gain.exponentialRampToValueAtTime(.001,at+duration-.01);
+          oscillator.connect(gain);gain.connect(audio.destination);
+          oscillator.start(at);oscillator.stop(at+duration);
+          oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+          at += duration;
+        }
+        window.removeEventListener("pointerdown",play);
+        window.removeEventListener("keydown",play);
+      } catch { /* Browsers may require a user gesture before playing audio. */ }
+    };
+    window.addEventListener("pointerdown",play);
+    window.addEventListener("keydown",play);
+    void play();
+    return ()=>{
+      disposed=true;
+      window.removeEventListener("pointerdown",play);
+      window.removeEventListener("keydown",play);
+      void audio.close().catch(()=>{});
+    };
+  },[open]);
   function close() {
     setOpen(false);
     try { localStorage.setItem(key,"read"); } catch {}
