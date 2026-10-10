@@ -1,0 +1,17 @@
+.mk-carousel-controls { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; color:var(--muted-foreground); font-size:.875rem; }
+.mk-carousel-controls > div { display:flex; gap:.5rem; }
+.mk-carousel-controls button { display:grid; place-items:center; width:42px; height:42px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--foreground); cursor:pointer; }
+.mk-carousel-controls button:disabled { opacity:.35; cursor:default; }
+.mk-carousel-controls button:focus-visible, .mk-carousel-track:focus-visible { outline:2px solid var(--primary); outline-offset:4px; }
+.mk-carousel-track { position:relative; display:flex; gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; padding-bottom:1rem; scrollbar-width:thin; scrollbar-color:var(--primary) transparent; }
+.mk-current-carousel .mk-game-card { flex:0 0 calc((100% - 3rem)/4); min-height:350px; scroll-snap-align:start; grid-column:auto; grid-row:auto; }
+.mk-carousel-count { color:var(--muted-foreground); font-size:.8rem; text-align:right; margin-top:.5rem; }
+.mk-current-guide { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; list-style:none; padding:0; margin:2rem 0; }
+.mk-current-guide li { padding:1.5rem; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+.mk-current-guide-top { display:flex; justify-content:space-between; align-items:center; color:var(--primary); font-weight:800; margin-bottom:1.25rem; }
+.mk-current-guide h3 { font-size:1.25rem; line-height:1.3; font-weight:750; margin-bottom:.75rem; }
+.mk-current-guide p, .mk-current-notice p { color:var(--muted-foreground); line-height:1.7; font-size:.95rem; }
+.mk-current-notice { border:1px solid var(--primary); border-radius:14px; padding:1.25rem; background:var(--card); }
+.mk-current-notice strong { display:block; font-size:1.1rem; margin-bottom:.5rem; }
+@media(max-width:1023px) { .mk-current-carousel .mk-game-card { flex-basis:calc((100% - 1rem)/2); } .mk-current-guide { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:639px) { .mk-current-carousel .mk-game-card { flex-basis:85%; min-height:320px; } .mk-current-guide { grid-template-columns:1fr; } .mk-carousel-controls { font-size:.75rem; } }

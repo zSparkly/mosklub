@@ -46,7 +46,7 @@
     },
     "room": {
       "label": "Sua sala mosKlub",
-      "preview": "Prévia ao vivo",
+      "preview": "Prévia ilustrativa",
       "maps": "Mapas da season",
       "phases": "Etapas da partida",
       "live": "Ao vivo",
@@ -75,7 +75,7 @@
           "name": "Partida",
           "channel": "sala-da-partida",
           "label": "Vale nesta partida",
-          "note": "Ganhar de time mais forte vale mais"
+          "note": "Pontos variam conforme a média da partida"
         }
       },
       "summary": "6v6 competitivo · {mode}"
@@ -246,7 +246,7 @@
     "final": {
       "eyebrow": "Season 1 aberta",
       "title": "Sua próxima partida começa aqui.",
-      "sub": "Conecte o Discord, vincule seu ID e entre na fila.",
+      "sub": "Crie sua conta, vincule o Discord e envie a verificação de jogador. Após a aprovação, entre na fila.",
       "primary": "Começar a jogar",
       "proofsTitle": "Regras na mesa",
       "proofsSub": "Tudo que decide sua partida está escrito e visível.",

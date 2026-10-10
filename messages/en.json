@@ -46,7 +46,7 @@
     },
     "room": {
       "label": "Your mosKlub room",
-      "preview": "Live preview",
+      "preview": "Illustrative preview",
       "maps": "Season maps",
       "phases": "Match phases",
       "live": "Live",
@@ -75,7 +75,7 @@
           "name": "Match",
           "channel": "match-room",
           "label": "On the line",
-          "note": "Beating a stronger team is worth more"
+          "note": "Points vary with the match average"
         }
       },
       "summary": "Competitive 6v6 · {mode}"
@@ -246,7 +246,7 @@
     "final": {
       "eyebrow": "Season 1 is open",
       "title": "Your next match starts here.",
-      "sub": "Connect Discord, link your ID and queue up.",
+      "sub": "Create an account, link Discord and submit player verification. Once approved, join the queue.",
       "primary": "Start playing",
       "proofsTitle": "Rules on the table",
       "proofsSub": "Everything that decides your match is written and visible.",
