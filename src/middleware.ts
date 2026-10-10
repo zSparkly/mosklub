@@ -6,6 +6,7 @@ import { RequestLimiter } from "./lib/request-limiter";
 const mutations = new RequestLimiter(60);
 const reads = new RequestLimiter(180);
 const lookups = new RequestLimiter(30);
+const mediaReads = new RequestLimiter(600);
 
 const intl = createIntlMiddleware(routing);
 
@@ -29,7 +30,9 @@ export default clerkMiddleware(async (auth, req) => {
   }
   if (req.nextUrl.pathname.startsWith("/api/") && req.method === "GET") {
     const { userId } = await auth();
-    if (userId && !(req.nextUrl.pathname === "/api/lookup" ? lookups : reads).allow(userId)) {
+    const limiter = /^\/api\/profile\/[^/]+\/(avatar|banner)$/.test(req.nextUrl.pathname)
+      ? mediaReads : req.nextUrl.pathname === "/api/lookup" ? lookups : reads;
+    if (userId && !limiter.allow(userId)) {
       return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
     }
   }

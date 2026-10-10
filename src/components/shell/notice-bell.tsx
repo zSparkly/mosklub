@@ -27,7 +27,7 @@ export function NoticeBell() {
     let loading = false;
     const known = new Set<string>();
     async function poll() {
-      if (loading) return;
+      if (loading || document.visibilityState === "hidden") return;
       loading = true;
       try {
         const response = await fetch("/api/friends/requests", { cache: "no-store" });

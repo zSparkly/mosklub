@@ -21,7 +21,7 @@ import { useLive } from "@/lib/live/store";
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
@@ -99,6 +99,7 @@ export function FriendsView() {
   const [searching, setSearching] = useState(false);
   const [actionKey, setActionKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const loadError = useRef(false);
 
   const loadSocial = useCallback(async () => {
     const [friendsResponse, requestsResponse] = await Promise.all([
@@ -126,6 +127,10 @@ export function FriendsView() {
     setFriends(friendsData.friends ?? []);
     setIncoming(requestsData.incoming ?? []);
     setOutgoing(requestsData.outgoing ?? []);
+    if (loadError.current) {
+      loadError.current = false;
+      setError(null);
+    }
   }, []);
 
   const searchPlayers = useCallback(
@@ -185,15 +190,36 @@ export function FriendsView() {
     }, [loadSocial, query, searchPlayers]);
 
   useEffect(() => {
-    void (async () => {
+    let disposed = false;
+    let inFlight = false;
+    const reload = async () => {
+      if (inFlight || disposed || document.visibilityState === "hidden") return;
+      inFlight = true;
       try {
         await loadSocial();
       } catch {
-        setError(t("errors.load"));
+        if (!disposed) {
+          loadError.current = true;
+          setError(t("errors.load"));
+        }
       } finally {
-        setLoading(false);
+        inFlight = false;
+        if (!disposed) setLoading(false);
       }
-    })();
+    };
+    void reload();
+    const refresh = () => void reload();
+    const interval = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("friends-updated", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      disposed = true;
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("friends-updated", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [loadSocial, t]);
 
   useEffect(() => {
