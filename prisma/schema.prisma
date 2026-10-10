@@ -184,6 +184,7 @@ model SeasonResult {
 /// `state` guarda o LiveMatch inteiro; as colunas soltas existem só pra filtrar.
 model Match {
   id         String      @id
+  number     Int         @unique @default(autoincrement())
   seasonId   Int
   status     MatchStatus
   state      Json

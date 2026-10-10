@@ -73,7 +73,7 @@ export function ModReview({
           <>
             <SheetHeader className="border-border/60 border-b p-4">
               <SheetTitle className="flex items-center gap-2">
-                {t("detail")} <MatchStatusBadge status={m.status} />
+                  {t("detail")} {m.number ? `#${m.number}` : ""} <MatchStatusBadge status={m.status} />
               </SheetTitle>
               <SheetDescription>
                 {map?.name} · {new Date(m.finishedAt ?? m.createdAt).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}

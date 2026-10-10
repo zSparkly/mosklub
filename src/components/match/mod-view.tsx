@@ -422,6 +422,7 @@ export function ModView({
 
                             <div className="min-w-0">
                               <p className="truncate text-sm font-medium">
+                                {match.number ? `#${match.number} · ` : ""}
                                 {map?.name
                                   .split(
                                     ": ",

@@ -32,6 +32,7 @@ export interface PublicPlayer {
 
 export interface LiveMatch {
   id: string;
+  number?: number;
   seasonId: number;
   status: MatchStatus;
   createdAt: number;

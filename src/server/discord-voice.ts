@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { discordIdFor } from "@/lib/discord-account";
 import type { LiveMatch, Team } from "@/lib/game/types";
+import { fromRow } from "@/lib/db/matches";
 
 export const VOICE_ACCESS = (1024n | 1048576n | 2097152n).toString();
 // Manage Roles is inherited from the bot's guild role. Discord rejects an
@@ -16,7 +17,7 @@ export function voicePermissions(guild: string, bot: string, members: string[]) 
     ...[...new Set(members)].filter(id => id !== bot).map(id => ({ id, type: 1, allow: VOICE_ACCESS, deny: "0" })),
   ];
 }
-export function voiceRoomName(matchId: string, team: Team) { return `Time ${team} - #${matchId}`; }
+export function voiceRoomName(number: number | string, team: Team) { return `Time ${team} - #${number}`; }
 
 /** REST-only bot: no message content, presence, or member-list intents. */
 export class DiscordVoice {
@@ -60,10 +61,10 @@ export class DiscordVoice {
         const owned = (c: Channel) => c.permission_overwrites?.some(o => o.id === bot.id && o.type === 1 && (BigInt(o.allow) & 16n) !== 0n);
         // Recover channels created remotely before a response/DB transaction was lost.
         for (const channel of channels) {
-          const name = /^Time [AB] - #([0-9a-f-]{36})$/.exec(channel.name);
+          const name = /^Time [AB] - #(\d+|[0-9a-f-]{36})$/.exec(channel.name);
           const parent = channels.find(c => c.id === channel.parent_id && c.type === 4 && c.name === "mosKlub — Partidas" && owned(c));
           if (!name || channel.type !== 2 || !parent || !owned(channel) || active.has(name[1])) continue;
-          const match = await tx.match.findUnique({ where: { id: name[1] } });
+          const match = await tx.match.findUnique({ where: /^\d+$/.test(name[1]) ? { number: Number(name[1]) } : { id: name[1] } });
           if (match && !VOICE_STATUSES.includes(match.status)) await this.request(`/channels/${channel.id}`, "DELETE");
         }
         const old = await tx.$queryRaw<Room[]>`SELECT * FROM "DiscordVoiceRoom"`;
@@ -71,7 +72,8 @@ export class DiscordVoice {
           if (active.has(room.matchId)) continue;
           // Never delete channels from a different server/configuration or with changed ownership.
           if (room.guildId !== this.guild) continue;
-          const channel = channels.find(c => c.id === room.channelId || (!room.channelId && c.name === voiceRoomName(room.matchId, room.team) && c.parent_id === room.categoryId));
+          const match = await tx.match.findUnique({ where: { id: room.matchId } });
+          const channel = channels.find(c => c.id === room.channelId || (!room.channelId && (c.name === voiceRoomName(match?.number ?? room.matchId, room.team) || c.name === voiceRoomName(room.matchId, room.team)) && c.parent_id === room.categoryId));
           if (channel) {
             if (channel.type !== 2 || channel.parent_id !== room.categoryId || !owned(channel)) throw new Error("Discord room ownership mismatch");
             await this.request(`/channels/${channel.id}`, "DELETE");
@@ -86,7 +88,7 @@ export class DiscordVoice {
           });
         }
         for (const row of rows) {
-          const m = row.state as unknown as LiveMatch;
+          const m = fromRow(row);
           const players = await tx.player.findMany({ where: { id: { in: m.playerIds } } });
           const identities = new Map<string, string>();
           for (const p of players) {
@@ -101,13 +103,13 @@ export class DiscordVoice {
             await tx.$executeRaw`INSERT INTO "DiscordVoiceRoom" ("matchId","team","guildId","categoryId") VALUES (${m.id},${team},${this.guild},${category.id}) ON CONFLICT DO NOTHING`;
             const [saved] = await tx.$queryRaw<Room[]>`SELECT * FROM "DiscordVoiceRoom" WHERE "matchId"=${m.id} AND "team"=${team}`;
             if (saved.guildId !== this.guild || saved.categoryId !== category.id) throw new Error("Discord room configuration mismatch");
-            let channel = channels.find(c => saved.channelId ? c.id === saved.channelId : c.name === voiceRoomName(m.id, team) && c.parent_id === category.id && owned(c));
-            const payload = { name: voiceRoomName(m.id, team), type: 2, parent_id: category.id, user_limit: 6, permission_overwrites: voicePermissions(this.guild, bot.id, ids) };
+            let channel = channels.find(c => saved.channelId ? c.id === saved.channelId : (c.name === voiceRoomName(row.number, team) || c.name === voiceRoomName(m.id, team)) && c.parent_id === category.id && owned(c));
+            const payload = { name: voiceRoomName(row.number, team), type: 2, parent_id: category.id, user_limit: 6, permission_overwrites: voicePermissions(this.guild, bot.id, ids) };
             if (!channel) channel = await this.request<Channel>(`/guilds/${this.guild}/channels`, "POST", payload);
             else {
               if (channel.type !== 2 || channel.parent_id !== category.id || !owned(channel)) throw new Error("Discord room ownership mismatch");
               const normalize = (list: { id: string; type: number; allow: string; deny: string }[]) => JSON.stringify(list.map(o => `${o.id}:${o.type}:${o.allow}:${o.deny}`).sort());
-              if (normalize(channel.permission_overwrites ?? []) !== normalize(payload.permission_overwrites) || channel.user_limit !== 6) {
+              if (channel.name !== payload.name || normalize(channel.permission_overwrites ?? []) !== normalize(payload.permission_overwrites) || channel.user_limit !== 6) {
                 await this.request(`/channels/${channel.id}`, "PATCH", {name:payload.name,parent_id:payload.parent_id,user_limit:payload.user_limit,permission_overwrites:payload.permission_overwrites});
               }
             }

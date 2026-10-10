@@ -12,8 +12,8 @@ it("denies public access and grants only the bot and this team's members", () =>
   expect(BigInt(permissions.find(p => p.id === "bot")!.allow) & 268435456n).toBe(0n);
 });
 it("uses stable unique channel names for recovery", () => {
-  expect(voiceRoomName("match-123", "A")).toBe("Time A - #match-123");
-  expect(voiceRoomName("match-123", "A")).not.toBe(voiceRoomName("match-123", "B"));
+  expect(voiceRoomName(123, "A")).toBe("Time A - #123");
+  expect(voiceRoomName(123, "A")).not.toBe(voiceRoomName(123, "B"));
 });
 it("accepts only verified provider user IDs, never profile names or identification IDs", () => {
   expect(verifiedDiscordId({ externalAccounts: [{ provider: "oauth_discord", providerUserId: "123456789012345678", verification: { status: "verified" } }] })).toBe("123456789012345678");

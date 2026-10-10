@@ -418,7 +418,7 @@ function HistoryItem({
               "line-through decoration-danger",
           )}
         >
-          {map?.name ??
+          {h.match.number ? `#${h.match.number} · ` : ""}{map?.name ??
             "—"}{" "}
           ·{" "}
 

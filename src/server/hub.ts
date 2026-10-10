@@ -1354,12 +1354,18 @@ private duoState(
     this.entries.set(m.id, entries);
     console.info("[queue] match selection", JSON.stringify({matchId:m.id, prioritySelected:entries.filter(e=>e.priorityAt!==undefined).map(e=>e.playerId), priorityWaiting:[...this.queue.values()].filter(e=>e.priorityAt!==undefined).map(e=>({id:e.playerId,rank:e.rankScore,mm:e.mm,roles:e.playRoles,partyId:e.partyId}))}));
     this.track(m);
-    this.persist(m.id, () =>
-      insertMatch(this.db, m).catch((e) => {
+    this.persist(m.id, async () => {
+      const row = await insertMatch(this.db, m).catch(async (e) => {
         // Retry depois de um insert que gravou mas não respondeu: a linha já existe.
         if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
-      }),
-    );
+        return this.db.match.findUniqueOrThrow({ where: { id: m.id } });
+      });
+      if (!row) return; // Unit-test persistence mocks do not return a row.
+      m.number = row.number;
+      const current = this.active.get(m.id) ?? this.last.get(ids[0]);
+      if (current?.id === m.id) current.number = row.number;
+      for (const id of ids) this.push(id, Date.now());
+    });
     for (const id of ids) {
       this.emit(id, "notice", { key: "matchFound" });
       this.push(id, now);

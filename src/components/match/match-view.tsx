@@ -53,9 +53,9 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
     );
   }
 
-  if (m.status === "MAP_VETO") return <><DiscordVoiceLink matchId={m.id} /><VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} /></>;
+  if (m.status === "MAP_VETO") return <><p className="text-sm font-semibold">{m.number ? `#${m.number}` : "—"} <MatchStatusBadge status={m.status} /></p><DiscordVoiceLink matchId={m.id} /><VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} /></>;
 
-  const shortId = `#${m.id.replace(/[^0-9a-f]/g, "").slice(0, 6)}`;
+  const shortId = m.number ? `#${m.number}` : "—";
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-5">

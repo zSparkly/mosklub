@@ -8,7 +8,7 @@ export const matchRow = (m: LiveMatch) => ({
   map: m.selectedMap,
   finishedAt: m.finishedAt ? new Date(m.finishedAt) : null,
 });
-export const fromRow = (r: { state: Prisma.JsonValue }) => r.state as unknown as LiveMatch;
+export const fromRow = (r: { state: Prisma.JsonValue; number?: number }) => ({ ...r.state as unknown as LiveMatch, ...(r.number === undefined ? {} : { number: r.number }) });
 
 export function insertMatch(db: PrismaClient, m: LiveMatch) {
   return db.match.create({

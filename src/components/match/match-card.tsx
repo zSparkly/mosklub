@@ -19,7 +19,7 @@ export function MatchCard({ match, meId, href }: { match: LiveMatch; meId: strin
   const locale = useLocale();
   const map = match.selectedMap ? mapInfo(match.selectedMap) : null;
   const userDelta = match.deltas?.[meId];
-  const shortId = `#${match.id.replace(/[^0-9]/g, "").slice(-6) || match.id}`;
+  const shortId = match.number ? `#${match.number}` : "—";
   const date = new Date(match.finishedAt ?? match.createdAt);
 
   return (
