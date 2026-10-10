@@ -432,7 +432,9 @@
       "errors": {
         "busy": "You're already queued or in a match.",
         "banned": "Account suspended. Contact moderation.",
-        "cooldown": "Cooldown active after a missed ready check.",
+        "cooldown": "You are temporarily blocked from the queue for missing confirmation. You can rejoin in {time}.",
+        "duoCooldown": "A Duo member is temporarily blocked from the queue. Check the countdown on their home page.",
+        "rate_limited": "Too many attempts. Wait up to one minute and try again.",
         "offline": "No connection to the server. Try again shortly."
       }
     },

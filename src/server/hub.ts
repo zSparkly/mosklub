@@ -92,6 +92,9 @@ export class Hub {
     ) {}
 
   async boot() {
+    for (const p of await this.db.player.findMany({where: {cooldownUntil: {gt: new Date()}}, select: {id: true, cooldownUntil: true}})) {
+      if (p.cooldownUntil) this.cooldown.set(p.id, p.cooldownUntil.getTime());
+    }
     const savedParties = await this.db.$queryRaw<{ state: DuoParty }[]>`SELECT DISTINCT ON ("partyId") "state" FROM "DuoMembership"`;
     for (const {state: party} of savedParties) {
       this.duoParties.set(party.id, party);

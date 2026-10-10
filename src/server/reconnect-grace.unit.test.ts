@@ -1,5 +1,15 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { ReconnectGrace } from "./reconnect-grace";
+import { RequestLimiter } from "@/lib/request-limiter";
+
+it("limits account traffic across calls and resets after the window", () => {
+  const limiter = new RequestLimiter(2, 1000);
+  expect(limiter.allow("p0", 0)).toBe(true);
+  expect(limiter.allow("p0", 1)).toBe(true);
+  expect(limiter.allow("p0", 2)).toBe(false);
+  expect(limiter.allow("p1", 2)).toBe(true);
+  expect(limiter.allow("p0", 1000)).toBe(true);
+});
 
 afterEach(() => vi.useRealTimers());
 

@@ -411,9 +411,9 @@
         "size": "{n} na fila"
       },
       "cooldown": {
-        "label": "Cooldown",
+        "label": "Bloqueio temporário da fila",
         "title": "Fila bloqueada",
-        "text": "Você não confirmou o último ready check. Libera em {time}.",
+        "text": "Você não confirmou a partida e está temporariamente bloqueado da fila. Faltam {time} para poder entrar novamente.",
         "action": "Aguarde"
       },
       "active": {
@@ -432,7 +432,9 @@
       "errors": {
         "busy": "Você já está na fila ou em partida.",
         "banned": "Conta suspensa. Fala com a moderação.",
-        "cooldown": "Cooldown ativo por ter perdido um ready check.",
+        "cooldown": "Você está temporariamente bloqueado da fila por não confirmar a partida. Faltam {time} para voltar.",
+        "duoCooldown": "Um integrante do Duo está temporariamente bloqueado da fila. Confira a contagem regressiva na página inicial dele.",
+        "rate_limited": "Muitas tentativas em pouco tempo. Aguarde até um minuto e tente novamente.",
         "offline": "Sem conexão com o servidor. Tenta de novo em instantes."
       }
     },

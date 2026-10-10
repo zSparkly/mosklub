@@ -23,6 +23,7 @@ import {
 import type { Verify } from "./auth";
 import { Hub } from "./hub";
 import { ReconnectGrace } from "./reconnect-grace";
+import { RequestLimiter } from "@/lib/request-limiter";
 
 export const MAX_UPLOAD =
   5 * 1024 * 1024;
@@ -111,6 +112,8 @@ export function createGameServer(
   const now =
     o.now ?? Date.now;
   const reconnectGrace = new ReconnectGrace();
+  const packets = new RequestLimiter(120);
+  const uploads = new RequestLimiter(10);
 
   /**
    * `io` é declarado mais abaixo.
@@ -158,6 +161,11 @@ export function createGameServer(
             "unauthorized",
         },
       );
+    }
+
+    if (!uploads.allow(pid)) {
+      res.setHeader("Retry-After", "60");
+      return send(res, 429, {error: "rate_limited"});
     }
 
     if (
@@ -403,6 +411,8 @@ export function createGameServer(
       {
         path:
           "/rt/socket.io",
+        maxHttpBufferSize: 16 * 1024,
+        allowRequest: (req, done) => done(null, !o.corsOrigin || !req.headers.origin || req.headers.origin === o.corsOrigin),
 
         cors:
           o.corsOrigin
@@ -464,6 +474,11 @@ export function createGameServer(
         const pid: string =
           socket.data.pid;
         reconnectGrace.connected(pid);
+        socket.use((packet, next) => {
+          if (packets.allow(pid)) return next();
+          const ack = packet[packet.length - 1];
+          if (typeof ack === "function") ack({error: "rate_limited"});
+        });
 
         /**
          * Todas as abas do mesmo jogador

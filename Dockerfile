@@ -12,7 +12,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm prisma generate && pnpm build && pnpm build:game
+RUN pnpm prisma generate && pnpm test:unit && pnpm build && pnpm build:game
 
 FROM base AS web
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0

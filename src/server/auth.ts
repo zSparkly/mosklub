@@ -4,7 +4,10 @@ import type { PrismaClient } from "@prisma/client";
 
 export type Verify = (token: string) => Promise<string | null>;
 
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const same = (a: string, b: string) => {
+  const left = Buffer.from(a), right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+};
 
 /**
  * Token do Clerk vira o player do clerkId.

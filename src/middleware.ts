@@ -2,6 +2,8 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import { RequestLimiter } from "./lib/request-limiter";
+const mutations = new RequestLimiter(60);
 
 const intl = createIntlMiddleware(routing);
 
@@ -12,6 +14,16 @@ function devClockSkew() {
 const isApp = createRouteMatcher(["/app(.*)", "/en/app(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
+  if (req.nextUrl.pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    try {
+      const origin = req.headers.get("origin");
+      if (!origin || new URL(origin).host !== req.headers.get("host")) return NextResponse.json({error: "invalid_origin"}, {status: 403});
+    } catch { return NextResponse.json({error: "invalid_origin"}, {status: 403}); }
+    const {userId} = await auth();
+    if (!userId) return NextResponse.json({error: "unauthorized"}, {status: 401});
+    if (!mutations.allow(userId)) return NextResponse.json({error: "rate_limited"}, {status: 429, headers: {"Retry-After": "60"}});
+    if (Number(req.headers.get("content-length") ?? 0) > 6 * 1024 * 1024) return NextResponse.json({error: "body_too_large"}, {status: 413});
+  }
   if (req.nextUrl.pathname.startsWith("/api") || req.nextUrl.pathname.startsWith("/rt")) return;
   if (isApp(req) && !(await auth()).userId) {
     const prefix = req.nextUrl.pathname.startsWith("/en/") ? "/en" : "";

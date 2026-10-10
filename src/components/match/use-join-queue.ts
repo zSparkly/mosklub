@@ -6,8 +6,10 @@ import { toast } from "sonner";
 
 import { joinQueue } from "@/lib/live/socket";
 import { primeMatchAudio } from "@/lib/desktop-notifications";
+import { useLive } from "@/lib/live/store";
+import { mmss } from "@/lib/use-now";
 
-const ERRORS = new Set(["busy", "banned", "cooldown", "offline"]);
+const ERRORS = new Set(["busy", "banned", "cooldown", "offline", "rate_limited"]);
 
 /** Entra na fila e, no mesmo clique, pede permissão de notificação (o browser exige gesto do usuário). */
 export function useJoinQueue() {
@@ -18,7 +20,11 @@ export function useJoinQueue() {
     else if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
     else if (typeof Notification !== "undefined" && Notification.permission === "denied") toast.info("Ative as notificações nas permissões deste site no navegador para receber o aviso do Windows.");
     void joinQueue().then((e) => {
-      if (e) toast.error(t(ERRORS.has(e) ? (e as "busy") : "offline"));
+      if (e === "cooldown") {
+        const live = useLive.getState();
+        const remaining = Math.max(0, (live.s?.me.cooldownUntil ?? 0) - Date.now() - live.offset);
+        toast.error(remaining > 0 ? t("cooldown", {time: mmss(remaining)}) : t("duoCooldown"));
+      } else if (e) toast.error(t(ERRORS.has(e) ? (e as "busy") : "offline"));
     });
   }, [t]);
 }
