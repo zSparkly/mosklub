@@ -13,9 +13,16 @@ const history = () => {
 };
 
 describe("queue rotation", () => {
-  it("briefly holds a repeated group of twelve but never holds it forever", () => {
-    expect(findMatch(players(12), 1000, history())).toBeNull();
-    expect(findMatch(players(12), 90_012, history())).toHaveLength(12);
+  it("holds the last cohort indefinitely until different players queue", () => {
+    const last = [players(12).map(p => p.playerId)];
+    expect(findMatch(players(12), 1000, history(), last)).toBeNull();
+    expect(findMatch(players(12), 86_400_000, history(), last)).toBeNull();
+    expect(findMatch(players(13), 1000, history(), last)).toContain("p12");
+  });
+  it("allows the first lobby and does not block an older cohort after members played elsewhere", () => {
+    expect(findMatch(players(12), 1000)).toHaveLength(12);
+    const last = [players(12).map(p => p.playerId), ["p0", ...players(11).map(p => `new-${p.playerId}`)]];
+    expect(findMatch(players(12), 1000, history(), last)).toHaveLength(12);
   });
   it("rotates players even with only thirteen available", () => {
     expect(findMatch(players(13), 1000, history())).toContain("p12");

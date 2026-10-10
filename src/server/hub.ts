@@ -93,7 +93,7 @@ export class Hub {
 
   async boot() {
     const recent = await this.db.match.findMany({
-      where: { createdAt: { gte: new Date(Date.now() - 86_400_000) }, status: { in: ["COMPLETED", "IN_PROGRESS", "UNDER_REVIEW"] } },
+      where: { status: { in: ["COMPLETED", "IN_PROGRESS", "UNDER_REVIEW"] } },
       orderBy: { createdAt: "desc" }, take: 100, include: { seats: { select: { playerId: true } } },
     });
     this.recentLobbies = recent.reverse().map(m => ({ ids: m.seats.map(seat => seat.playerId), at: m.createdAt.getTime() }));
@@ -836,13 +836,13 @@ pushDuo(pid: string) {
       if (this.queue.size >= 12) {
         const season = await currentSeason(this.db);
         let ids: string[] | null;
-        this.recentLobbies = this.recentLobbies.filter(lobby => now - lobby.at < 86_400_000).slice(-100);
+        this.recentLobbies = this.recentLobbies.slice(-100);
         const repeats = new Map<string, number>();
         for (const lobby of this.recentLobbies) for (let i = 0; i < lobby.ids.length; i++) for (let j = i + 1; j < lobby.ids.length; j++) {
           const key = pairKey(lobby.ids[i], lobby.ids[j]);
           repeats.set(key, (repeats.get(key) ?? 0) + 1);
         }
-        while ((ids = findMatch([...this.queue.values()], now, repeats))) this.start(ids, season.id, now);
+        while ((ids = findMatch([...this.queue.values()], now, repeats, this.recentLobbies.map(lobby => lobby.ids)))) this.start(ids, season.id, now);
       }
       for (const pid of this.queue.keys()) this.push(pid, now);
     } finally {

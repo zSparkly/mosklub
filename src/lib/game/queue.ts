@@ -639,6 +639,7 @@ function pickPartyRankCompatibleLobby(
   anchor: QueueUnit,
   maxRankGap: number,
   repeats?: RepeatHistory,
+  blockedGroups: ReadonlySet<string>[] = [],
 ): QueueEntry[] | null {
   const nearEntries =
     flattenUnits(
@@ -785,6 +786,7 @@ function pickPartyRankCompatibleLobby(
       // using whole party units from the same validated rank window.
       const valid = (units: QueueUnit[]) => {
         const entries = flattenUnits(units);
+        if (blockedGroups.some(group => entries.every(e => group.has(e.playerId)))) return false;
         if (!assignRoles(entries.map(e => ({ id: e.playerId, playRoles: e.playRoles })), 6)) return false;
         try { splitTeams(entries.map(e => ({ id: e.playerId, mm: e.mm, partyId: e.partyId, playRoles: e.playRoles }))); return true; }
         catch { return false; }
@@ -866,6 +868,7 @@ export function findMatch(
   queue: QueueEntry[],
   now: number,
   history?: RepeatHistory,
+  recentLobbies: readonly (readonly string[])[] = [],
 ): string[] | null {
   if (
     queue.length < 12
@@ -886,14 +889,13 @@ export function findMatch(
    * exatamente igual para fila solo.
    */
   const repeats = history;
-  if (queue.length === 12 && history?.size && now - Math.max(...queue.map(e => e.joinedAt)) < 90_000) {
-    let repeatedPairs = 0;
-    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) {
-      if ((history.get(pairKey(queue[i].playerId, queue[j].playerId)) ?? 0) > 0) repeatedPairs++;
-    }
-    if (repeatedPairs >= 50) return null;
-  }
-  if (!hasParties && !repeats?.size && !queue.some(e => e.playRoles?.length)) {
+  // Only block a cohort when that was every member's most recent match.
+  // No timer can release it: a different, eligible combination is required.
+  const lastLobby = new Map<string, number>();
+  recentLobbies.forEach((ids, index) => ids.forEach(id => lastLobby.set(id, index)));
+  const blockedGroups = recentLobbies.flatMap((ids, index) =>
+    ids.length === 12 && ids.every(id => lastLobby.get(id) === index) ? [new Set(ids)] : []);
+  if (!hasParties && !repeats?.size && !blockedGroups.length && !queue.some(e => e.playRoles?.length)) {
     const anchors = [
       ...queue,
     ].sort(
@@ -1007,6 +1009,7 @@ export function findMatch(
         anchor,
         maxRankGap,
         repeats,
+        blockedGroups,
       );
 
     if (lobby) {
