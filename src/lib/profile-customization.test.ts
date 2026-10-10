@@ -1,6 +1,14 @@
 import {describe,it,expect} from "vitest";
 import {validProfileDetails} from "./profile-customization";
+import {communityEventActive,COMMUNITY_EVENT} from "./community-event";
 const details={nickname:"Sparkly",favoriteHeroes:["loki","thor","hela"]};
+describe("temporary community surprise",()=>{
+  it("expires at midnight Brasília time",()=>{
+    expect(COMMUNITY_EVENT.expiresAt).toBe("2026-10-10T03:00:00Z");
+    expect(communityEventActive(Date.parse("2026-10-10T02:59:59Z"))).toBe(true);
+    expect(communityEventActive(Date.parse("2026-10-10T03:00:00Z"))).toBe(false);
+  });
+});
 describe("profile customization",()=> {
   it("accepts three distinct favorite heroes and a nickname",()=>expect(validProfileDetails(details)).toBe(true));
   it("rejects more than three favorites",()=>expect(validProfileDetails({...details,favoriteHeroes:[...details.favoriteHeroes,"magik"]})).toBe(false));

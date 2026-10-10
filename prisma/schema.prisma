@@ -92,6 +92,7 @@ model Player {
   profileMedia   ProfileMedia?
   tags           String[] @default([])
   selectedTag    String?
+  dismissedAnnouncements String[] @default([])
   role           Role     @default(PLAYER)
 
   matchesPlayed Int @default(0)
