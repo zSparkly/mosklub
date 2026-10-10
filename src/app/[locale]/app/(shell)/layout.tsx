@@ -5,7 +5,7 @@ import type {
 
 import { ReadyCheckModal } from "@/components/match/ready-check-modal";
 import { CommunitySurprise } from "@/components/shell/community-surprise";
-import { COMMUNITY_EVENT, communityEventActive } from "@/lib/community-event";
+import { communityEventActive } from "@/lib/community-event";
 import { AppHeader } from "@/components/shell/app-header";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { LiveProvider } from "@/components/shell/live-provider";
@@ -117,7 +117,7 @@ export default async function ShellLayout({
         <ReadyCheckModal />
         <NoticeToaster />
         <DuoWidget />
-        {communityEventActive() && !me.dismissedAnnouncements.includes(COMMUNITY_EVENT.id) && <CommunitySurprise playerId={me.id} />}
+        {communityEventActive() && <CommunitySurprise playerId={me.id} />}
       </SidebarProvider>
     </LiveProvider>
   );

@@ -1,17 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { COMMUNITY_EVENT, communityEventActive } from "@/lib/community-event";
 
 export function CommunitySurprise({playerId}:{playerId:string}) {
   const [open,setOpen] = useState(false);
+  const lastClosed = useRef(0);
   const key = `${COMMUNITY_EVENT.id}:${playerId}`;
   useEffect(()=>{
-    let dismissed = false;
-    try { dismissed = localStorage.getItem(key)==="read"; } catch {}
-    setOpen(!dismissed && communityEventActive());
+    const check = () => {
+      if (!communityEventActive()) { setOpen(false); return; }
+      let closedAt = lastClosed.current;
+      try { closedAt = Math.max(closedAt,Number(localStorage.getItem(key)) || 0); } catch {}
+      if (Date.now() - closedAt >= COMMUNITY_EVENT.repeatAfterMs) setOpen(true);
+    };
+    check();
+    const interval = setInterval(check,1000);
     const timer = setTimeout(()=>setOpen(false),Math.max(0,Date.parse(COMMUNITY_EVENT.expiresAt)-Date.now()));
-    return ()=>clearTimeout(timer);
+    return ()=>{clearTimeout(timer);clearInterval(interval);};
   },[key]);
   useEffect(()=>{
     if (!open || !window.AudioContext) return;
@@ -54,8 +60,8 @@ export function CommunitySurprise({playerId}:{playerId:string}) {
   },[open]);
   function close() {
     setOpen(false);
-    try { localStorage.setItem(key,"read"); } catch {}
-    void fetch("/api/community-event/dismiss",{method:"POST",keepalive:true}).catch(()=>{});
+    lastClosed.current=Date.now();
+    try { localStorage.setItem(key,String(Date.now())); } catch {}
   }
   return <Dialog open={open} onOpenChange={value=>{if(!value)close();}}>
     <DialogContent className="max-h-[90dvh] overflow-y-auto border-primary/40 sm:max-w-xl">
