@@ -13,7 +13,7 @@ import { RANKS } from "@/lib/game-data";
 import type { LeaderRow } from "@/lib/game/types";
 import { matchesPlayerSearch } from "@/lib/player-search";
 
-export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string }) {
+export function PlayersView({ rows, meId, relationships }: { rows: LeaderRow[]; meId: string; relationships: Record<string, "FRIENDS" | "OUTGOING" | "INCOMING"> }) {
   const t = useTranslations("players");
   const pr = useTranslations("profile");
   const [q, setQ] = useState("");
@@ -71,7 +71,7 @@ export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string })
         ) : (
           <div className="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3 @7xl/main:grid-cols-4">
             {filtered.map((r) => (
-              <PlayerCard key={r.player.id} row={r} meId={meId} />
+              <PlayerCard key={r.player.id} row={r} meId={meId} friendship={relationships[r.player.id]} allowFriendRequest />
             ))}
           </div>
         )}

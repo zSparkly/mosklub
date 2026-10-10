@@ -14,8 +14,9 @@ import type { LeaderRow } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
 import { TagList } from "./tag-badge";
+import { PlayerFriendButton } from "./player-friend-button";
 
-export function PlayerCard({ row, meId }: { row: LeaderRow; meId: string }) {
+export function PlayerCard({ row, meId, friendship, allowFriendRequest = false }: { row: LeaderRow; meId: string; friendship?: "FRIENDS" | "OUTGOING" | "INCOMING"; allowFriendRequest?: boolean }) {
   const t = useTranslations("players");
   const pr = useTranslations("profile");
   const p = row.player;
@@ -69,7 +70,8 @@ export function PlayerCard({ row, meId }: { row: LeaderRow; meId: string }) {
         </div>
       </CardContent>
 
-      <CardFooter className="border-border/60 justify-end border-t px-3 py-2.5">
+      <CardFooter className="border-border/60 flex-wrap justify-between gap-2 border-t px-3 py-2.5">
+        {allowFriendRequest && !me ? <PlayerFriendButton playerId={p.id} initialRelationship={friendship} /> : <span />}
         <Button asChild size="sm" variant={me ? "default" : "secondary"} className="h-9 gap-1.5">
           <Link href={`/app/profile/${me ? "me" : p.id}`}>
             {t("view")} <ArrowRight className="size-4" aria-hidden />

@@ -739,6 +739,8 @@
     "title": "Jogadores",
     "subtitle": "Quem está jogando a season, com rank oficial, pontos e heróis favoritos.",
     "search": "Buscar por nome, mosKlub ID ou UID do jogo",
+    "addFriend": "Adicionar amigo",
+    "viewRequest": "Ver solicitação",
     "allRanks": "Todos os ranks",
     "allRoles": "Todas as funções",
     "count": "{n} jogadores",
