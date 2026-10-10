@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { heroImg, heroName, rankImg, rankLabel } from "@/lib/game-data";
@@ -36,11 +37,15 @@ export function PlayerCard({ row, meId }: { row: LeaderRow; meId: string }) {
           <span className="bg-background/35 grid size-14 shrink-0 place-items-center rounded-md">
             <Image src={rankImg(p.rank)} alt="" width={50} height={50} />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-display truncate text-base font-bold">{p.name}</p>
             <p className="text-sm font-semibold">{rankLabel(p.rank)}</p>
             <p className="text-muted-foreground text-xs">{(p.playRoles ?? [p.playRole]).map(r => pr(`roles.${r}`)).join(" / ")}</p>
           </div>
+          <Avatar className="size-16 rounded-lg ring-1 ring-border/60">
+            <AvatarImage src={`/api/profile/${encodeURIComponent(p.id)}/avatar`} alt="" className="object-cover" />
+            <AvatarFallback className="rounded-lg text-xl font-semibold">{p.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
         </div>
 
         <dl className="border-border/60 grid grid-cols-3 gap-2 border-t pt-3">
