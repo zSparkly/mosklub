@@ -82,6 +82,7 @@ export function createMatch(
     id: string;
     mm: number;
     partyId?: string;
+    playRoles?: string[];
   }[],
   lockMs = LOCK_MS,
 ): LiveMatch {
@@ -116,6 +117,7 @@ export function createMatch(
       A: split.A,
       B: split.B,
     },
+    assignedRoles: split.assignedRoles,
 
     strength: {
       A: split.strengthA,

@@ -19,6 +19,7 @@ export function TeamList({
   strength,
   hostId,
   highlight,
+  assignedRoles,
 }: {
   players: Record<string, PublicPlayer>;
   meId: string;
@@ -27,6 +28,7 @@ export function TeamList({
   strength: number;
   hostId?: string | null;
   highlight?: boolean;
+  assignedRoles?: Record<string, string>;
 }) {
   const t = useTranslations("veto");
   const c = useTranslations("common");
@@ -85,6 +87,8 @@ export function TeamList({
               </Link>
 
               {p.inMd10 ? <NovatoBadge /> : null}
+
+              {assignedRoles?.[id] ? <span className="text-brand-400 text-[10px] font-semibold uppercase">{assignedRoles[id]}</span> : null}
 
               {me ? (
                 <span className="text-brand-400 text-[10px] font-semibold uppercase">

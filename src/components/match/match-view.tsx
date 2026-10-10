@@ -83,8 +83,8 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
       </div>
 
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
-        <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} />
-        <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} />
+        <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} assignedRoles={m.assignedRoles} />
+        <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} assignedRoles={m.assignedRoles} />
       </div>
     </div>
   );

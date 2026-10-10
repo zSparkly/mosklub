@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { findMatch, pairKey, type QueueEntry } from "./queue";
 import { readyRequeue } from "./party-queue";
+import { splitTeams } from "./matchmaking";
+import { assignRoles } from "./role-assignment";
 
 const players = (count: number): QueueEntry[] => Array.from({ length: count }, (_, i) => ({ playerId: `p${i}`, mm: 1100, rankScore: 1100, joinedAt: i }));
 const duo = (entries: QueueEntry[]) => entries.map((entry, i) => i < 2 ? { ...entry, partyId: "duo" } : entry);
@@ -11,11 +13,12 @@ const history = () => {
 };
 
 describe("queue rotation", () => {
-  it("does not change matchmaking with 24 or fewer queued players", () => {
-    for (const count of [12, 24]) {
-      const queue = players(count);
-      expect(findMatch(queue, 1000, history())).toEqual(findMatch(queue, 1000));
-    }
+  it("briefly holds a repeated group of twelve but never holds it forever", () => {
+    expect(findMatch(players(12), 1000, history())).toBeNull();
+    expect(findMatch(players(12), 90_012, history())).toHaveLength(12);
+  });
+  it("rotates players even with only thirteen available", () => {
+    expect(findMatch(players(13), 1000, history())).toContain("p12");
   });
   it("prefers a fresh lobby above 24 players and retains the oldest anchor", () => {
     const chosen = findMatch(players(25), 1000, history())!;
@@ -41,6 +44,25 @@ describe("queue rotation", () => {
     expect(chosen).toHaveLength(12);
     expect(chosen).toContain("p0");
     expect(chosen).toContain("p1");
+  });
+});
+
+describe("role limits", () => {
+  it("assigns a two-role player to DPS when three SUP slots are occupied", () => {
+    const team = Array.from({length: 3}, (_, i) => ({id: `s${i}`, playRoles: ["SUP"]}));
+    expect(assignRoles([...team, {id: "dual", playRoles: ["SUP", "DPS"]}])?.dual).toBe("DPS");
+  });
+  it("rejects seven DPS-only players, but allows unlimited FLEX", () => {
+    const queue = players(12).map((p, i) => ({...p, playRoles: [i < 7 ? "DPS" : "FLEX"]}));
+    expect(findMatch(queue, 1000)).toBeNull();
+    expect(findMatch(players(12).map(p => ({...p, playRoles: ["FLEX"]})), 1000)).toHaveLength(12);
+  });
+  it("selects an alternative player instead of blocking behind excessive DPS", () => {
+    const queue = players(13).map((p, i) => ({...p, playRoles: [i < 7 ? "DPS" : "FLEX"]}));
+    const ids = findMatch(queue, 1000)!;
+    expect(ids).toHaveLength(12);
+    const split = splitTeams(ids.map(id => {const p = queue.find(p => p.playerId === id)!; return {id, mm:p.mm, playRoles:p.playRoles};}));
+    for (const team of [split.A, split.B]) expect(team.filter(id => split.assignedRoles?.[id] === "DPS").length).toBeLessThanOrEqual(3);
   });
 });
 

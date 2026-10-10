@@ -263,6 +263,7 @@ export class Hub {
         p.rankScore,
 
       joinedAt: now,
+      playRoles: p.playRoles?.length ? p.playRoles : [p.playRole ?? "FLEX"],
     });
 
     this.last.delete(pid);
@@ -1159,6 +1160,7 @@ private async joinDuo(
           {
             playerId:
               memberId,
+            playRoles: player.playRoles?.length ? player.playRoles : [player.playRole ?? "FLEX"],
 
             mm: mmScore({
               rankScore:
@@ -1335,6 +1337,7 @@ private duoState(
   id: e.playerId,
   mm: e.mm,
   partyId: e.partyId,
+  playRoles: e.playRoles,
 })),
       this.lockMs,
     );

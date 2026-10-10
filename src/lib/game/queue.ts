@@ -1,8 +1,12 @@
+import { splitTeams } from "./matchmaking";
+import { assignRoles } from "./role-assignment";
+
 export interface QueueEntry {
   playerId: string;
   mm: number;
   rankScore: number;
   joinedAt: number;
+  playRoles?: string[];
 
   /**
    * Solo = undefined.
@@ -766,7 +770,7 @@ function pickPartyRankCompatibleLobby(
         continue;
       }
 
-      const pickedUnits =
+      let pickedUnits =
         pickExactTwelve(
           variant,
           anchor,
@@ -775,6 +779,35 @@ function pickPartyRankCompatibleLobby(
 
       if (!pickedUnits) {
         continue;
+      }
+
+      // Prefer the ranked/rotated proposal, but replace incompatible roles
+      // using whole party units from the same validated rank window.
+      const valid = (units: QueueUnit[]) => {
+        const entries = flattenUnits(units);
+        if (!assignRoles(entries.map(e => ({ id: e.playerId, playRoles: e.playRoles })), 6)) return false;
+        try { splitTeams(entries.map(e => ({ id: e.playerId, mm: e.mm, partyId: e.partyId, playRoles: e.playRoles }))); return true; }
+        catch { return false; }
+      };
+      if (!valid(pickedUnits)) {
+        if (playerCount === 12) continue;
+        const pool = [...pickedUnits, ...variant.filter(u => !pickedUnits!.includes(u))];
+        let attempts = 0;
+        let replacement: QueueUnit[] | null = null;
+        const search = (index: number, chosen: QueueUnit[], count: number) => {
+          if (replacement || ++attempts > 2000 || count > 12) return;
+          const entries = flattenUnits(chosen);
+          if (!assignRoles(entries.map(e => ({ id: e.playerId, playRoles: e.playRoles })), 6)) return;
+          if (count === 12) { if (valid(chosen)) replacement = chosen; return; }
+          for (let i = index; i < pool.length; i++) {
+            if (pool[i].id === anchor.id) continue;
+            search(i + 1, [...chosen, pool[i]], count + pool[i].entries.length);
+            if (replacement) return;
+          }
+        };
+        search(0, [anchor], anchor.entries.length);
+        if (!replacement) continue;
+        pickedUnits = replacement;
       }
 
       const picked =
@@ -852,8 +885,15 @@ export function findMatch(
    * Mantém comportamento antigo
    * exatamente igual para fila solo.
    */
-  const repeats = queue.length > 24 ? history : undefined;
-  if (!hasParties && !repeats?.size) {
+  const repeats = history;
+  if (queue.length === 12 && history?.size && now - Math.max(...queue.map(e => e.joinedAt)) < 90_000) {
+    let repeatedPairs = 0;
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) {
+      if ((history.get(pairKey(queue[i].playerId, queue[j].playerId)) ?? 0) > 0) repeatedPairs++;
+    }
+    if (repeatedPairs >= 50) return null;
+  }
+  if (!hasParties && !repeats?.size && !queue.some(e => e.playRoles?.length)) {
     const anchors = [
       ...queue,
     ].sort(

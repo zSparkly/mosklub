@@ -31,16 +31,20 @@ export function mmScore(p: {
   );
 }
 
+import { assignRoles } from "./role-assignment";
+
 export interface Split {
   A: string[];
   B: string[];
   strengthA: number;
   strengthB: number;
+  assignedRoles?: Record<string, string>;
 }
 
 export interface SplitPlayer {
   id: string;
   mm: number;
+  playRoles?: string[];
 
   /**
    * Mesmo partyId nos dois
@@ -218,6 +222,9 @@ export function splitTeams(
         return;
       }
 
+      const rolesA = assignRoles(A);
+      const rolesB = assignRoles(B);
+      if (!rolesA || !rolesB) return;
       const a =
         A.map(
           (player) =>
@@ -291,6 +298,7 @@ export function splitTeams(
           strengthA,
 
           strengthB,
+          assignedRoles: { ...rolesA, ...rolesB },
         };
       }
 
