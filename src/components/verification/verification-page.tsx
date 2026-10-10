@@ -32,7 +32,7 @@ type Props = {
 };
 
 const discordUrl =
-  process.env.NEXT_PUBLIC_DISCORD_VERIFICATION_URL || "https://discord.com/channels/1542744377712181318/1554683040452710470";
+  "https://discord.gg/4zzfSVmVbU";
 
 export function VerificationPage({
   mosklubId,
