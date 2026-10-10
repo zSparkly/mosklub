@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { heroImg, heroName, rankImg, rankLabel } from "@/lib/game-data";
+import { rankImg, rankLabel } from "@/lib/game-data";
+import { lordImg, profileHeroName } from "@/lib/profile-heroes";
 import type { LeaderRow } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ export function PlayerCard({ row, meId }: { row: LeaderRow; meId: string }) {
 
         <div className="flex gap-1.5">
           {p.favoriteHeroes.map((h) => (
-            <Image key={h} src={heroImg(h)} alt={heroName(h)} title={heroName(h)} width={36} height={36} className="ring-border rounded-md ring-1" />
+            <Image key={h} src={lordImg(h)} alt={profileHeroName(h)} title={profileHeroName(h)} width={36} height={36} className="ring-border size-9 shrink-0 rounded-md object-contain ring-1" />
           ))}
         </div>
       </CardContent>

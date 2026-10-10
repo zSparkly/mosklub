@@ -241,7 +241,7 @@ export function ProfileView({
                   height={
                     72
                   }
-                  className="rounded-lg transition-transform duration-300 group-hover:scale-105"
+                  className="size-18 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
                 />
 
                 <span className="truncate text-xs font-semibold">

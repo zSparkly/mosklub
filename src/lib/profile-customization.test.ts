@@ -1,4 +1,6 @@
 import {describe,it,expect} from "vitest";
+import { existsSync } from "node:fs";
+import { lordImg, profileHeroName } from "./profile-heroes";
 import {validProfileDetails} from "./profile-customization";
 import {communityEventActive,COMMUNITY_EVENT} from "./community-event";
 const details={nickname:"Sparkly",favoriteHeroes:["loki","thor","hela"]};
@@ -10,6 +12,13 @@ describe("temporary community surprise",()=>{
   });
 });
 describe("profile customization",()=> {
+  it("resolves Hulk variants to existing Lord icons",()=>{
+    for(const slug of ["monster-hulk","hero-hulk"]) {
+      expect(lordImg(slug)).toBe(`/lord-icons/${slug}.webp`);
+      expect(existsSync(`public${lordImg(slug)}`)).toBe(true);
+      expect(profileHeroName(slug)).not.toBe(slug);
+    }
+  });
   it("accepts three distinct favorite heroes and a nickname",()=>expect(validProfileDetails(details)).toBe(true));
   it("rejects more than three favorites",()=>expect(validProfileDetails({...details,favoriteHeroes:[...details.favoriteHeroes,"magik"]})).toBe(false));
   it("allows zero, one or two favorites",()=>{for(const favoriteHeroes of [[],["loki"],["loki","thor"]]) expect(validProfileDetails({...details,favoriteHeroes})).toBe(true);});
