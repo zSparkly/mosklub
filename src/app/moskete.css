@@ -32,23 +32,19 @@ html[data-brand="moskete"] .mk-theme-switch { box-shadow: 0 0 22px -9px #c084fc;
 /* Moderation tabs need a dark surface, not the theme's muted text color. */
 html[data-brand="moskete"] .mk-mod-tabs {
   background: #140d1d;
-  border: 1px solid #604077;
-  padding: 5px;
 }
 html[data-brand="moskete"] .mk-mod-tabs [data-slot="tabs-trigger"] {
   color: #e4d9ee;
-  min-height: 36px;
-  padding: 7px 12px;
 }
 html[data-brand="moskete"] .mk-mod-tabs [data-slot="tabs-trigger"]:hover {
   background: #2d183d;
   color: #fff;
 }
 html[data-brand="moskete"] .mk-mod-tabs [data-state="active"] {
-  background: #4a1b68;
-  border-color: #c084fc;
+  background: #24172f;
+  border-color: #604077;
   color: #fff;
-  box-shadow: 0 0 0 1px rgb(192 132 252 / .2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);
 }
 html[data-brand="moskete"] .mk-mod-tabs [data-slot="tabs-trigger"]:focus-visible {
   outline: 2px solid #e3b8ff;

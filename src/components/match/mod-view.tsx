@@ -225,7 +225,7 @@ export function ModView({
         value={bucket}
         onValueChange={(value) => { setBucket(value as Bucket); navigate(value); }}
       >
-        <TabsList className="mk-mod-tabs h-auto max-w-full flex-wrap justify-start gap-1">
+        <TabsList className="mk-mod-tabs">
           <TabsTrigger value="ALL">{locale === "pt-BR" ? "Todas as partidas" : "All matches"}</TabsTrigger>
           <TabsTrigger value="VERIFICATIONS">
             <BadgeCheck
