@@ -18,6 +18,7 @@ export function makeVerify(db: PrismaClient, env: Record<string, string | undefi
   return async (token) => {
     if (!token) return null;
     if (token.startsWith("bot:")) {
+      if (env.RT_BOT_EXPIRES && Date.now() >= Number(env.RT_BOT_EXPIRES)) return null;
       const [, secret = "", id = ""] = token.split(":");
       const expected = env.RT_BOT_SECRET ?? "";
       if (expected.length < 32 || !same(secret, expected)) return null;

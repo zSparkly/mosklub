@@ -71,6 +71,8 @@ services:
       UPLOAD_DIR: /data/uploads
       RT_PORT: '4000'
       RT_LOCK_MS: '60000'
+      RT_BOT_SECRET: ${RT_BOT_SECRET:-}
+      RT_BOT_EXPIRES: ${RT_BOT_EXPIRES:-}
       DISCORD_REQUIRED: '1'
       DISCORD_GUILD_ID: '1542744377712181318'
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?Required}
