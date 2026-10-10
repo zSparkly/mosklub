@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import type { LiveState } from "@/lib/game/types";
 import { READY_MS } from "@/lib/game/match";
-import { Hub } from "./hub";
+import { Hub, type DuoState } from "./hub";
 
 vi.mock("@/lib/db/queries", () => ({ currentSeason: async () => ({ id: 1 }), toPublic: (p: unknown) => p }));
 vi.mock("@/lib/db/ledger", () => ({ pointsOf: async () => 0, recordCompletion: async () => {} }));
@@ -11,11 +11,13 @@ vi.mock("@/lib/db/matches", () => ({ insertMatch: async () => {}, saveMatch: asy
 async function lobby() {
   const players = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, rankScore: 1100, matchesPlayed: 0, bannedUntil: null, cooldownUntil: null }));
   const states = new Map<string, LiveState>();
+  const duos = new Map<string, DuoState>();
   const db = {
+    $executeRaw: vi.fn(async () => 2),
     player: { findMany: async () => players.slice(0, 2), findUniqueOrThrow: async ({ where }: { where: { id: string } }) => players.find(p => p.id === where.id), updateMany: async () => ({ count: 1 }) },
     friendship: { findUnique: async () => ({ status: "ACCEPTED" }) },
   } as unknown as PrismaClient;
-  const hub = new Hub(db, (pid, event, payload) => { if (event === "state") states.set(pid, payload as LiveState); });
+  const hub = new Hub(db, (pid, event, payload) => { if (event === "state") states.set(pid, payload as LiveState); if (event === "duo") duos.set(pid, payload as DuoState); });
   hub.setOnline("p0", true); hub.setOnline("p1", true);
   expect(await hub.duoInvite("p0", "p1", 1000)).toBeNull();
   expect(await hub.duoAccept("p1", 1000)).toBeNull();
@@ -27,7 +29,7 @@ async function lobby() {
   expect(hub.current("p0")?.id).toBe(hub.current("p1")?.id);
   const match = hub.current("p0")!;
   expect(Object.values(match.teams).some(team => team.includes("p0") && team.includes("p1"))).toBe(true);
-  return { hub, states };
+  return { hub, states, duos, db };
 }
 
 it("a partial Duo confirmation never requeues either member in the real Hub flow", async () => {
@@ -45,4 +47,27 @@ it("a confirmed Duo requeues together when another player misses confirmation", 
   await hub.step(2000 + READY_MS + 1); await hub.flush();
   expect(states.get("p0")?.queue).not.toBeNull();
   expect(states.get("p1")?.queue).not.toBeNull();
+});
+
+it("keeps a Duo across disconnects and cancellation until a member explicitly leaves", async () => {
+  const {hub, duos, db} = await lobby();
+  const party = duos.get("p0")?.party;
+  hub.duoDisconnect("p0");
+  expect(duos.get("p1")?.party).toEqual(party);
+  await hub.step(2000 + READY_MS + 1); await hub.flush();
+  hub.pushDuo("p0");
+  expect(duos.get("p0")?.party).toEqual(party);
+  expect(await hub.duoLeave("p0")).toBeNull();
+  expect(duos.get("p1")?.party).toBeNull();
+  expect(db.$executeRaw).toHaveBeenCalledTimes(2);
+});
+
+it("restores saved Duo membership when the game server boots", async () => {
+  const party = {id: "saved", leaderId: "p0", memberIds: ["p0", "p1"], createdAt: 1000};
+  const db = { $queryRaw: async () => [{state: party}], match: {findMany: async () => []}, player: {findMany: async () => []} } as unknown as PrismaClient;
+  const duos = new Map<string, DuoState>();
+  const hub = new Hub(db, (pid, event, payload) => {if (event === "duo") duos.set(pid, payload as DuoState);});
+  await hub.boot(); hub.pushDuo("p0"); hub.pushDuo("p1");
+  expect(duos.get("p0")?.party).toEqual(party);
+  expect(duos.get("p1")?.party).toEqual(party);
 });

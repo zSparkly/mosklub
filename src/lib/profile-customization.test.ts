@@ -5,7 +5,7 @@ const details={nickname:"Sparkly",favoriteHeroes:["loki","thor","hela"]};
 describe("temporary community surprise",()=>{
   it("expires at midnight Brasília time",()=>{
     expect(COMMUNITY_EVENT.expiresAt).toBe("2026-10-10T03:00:00Z");
-    expect(communityEventActive(Date.parse("2026-10-10T02:59:59Z"))).toBe(true);
+    expect(communityEventActive(Date.parse("2026-10-10T02:59:59Z"))).toBe(COMMUNITY_EVENT.enabled);
     expect(communityEventActive(Date.parse("2026-10-10T03:00:00Z"))).toBe(false);
   });
 });

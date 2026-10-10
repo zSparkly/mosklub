@@ -44,7 +44,16 @@ enum TxKind {
   REVERSAL
 }
 
+model DuoMembership {
+  playerId String @id
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  partyId  String
+  state    Json
+  @@index([partyId])
+}
+
 model Player {
+  duoMembership DuoMembership?
   id        String  @id @default(cuid())
   mosklubId String  @unique
   clerkId   String? @unique

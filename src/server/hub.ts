@@ -92,6 +92,11 @@ export class Hub {
     ) {}
 
   async boot() {
+    const savedParties = await this.db.$queryRaw<{ state: DuoParty }[]>`SELECT DISTINCT ON ("partyId") "state" FROM "DuoMembership"`;
+    for (const {state: party} of savedParties) {
+      this.duoParties.set(party.id, party);
+      for (const pid of party.memberIds) this.partyByPlayer.set(pid, party.id);
+    }
     const recent = await this.db.match.findMany({
       where: { status: { in: ["COMPLETED", "IN_PROGRESS", "UNDER_REVIEW"] } },
       orderBy: { createdAt: "desc" }, take: 100, include: { seats: { select: { playerId: true } } },
@@ -628,6 +633,8 @@ async duoAccept(
     createdAt: now,
   };
 
+  await this.db.$executeRaw`INSERT INTO "DuoMembership" ("playerId", "partyId", "state") VALUES (${inviterId}, ${party.id}, ${JSON.stringify(party)}::jsonb), (${pid}, ${party.id}, ${JSON.stringify(party)}::jsonb)`;
+
   this.duoParties.set(
     party.id,
     party,
@@ -667,9 +674,9 @@ duoReject(
   return null;
 }
 
-duoLeave(
+async duoLeave(
   pid: string,
-): DuoError | null {
+): Promise<DuoError | null> {
   const partyId =
     this.partyByPlayer.get(
       pid,
@@ -713,6 +720,7 @@ duoLeave(
     return "busy";
   }
 
+  await this.db.$executeRaw`DELETE FROM "DuoMembership" WHERE "partyId" = ${partyId}`;
   this.duoParties.delete(
     partyId,
   );
@@ -777,19 +785,11 @@ duoDisconnect(pid: string) {
         partyId,
       );
 
-    this.duoParties.delete(
-      partyId,
-    );
-
     if (party) {
       for (
         const memberId of
         party.memberIds
       ) {
-        this.partyByPlayer.delete(
-          memberId,
-        );
-
         affected.add(
           memberId,
         );

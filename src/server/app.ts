@@ -623,11 +623,11 @@ export function createGameServer(
         socket.on(
           "duo:leave",
           safe(
-            (
+            async (
               ack?: unknown,
             ) => {
               const error =
-                hub.duoLeave(
+                await hub.duoLeave(
                   pid,
                 );
 
