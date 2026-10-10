@@ -11,7 +11,7 @@ export function matchDelta(winner: number, loser: number, k = K) {
 /** Elo individual relativo à média de pontos dos 12 jogadores, congelada ao formar a partida. */
 export function individualDelta(points: number, average: number, won: boolean, k = K) {
   const probability = expected(points, average);
-  const magnitude = Math.max(won ? 1 : 15, Math.min(won ? 27 : k - 1, Math.round(k * (won ? 1 - probability : probability))));
+  const magnitude = Math.max(15, Math.min(won ? 27 : k - 1, Math.round(k * (won ? 1 - probability : probability))));
   return won ? magnitude : -magnitude;
 }
 

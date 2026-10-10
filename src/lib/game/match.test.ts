@@ -453,7 +453,8 @@ describe("resultado", () => {
     expect(individualDelta(800, 1000, true)).toBe(24);
     expect(individualDelta(800, 1000, false)).toBe(-15);
     expect(individualDelta(1000, 1000, true)).toBe(16);
-    expect(individualDelta(1200, 1000, true)).toBe(8);
+    expect(individualDelta(1200, 1000, true)).toBe(15);
+    expect(individualDelta(10000, 1000, true)).toBe(15);
     expect(individualDelta(1200, 1000, false)).toBe(-24);
     expect(individualDelta(-10000, 1000, false)).toBe(-15);
     expect(individualDelta(-10000, 1000, true)).toBe(27);
