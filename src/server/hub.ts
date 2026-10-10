@@ -1339,6 +1339,7 @@ private duoState(
       entries.map((e) => ({
   id: e.playerId,
   mm: e.mm,
+  points: this.points.get(e.playerId) ?? 1000,
   partyId: e.partyId,
   playRoles: e.playRoles,
 })),

@@ -4,6 +4,7 @@ import { findMatch, tolerance } from "./queue";
 import { rankRows, rewardSlots } from "./ranking";
 import type { LiveMatch, Team } from "./types";
 import { publicView, viewFor } from "./view";
+import { individualDelta } from "./elo";
 
 const T0 = 1_700_000_000_000;
 const ids = Array.from({ length: 12 }, (_, i) => `p${i}`);
@@ -448,6 +449,24 @@ describe("lobby", () => {
 });
 
 describe("resultado", () => {
+  it("lower points earn more and lose less relative to lobby average", () => {
+    expect(individualDelta(800, 1000, true)).toBe(24);
+    expect(individualDelta(800, 1000, false)).toBe(-8);
+    expect(individualDelta(1000, 1000, true)).toBe(16);
+    expect(individualDelta(1200, 1000, true)).toBe(8);
+    expect(individualDelta(1200, 1000, false)).toBe(-24);
+    expect(individualDelta(-10000, 1000, false)).toBe(-1);
+    expect(individualDelta(10000, 1000, false)).toBe(-31);
+  });
+  it("uses saved individual season points for completion, including after serialization", () => {
+    const match = M.createMatch("individual", 1, T0, ids.map((id,i)=>({id,mm:1000,points:i<6?800:1200})));
+    const saved = JSON.parse(JSON.stringify(match)) as LiveMatch;
+    const average = 1000;
+    for (const winner of ["A","B"] as const) {
+      const done = M.complete(saved,winner,T0+1);
+      for (const id of ids) expect(done.deltas![id]).toBe(individualDelta(saved.startingPoints![id],average,saved.teams[winner].includes(id)));
+    }
+  });
   it("travado antes do lock e time inválido não vale", () => {
     const { m, t } = unlocked();
     expect(M.voteResult(m, t - 1, "p0", "A")).toBe(m);

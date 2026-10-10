@@ -8,5 +8,12 @@ export function matchDelta(winner: number, loser: number, k = K) {
   return { win: gain, loss: -gain };
 }
 
+/** Elo individual relativo à média de pontos dos 12 jogadores, congelada ao formar a partida. */
+export function individualDelta(points: number, average: number, won: boolean, k = K) {
+  const probability = expected(points, average);
+  const magnitude = Math.max(1, Math.min(k - 1, Math.round(k * (won ? 1 - probability : probability))));
+  return won ? magnitude : -magnitude;
+}
+
 /** Quit no lobby: 1,5x a derrota normal do time de quem saiu. */
 export const quitPenalty = (own: number, opp: number, k = K) => -Math.round(1.5 * k * expected(own, opp));

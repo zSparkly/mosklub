@@ -1,5 +1,5 @@
 import { MAPS } from "@/lib/game-data";
-import { matchDelta } from "./elo";
+import { matchDelta, individualDelta } from "./elo";
 import { splitTeams } from "./matchmaking";
 import { rand } from "./rng";
 import type {
@@ -81,6 +81,7 @@ export function createMatch(
   players: {
     id: string;
     mm: number;
+    points?: number;
     partyId?: string;
     playRoles?: string[];
   }[],
@@ -118,6 +119,7 @@ export function createMatch(
       B: split.B,
     },
     assignedRoles: split.assignedRoles,
+    ...(players.every(p => Number.isFinite(p.points)) ? {startingPoints: Object.fromEntries(players.map(p => [p.id, p.points!]))} : {}),
 
     strength: {
       A: split.strengthA,
@@ -435,6 +437,10 @@ export function complete(
     string,
     number
   > = {};
+  const points = match.startingPoints;
+  const average = points && match.playerIds.every(id => Number.isFinite(points[id]))
+    ? match.playerIds.reduce((sum, id) => sum + points[id], 0) / match.playerIds.length
+    : null;
 
   for (
     const pid
@@ -443,7 +449,7 @@ export function complete(
     ]
   ) {
     deltas[pid] =
-      delta.win;
+      average !== null ? individualDelta(points![pid], average, true) : delta.win;
   }
 
   for (
@@ -453,7 +459,7 @@ export function complete(
     ]
   ) {
     deltas[pid] =
-      delta.loss;
+      average !== null ? individualDelta(points![pid], average, false) : delta.loss;
   }
 
   return {

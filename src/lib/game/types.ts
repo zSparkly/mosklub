@@ -39,6 +39,7 @@ export interface LiveMatch {
   playerIds: string[];
   teams: Record<Team, string[]>;
   assignedRoles?: Record<string, string>;
+  startingPoints?: Record<string, number>;
   strength: Record<Team, number>;
   readyIds: string[];
   readyDeadline: number;
