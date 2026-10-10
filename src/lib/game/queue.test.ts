@@ -13,6 +13,30 @@ const history = () => {
 };
 
 describe("queue rotation", () => {
+  it("selects confirmed requeued players ahead of ordinary older or closer players", () => {
+    const queue = players(13);
+    queue[12] = {...queue[12], priorityAt: 500, mm: 1150};
+    expect(findMatch(queue, 1000)).toContain("p12");
+    const many = players(16).map((p,i)=>i>=5?{...p,priorityAt:500,mm:1150}:p);
+    const picked = findMatch(many,1000,history())!;
+    expect(many.filter(p=>p.priorityAt!==undefined).every(p=>picked.includes(p.playerId))).toBe(true);
+  });
+  it("keeps priority Duos together and does not override hard rank limits", () => {
+    const queue = duo(players(14));
+    queue[0].priorityAt = 500;queue[1].priorityAt = 500;
+    const picked = findMatch(queue,1000,history())!;
+    expect(picked).toContain("p0");expect(picked).toContain("p1");
+    const incompatible = players(13);
+    incompatible[12] = {...incompatible[12],priorityAt:500,rankScore:500,mm:500};
+    expect(findMatch(incompatible,1000)).not.toContain("p12");
+  });
+  it("keeps a priority DPS when the role cap requires excluding another DPS", () => {
+    const queue = players(13).map((p,i)=>({...p,playRoles:[i<7?"DPS":"FLEX"],...(i===6?{priorityAt:500}:{})}));
+    const picked = findMatch(queue,1000)!;
+    expect(picked).toHaveLength(12);
+    expect(picked).toContain("p6");
+    expect(picked.filter(id=>Number(id.slice(1))<7)).toHaveLength(6);
+  });
   it("holds the last cohort indefinitely until different players queue", () => {
     const last = [players(12).map(p => p.playerId)];
     expect(findMatch(players(12), 1000, history(), last)).toBeNull();

@@ -1346,6 +1346,7 @@ private duoState(
       this.lockMs,
     );
     this.entries.set(m.id, entries);
+    console.info("[queue] match selection", JSON.stringify({matchId:m.id, prioritySelected:entries.filter(e=>e.priorityAt!==undefined).map(e=>e.playerId), priorityWaiting:[...this.queue.values()].filter(e=>e.priorityAt!==undefined).map(e=>({id:e.playerId,rank:e.rankScore,mm:e.mm,roles:e.playRoles,partyId:e.partyId}))}));
     this.track(m);
     this.persist(m.id, () =>
       insertMatch(this.db, m).catch((e) => {
@@ -1409,7 +1410,7 @@ private duoState(
       }
     }
     for (const e of requeued) {
-      this.queue.set(e.playerId, e);
+      this.queue.set(e.playerId, {...e, priorityAt: e.priorityAt ?? now});
       this.last.delete(e.playerId);
       this.emit(e.playerId, "notice", { key: "requeued" });
     }

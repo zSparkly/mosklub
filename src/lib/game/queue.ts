@@ -6,6 +6,7 @@ export interface QueueEntry {
   mm: number;
   rankScore: number;
   joinedAt: number;
+  priorityAt?: number;
   playRoles?: string[];
 
   /**
@@ -23,6 +24,13 @@ interface QueueUnit {
   searchMm: number;
   joinedAt: number;
 }
+
+const priorityCount = (units: QueueUnit[]) => units.reduce((count, unit) => count + unit.entries.filter(e => e.priorityAt !== undefined).length, 0);
+const unitPriority = (unit: QueueUnit) => Math.min(...unit.entries.map(e => e.priorityAt ?? Infinity));
+const priorityOrder = (a: QueueUnit, b: QueueUnit) => {
+  const ap = unitPriority(a), bp = unitPriority(b);
+  return ap === bp ? a.joinedAt - b.joinedAt : ap < bp ? -1 : 1;
+};
 
 /** Soft preference only: rank/MM eligibility and the oldest anchor stay unchanged. */
 export type RepeatHistory = ReadonlyMap<string, number>;
@@ -430,6 +438,7 @@ function containsUnit(
 }
 
 interface UnitSelection {
+  priority: number;
   units: QueueUnit[];
   cost: number;
   joinedCost: number;
@@ -476,6 +485,7 @@ function pickExactTwelve(
     anchorSize,
     {
       units: [anchor],
+      priority: priorityCount([anchor]),
       cost: 0,
       joinedCost:
         anchor.joinedAt,
@@ -539,6 +549,7 @@ function pickExactTwelve(
 
       const candidate:
         UnitSelection = {
+        priority: selection.priority + priorityCount([unit]),
         units: [
           ...selection.units,
           unit,
@@ -558,14 +569,14 @@ function pickExactTwelve(
 
       if (
         !existing ||
-        candidate.cost <
+        candidate.priority > existing.priority || (candidate.priority === existing.priority && (candidate.cost <
           existing.cost ||
         (
           candidate.cost ===
             existing.cost &&
           candidate.joinedCost <
             existing.joinedCost
-        )
+        )))
       ) {
         dp.set(
           next,
@@ -599,6 +610,8 @@ function rotateLobby(picked: QueueUnit[], candidates: QueueUnit[], anchor: Queue
     return cost;
   };
   let best = score(selected);
+  const selectedPriority = (chosen: Set<number>) => priorityCount([...chosen].map(i => pool[i]));
+  let bestPriority = selectedPriority(selected);
   for (let pass = 0; pass < 6; pass++) {
     let improved: Set<number> | null = null;
     for (const outgoing of selected) {
@@ -607,7 +620,8 @@ function rotateLobby(picked: QueueUnit[], candidates: QueueUnit[], anchor: Queue
         if (selected.has(incoming) || pool[incoming].entries.length !== pool[outgoing].entries.length) continue;
         const next = new Set(selected); next.delete(outgoing); next.add(incoming);
         const cost = score(next);
-        if (cost < best) { best = cost; improved = next; }
+        const priority = selectedPriority(next);
+        if (priority > bestPriority || (priority === bestPriority && cost < best)) { best = cost; bestPriority = priority; improved = next; }
       }
     }
     if (!improved) break;
@@ -689,6 +703,7 @@ function pickPartyRankCompatibleLobby(
     | QueueEntry[]
     | null = null;
 
+  let bestPriority = -1;
   let bestCost =
     Infinity;
 
@@ -793,7 +808,7 @@ function pickPartyRankCompatibleLobby(
       };
       if (!valid(pickedUnits)) {
         if (playerCount === 12) continue;
-        const pool = [...pickedUnits, ...variant.filter(u => !pickedUnits!.includes(u))];
+        const pool = [...pickedUnits, ...variant.filter(u => !pickedUnits!.includes(u))].sort(priorityOrder);
         let attempts = 0;
         let replacement: QueueUnit[] | null = null;
         const search = (index: number, chosen: QueueUnit[], count: number) => {
@@ -840,8 +855,9 @@ function pickPartyRankCompatibleLobby(
         );
 
       if (
-        cost < bestCost
+        priorityCount(pickedUnits) > bestPriority || (priorityCount(pickedUnits) === bestPriority && cost < bestCost)
       ) {
+        bestPriority = priorityCount(pickedUnits);
         best =
           picked;
 
@@ -895,7 +911,7 @@ export function findMatch(
   recentLobbies.forEach((ids, index) => ids.forEach(id => lastLobby.set(id, index)));
   const blockedGroups = recentLobbies.flatMap((ids, index) =>
     ids.length === 12 && ids.every(id => lastLobby.get(id) === index) ? [new Set(ids)] : []);
-  if (!hasParties && !repeats?.size && !blockedGroups.length && !queue.some(e => e.playRoles?.length)) {
+  if (!hasParties && !repeats?.size && !blockedGroups.length && !queue.some(e => e.playRoles?.length || e.priorityAt !== undefined)) {
     const anchors = [
       ...queue,
     ].sort(
@@ -959,11 +975,7 @@ export function findMatch(
 
   const anchors = [
     ...units,
-  ].sort(
-    (a, b) =>
-      a.joinedAt -
-      b.joinedAt,
-  );
+  ].sort(priorityOrder);
 
   for (
     const anchor
