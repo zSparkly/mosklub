@@ -23,7 +23,11 @@ export function PlayerCard({ row, meId, friendship, allowFriendRequest = false }
   const me = p.id === meId;
 
   return (
-    <Card className={cn("mk-interactive-card gap-0 overflow-hidden rounded-lg border-border/70 py-0 shadow-none", me && "border-primary/50")}>
+    <Card className={cn("mk-interactive-card relative isolate gap-0 overflow-hidden rounded-lg border-border/70 py-0 shadow-none", me && "border-primary/50")}>
+      {p.bannerUrl && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{
+        backgroundImage: `linear-gradient(rgba(8, 5, 12, 0.70), rgba(8, 5, 12, 0.86)), url("${p.bannerUrl}")`,
+        backgroundPosition: "center", backgroundSize: "cover", backgroundRepeat: "no-repeat",
+      }} />}
       <CardHeader className="flex flex-row items-center justify-between gap-2.5 border-b border-border/60 px-3 py-2 pb-2!">
         <span className={cn("font-display text-sm font-bold tabular-nums", row.position > 0 && row.position <= 3 ? "text-brand-300" : "text-muted-foreground")}>
           {row.position ? t("position", { n: row.position }) : "—"}

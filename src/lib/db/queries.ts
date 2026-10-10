@@ -645,7 +645,7 @@ export async function playersList(
       },
     });
 
-  return [
+  const rows = [
     ...board,
     ...rest.map((p) => ({
       player: toPublic(p),
@@ -656,6 +656,13 @@ export async function playersList(
       rewardEligible: false,
     })),
   ];
+  const banners = await db.profileMedia.findMany({
+    where: { playerId: { in: rows.map((row) => row.player.id) }, banner: { not: null } },
+    select: { playerId: true, updatedAt: true },
+  });
+  const urls = new Map(banners.map((media) => [media.playerId,
+    `/api/profile/${encodeURIComponent(media.playerId)}/banner?v=${media.updatedAt.getTime()}`]));
+  return rows.map((row) => ({ ...row, player: { ...row.player, bannerUrl: urls.get(row.player.id) } }));
 }
 
 

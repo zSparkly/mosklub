@@ -20,6 +20,7 @@ export interface PublicPlayer {
   id: string;
   mosklubId?: string;
   mrId?: string | null;
+  bannerUrl?: string;
   name: string;
   officialName?: string | null;
   nickname: string | null;
