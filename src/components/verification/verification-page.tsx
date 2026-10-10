@@ -250,9 +250,7 @@ export function VerificationPage({
                 </h2>
 
                 <p className="text-sm text-muted-foreground">
-                  Sua solicitação já foi
-                  enviada. Aguarde a análise
-                  da moderação.
+                  Sua solicitação foi registrada no site. Isso não envia as provas ao Discord nem aprova sua conta. Se ainda não enviou tudo, siga as instruções abaixo; depois aguarde a análise da moderação.
                 </p>
 
                 {requestedAt && (
@@ -306,14 +304,21 @@ export function VerificationPage({
                 </div>
               </section>
             )}
-
-            <section className="rounded-xl border bg-card p-6">
+          </>
+        )}
+            <section className="rounded-xl border border-primary/40 bg-card p-6">
               <h2 className="mb-4 font-semibold">
                 Como verificar sua conta
               </h2>
 
               <p className="mb-4 text-sm text-muted-foreground">No canal de verificação do Discord, envie seu UID do Marvel Rivals por escrito e uma print da sua tela de carreira, como no exemplo abaixo. Inclua também seu nickname oficial, seu peak elo (maior rank alcançado) e seu mosKlub ID.</p>
-              <p role="status" className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm font-medium">Sua solicitação ainda não foi enviada no site. Postar a print no Discord não basta: preencha a declaração abaixo e clique em “Enviar solicitação para moderação”. Só depois seu perfil aparecerá na fila de verificações.</p>
+              <div className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm">
+                <p className="font-semibold text-foreground">Caminho no Discord: servidor da mosKa → canal de verificação → call de verificação para atendimento da moderação.</p>
+                <p className="mt-2 text-foreground">Envie as informações e a print no canal de texto de verificação. Para o atendimento por voz, entre na call de verificação e siga a orientação da equipe.</p>
+              </div>
+              <p role="status" className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm font-medium">{pending
+                ? "Clicou antes de enviar as provas ou sem querer? Não precisa criar outra conta nem reenviar a solicitação no site. Entre no Discord pelo botão abaixo e envie as informações e a print com este mesmo mosKlub ID. As instruções continuam disponíveis até sua aprovação."
+                : "Sua solicitação ainda não foi enviada no site. Postar a print no Discord não basta: preencha a declaração abaixo e clique em “Enviar solicitação para moderação”. Só depois seu perfil aparecerá na fila de verificações."}</p>
               <ol className="space-y-4 text-sm">
                 <li className="flex gap-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
@@ -354,9 +359,7 @@ export function VerificationPage({
                   </span>
 
                   <span>
-                    Depois de enviar tudo,
-                    volte aqui e confirme o
-                    envio.
+                    {pending ? "Sua solicitação no site já está registrada. Confira se enviou todas as provas no Discord e aguarde a moderação." : "Depois de enviar tudo, volte aqui e confirme o envio."}
                   </span>
                 </li>
               </ol>
@@ -370,7 +373,7 @@ export function VerificationPage({
                 </figcaption>
               </figure>
 
-              <fieldset className="mt-6 space-y-3 rounded-lg border p-4">
+              {!pending && <fieldset className="mt-6 space-y-3 rounded-lg border p-4">
                 <legend className="px-2 font-semibold">Regras de participação · 16+</legend>
                 <label className="block text-sm" htmlFor="participation-age">Sua faixa etária (não será exibida no perfil)</label>
                 <select id="participation-age" value={ageBand} disabled={submitting}
@@ -387,7 +390,7 @@ export function VerificationPage({
                   <input type="checkbox" checked={policyAccepted} disabled={submitting || !["16_17", "18_PLUS"].includes(ageBand)} onChange={(event) => setPolicyAccepted(event.target.checked)} />
                   Declaro que a faixa etária informada é verdadeira e aceito a regra de participação a partir de 16 anos. Se tenho 16 ou 17 anos, entendo que a autorização do responsável deve ser confirmada pela moderação antes de participar.
                 </label>
-              </fieldset>
+              </fieldset>}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 {discordUrl && (
                   <Button
@@ -406,7 +409,7 @@ export function VerificationPage({
                   </Button>
                 )}
 
-                <Button
+                {!pending && <Button
                   type="button"
                   className="sm:flex-1"
                   disabled={submitting || !policyAccepted || !["16_17", "18_PLUS"].includes(ageBand)}
@@ -422,11 +425,9 @@ export function VerificationPage({
                       Enviar solicitação para moderação
                     </>
                   )}
-                </Button>
+                </Button>}
               </div>
             </section>
-          </>
-        )}
       </div>
     </main>
   );
