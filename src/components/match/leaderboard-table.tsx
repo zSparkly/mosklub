@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import { rankImg, rankLabel } from "@/lib/game-data";
@@ -85,6 +86,10 @@ function Board({ rows, meId, showRecord = false }: { rows: LeaderRow[]; meId: st
                 <TableCell>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Image src={rankImg(r.player.rank)} alt={rankLabel(r.player.rank)} width={26} height={26} />
+                    <Avatar className="size-7 ring-1 ring-border/60">
+                      <AvatarImage src={`/api/profile/${encodeURIComponent(r.player.id)}/avatar`} alt="" className="object-cover" />
+                      <AvatarFallback className="text-[10px] font-semibold">{r.player.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
                     <Link href={`/app/profile/${me ? "me" : r.player.id}`} className="inline-flex min-w-0 items-center font-medium hover:underline">
                       <span className="truncate">{r.player.name}</span>
                     </Link>
