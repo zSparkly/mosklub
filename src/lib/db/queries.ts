@@ -61,6 +61,8 @@ export const toPublic = (
   p: Player,
 ): PublicPlayer => ({
   id: p.id,
+  mosklubId: p.mosklubId,
+  mrId: p.mrId,
 
   name:
     p.nickname ??

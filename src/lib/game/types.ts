@@ -18,6 +18,8 @@ export const isActive = (s: MatchStatus) => ACTIVE_STATUSES.includes(s);
 
 export interface PublicPlayer {
   id: string;
+  mosklubId?: string;
+  mrId?: string | null;
   name: string;
   officialName?: string | null;
   nickname: string | null;

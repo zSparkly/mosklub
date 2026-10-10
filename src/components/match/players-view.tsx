@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { RANKS } from "@/lib/game-data";
 import type { LeaderRow } from "@/lib/game/types";
+import { matchesPlayerSearch } from "@/lib/player-search";
 
 export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string }) {
   const t = useTranslations("players");
@@ -25,7 +26,7 @@ export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string })
     if (rank !== "all" && p.rank !== rank) return false;
     if (role !== "all" && !(p.playRoles ?? [p.playRole]).some(r => r === role)) return false;
     if (tag !== "all" && !p.tags.includes(tag as "PRO")) return false;
-    return !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()) || (p.nickname ?? "").toLowerCase().includes(q.trim().toLowerCase());
+    return matchesPlayerSearch(p, q);
   });
   const reset = () => (setQ(""), setRank("all"), setRole("all"), setTag("all"));
 
@@ -39,7 +40,7 @@ export function PlayersView({ rows, meId }: { rows: LeaderRow[]; meId: string })
       <div className="flex min-w-0 flex-col gap-2">
         <div className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="h-11 pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-11 pl-9" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FilterSelect icon={Shield} value={rank} onChange={setRank} options={[{ value: "all", label: t("allRanks") }, ...RANKS.map((r) => ({ value: r.slug, label: r.label }))]} />

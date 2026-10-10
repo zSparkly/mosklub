@@ -738,7 +738,7 @@
   "players": {
     "title": "Players",
     "subtitle": "Who's playing the season, with official rank, points and favorite heroes.",
-    "search": "Search player",
+    "search": "Search by name, mosKlub ID or game UID",
     "allRanks": "All ranks",
     "allRoles": "All roles",
     "count": "{n} players",
