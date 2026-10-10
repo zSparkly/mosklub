@@ -451,11 +451,12 @@ describe("lobby", () => {
 describe("resultado", () => {
   it("lower points earn more and lose less relative to lobby average", () => {
     expect(individualDelta(800, 1000, true)).toBe(24);
-    expect(individualDelta(800, 1000, false)).toBe(-8);
+    expect(individualDelta(800, 1000, false)).toBe(-15);
     expect(individualDelta(1000, 1000, true)).toBe(16);
     expect(individualDelta(1200, 1000, true)).toBe(8);
     expect(individualDelta(1200, 1000, false)).toBe(-24);
-    expect(individualDelta(-10000, 1000, false)).toBe(-1);
+    expect(individualDelta(-10000, 1000, false)).toBe(-15);
+    expect(individualDelta(-10000, 1000, true)).toBe(27);
     expect(individualDelta(10000, 1000, false)).toBe(-31);
   });
   it("uses saved individual season points for completion, including after serialization", () => {
