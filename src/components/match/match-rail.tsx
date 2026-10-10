@@ -123,7 +123,7 @@ export function MatchRail({
       </section>
 
       {!readOnly && (creating || live) && (
-        <section className="border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3">
+        <section className={cn("border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3", creating && isHost && !m.lobbyCode && "border-2 border-red-500 bg-red-950/40 ring-2 ring-red-500/30")}>
           <p className="flex items-center gap-2 text-sm font-semibold">
             <MapIcon className="text-brand-400 size-4" aria-hidden /> {t("lobby")}
           </p>
@@ -153,6 +153,7 @@ export function MatchRail({
           </div>
           {creating && isHost ? (
             <form
+              data-host-controls
               className="flex flex-col gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -160,11 +161,15 @@ export function MatchRail({
               }}
             >
               <label htmlFor="lobby-code" className="text-muted-foreground text-xs">
+                <strong className="mb-2 block text-base text-red-400">{locale === "en" ? "YOU ARE THE HOST — send the room name!" : "VOCÊ É O HOST — envie o nome da sala!"}</strong>
                 {t("codeHost")}
               </label>
               <div className="flex gap-2">
                 <Input
                   id="lobby-code"
+                  autoFocus
+                  required
+                  minLength={3}
                   value={code}
                   onChange={(e) => setCode(e.target.value.slice(0, 60))}
                   maxLength={60}

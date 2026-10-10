@@ -12,6 +12,7 @@ import { LiveProvider } from "@/components/shell/live-provider";
 import { NoticeBell } from "@/components/shell/notice-bell";
 import { NoticeToaster } from "@/components/shell/notice-toaster";
 import { DuoWidget } from "@/components/shell/duo-widget";
+import { HostReminder } from "@/components/shell/host-reminder";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 import {
   SidebarInset,
@@ -126,6 +127,7 @@ export default async function ShellLayout({
         <ReadyCheckModal />
         <NoticeToaster />
         <DuoWidget />
+        <HostReminder />
         {communityEventActive() && <CommunitySurprise playerId={me.id} />}
       </SidebarProvider>
     </LiveProvider>
