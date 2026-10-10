@@ -22,6 +22,7 @@ import {
 
 import type { Verify } from "./auth";
 import { Hub } from "./hub";
+import { ReconnectGrace } from "./reconnect-grace";
 
 export const MAX_UPLOAD =
   5 * 1024 * 1024;
@@ -109,6 +110,7 @@ export function createGameServer(
 ) {
   const now =
     o.now ?? Date.now;
+  const reconnectGrace = new ReconnectGrace();
 
   /**
    * `io` é declarado mais abaixo.
@@ -461,6 +463,7 @@ export function createGameServer(
       ) => {
         const pid: string =
           socket.data.pid;
+        reconnectGrace.connected(pid);
 
         /**
          * Todas as abas do mesmo jogador
@@ -761,6 +764,9 @@ export function createGameServer(
                 return;
               }
 
+              reconnectGrace.disconnected(pid, safe(async () => {
+              // Recheck rooms to cover concurrent tab connections during disconnect.
+              if ((await io.in(`p:${pid}`).fetchSockets()).length > 0) return;
               hub.setOnline(
                 pid,
                 false,
@@ -782,6 +788,7 @@ export function createGameServer(
               hub.duoDisconnect(
                 pid,
               );
+              }));
             },
           ),
         );
