@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { requestJson } from "@/lib/request-json";
 
 import { db } from "@/lib/db/client";
 import { getMe } from "@/lib/db/me";
@@ -46,10 +47,7 @@ export async function PATCH(
     friendshipId,
   } = await params;
 
-  const body =
-    await req
-      .json()
-      .catch(() => null);
+  const body = await requestJson(req);
 
   if (
     !body ||

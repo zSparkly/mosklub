@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ export function ModVerifications({
 
   const [rows, setRows] =
     useState(initialRows);
+  useEffect(() => { setRows(initialRows); }, [initialRows]);
 
   const [selectedId, setSelectedId] =
     useState<string | null>(null);

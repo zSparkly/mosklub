@@ -1,13 +1,14 @@
 import {db} from "@/lib/db/client";
 import {getMe} from "@/lib/db/me";
 import {BADGES} from "@/lib/game/badges";
+import { requestJson } from "@/lib/request-json";
 export async function POST(req:Request) {
   const origin = req.headers.get("origin");
   try {if (!origin || new URL(origin).host !== req.headers.get("host")) return Response.json({error:"origin"},{status:403});}
   catch {return Response.json({error:"origin"},{status:403});}
   const me = await getMe();
   if (!me) return Response.json({error:"unauthorized"},{status:401});
-  const body = await req.json().catch(()=>null);
+  const body = await requestJson(req);
   const selected=body?.selectedTag;
   if (selected !== null && !BADGES.includes(selected)) return Response.json({error:"invalid_badge"},{status:400});
   // Ownership is checked in the UPDATE itself, so a concurrent moderation revocation cannot be bypassed.

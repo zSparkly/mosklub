@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 
 import { db } from "@/lib/db/client";
+import { requestJson } from "@/lib/request-json";
 import { validParticipationDeclaration } from "@/lib/eligibility";
 import { discordIdFor, discordRequired } from "@/lib/discord-account";
 
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   }
   if (discordRequired() && !await discordIdFor(userId)) return fail("discord_required", 403);
 
-  const declaration = await req.json().catch(() => null);
+  const declaration = await requestJson(req);
   if (!validParticipationDeclaration(declaration)) {
     return fail("participation_declaration_required", 400);
   }
@@ -64,10 +65,12 @@ export async function POST(req: Request) {
     );
   }
 
+  const requestedAt = new Date();
   const updated =
-    await db.player.update({
+    await db.player.updateMany({
       where: {
         id: player.id,
+        verificationStatus: { in: ["NOT_SUBMITTED", "REJECTED"] },
       },
       data: {
         participationAgeBand: declaration.ageBand,
@@ -79,24 +82,22 @@ export async function POST(req: Request) {
           "PENDING",
 
         verificationRequestedAt:
-          new Date(),
+          requestedAt,
 
         // Se o jogador foi rejeitado anteriormente
         // e está reenviando, limpamos o motivo antigo.
         verificationRejectionReason:
           null,
       },
-      select: {
-        verificationStatus: true,
-        verificationRequestedAt: true,
-      },
     });
+
+  if (!updated.count) return fail("already_pending_or_approved", 409);
 
   return Response.json({
     ok: true,
     verificationStatus:
-      updated.verificationStatus,
+      "PENDING",
     verificationRequestedAt:
-      updated.verificationRequestedAt,
+      requestedAt,
   });
 }

@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
 
@@ -51,6 +51,13 @@ export function VerificationPage({
 
   const [signingOut, setSigningOut] =
     useState(false);
+  useEffect(() => {
+    if (status !== "PENDING") return;
+    const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [router, status]);
 
   async function copyId() {
     try {
@@ -122,7 +129,7 @@ export function VerificationPage({
 
       if (
         body.error ===
-        "already_pending"
+        "already_pending" || body.error === "already_pending_or_approved"
       ) {
         router.refresh();
         return;
@@ -133,6 +140,15 @@ export function VerificationPage({
         "already_approved"
       ) {
         router.push("/app");
+        return;
+      }
+      if (body.error === "discord_required") {
+        toast.error("Vincule seu Discord antes de enviar a solicitação.");
+        router.push("/app/discord");
+        return;
+      }
+      if (body.error === "participation_declaration_required") {
+        toast.error("Selecione sua faixa etária e aceite as regras antes de confirmar o envio.");
         return;
       }
 
@@ -297,6 +313,7 @@ export function VerificationPage({
               </h2>
 
               <p className="mb-4 text-sm text-muted-foreground">No canal de verificação do Discord, envie seu UID do Marvel Rivals por escrito e uma print da sua tela de carreira, como no exemplo abaixo. Inclua também seu nickname oficial, seu peak elo (maior rank alcançado) e seu mosKlub ID.</p>
+              <p role="status" className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm font-medium">Sua solicitação ainda não foi enviada no site. Postar a print no Discord não basta: preencha a declaração abaixo e clique em “Enviar solicitação para moderação”. Só depois seu perfil aparecerá na fila de verificações.</p>
               <ol className="space-y-4 text-sm">
                 <li className="flex gap-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
@@ -402,8 +419,7 @@ export function VerificationPage({
                   ) : (
                     <>
                       <Check className="size-4" />
-                      Já enviei minha
-                      verificação
+                      Enviar solicitação para moderação
                     </>
                   )}
                 </Button>

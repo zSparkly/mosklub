@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { requestJson } from "@/lib/request-json";
 import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db/client";
@@ -67,10 +68,7 @@ export async function PATCH(
   const { playerId } =
     await params;
 
-  const body =
-    await req
-      .json()
-      .catch(() => null);
+  const body = await requestJson(req);
 
   if (
     !body ||

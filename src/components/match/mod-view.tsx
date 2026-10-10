@@ -13,6 +13,7 @@ import {
   useTranslations,
 } from "next-intl";
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -108,6 +109,12 @@ export function ModView({
     useState<string | null>(
       null,
     );
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible" && !openId) router.refresh(); };
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [router, openId]);
 
   const byStatus =
     useMemo(() => {
@@ -294,11 +301,17 @@ export function ModView({
 
       {bucket ===
       "VERIFICATIONS" ? (
+        <>
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+          <p>A lista mostra solicitações confirmadas no site e atualiza a cada 30 segundos. Postar provas no Discord não envia a solicitação automaticamente.</p>
+          <Button variant="outline" size="sm" onClick={() => router.refresh()}>Atualizar verificações</Button>
+        </div>
         <ModVerifications
           initialRows={
             verifications
           }
         />
+        </>
       ) : null}
 
       {bucket ===

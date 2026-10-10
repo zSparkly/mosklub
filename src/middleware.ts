@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { RequestLimiter } from "./lib/request-limiter";
 const mutations = new RequestLimiter(60);
+const reads = new RequestLimiter(180);
+const lookups = new RequestLimiter(30);
 
 const intl = createIntlMiddleware(routing);
 
@@ -17,12 +19,19 @@ export default clerkMiddleware(async (auth, req) => {
   if (req.nextUrl.pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     try {
       const origin = req.headers.get("origin");
-      if (!origin || new URL(origin).host !== req.headers.get("host")) return NextResponse.json({error: "invalid_origin"}, {status: 403});
+      const trustedOrigin = process.env.NODE_ENV === "production" ? (process.env.SITE_URL || "https://mosklub.com") : req.nextUrl.origin;
+      if (!origin || new URL(origin).origin !== new URL(trustedOrigin).origin) return NextResponse.json({error: "invalid_origin"}, {status: 403});
     } catch { return NextResponse.json({error: "invalid_origin"}, {status: 403}); }
     const {userId} = await auth();
     if (!userId) return NextResponse.json({error: "unauthorized"}, {status: 401});
     if (!mutations.allow(userId)) return NextResponse.json({error: "rate_limited"}, {status: 429, headers: {"Retry-After": "60"}});
     if (Number(req.headers.get("content-length") ?? 0) > 6 * 1024 * 1024) return NextResponse.json({error: "body_too_large"}, {status: 413});
+  }
+  if (req.nextUrl.pathname.startsWith("/api/") && req.method === "GET") {
+    const { userId } = await auth();
+    if (userId && !(req.nextUrl.pathname === "/api/lookup" ? lookups : reads).allow(userId)) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
+    }
   }
   if (req.nextUrl.pathname.startsWith("/api") || req.nextUrl.pathname.startsWith("/rt")) return;
   if (isApp(req) && !(await auth()).userId) {
@@ -32,6 +41,6 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(url);
   }
   return intl(req);
-}, devClockSkew());
+}, { ...devClockSkew(), ...(process.env.NODE_ENV === "production" ? { authorizedParties: [process.env.SITE_URL || "https://mosklub.com"] } : {}) });
 
 export const config = { matcher: ["/((?!_next|.*\\..*).*)", "/(api)(.*)"] };
