@@ -1,0 +1,33 @@
+import { expect, it, vi } from "vitest";
+import type { PrismaClient } from "@prisma/client";
+import { DiscordWarnings } from "./discord-warnings";
+vi.mock("discord.js",()=>({Client:class {},PermissionFlagsBits:{Administrator:8n,ModerateMembers:1n<<40n,BanMembers:4n}}));
+function fixture(patch:Record<string,unknown>={}) {
+  const row={id:"123456789012345678",guildId:"guild",userId:"player",moderatorId:"mod",privateMessage:"JUSTIFICATIVA PRIVADA",createdAt:new Date(),expiresAt:new Date(Date.now()+604800000),ban:false,applied:false,dmStatus:null,publicMessageId:null,expired:false,...patch};
+  const tx={$queryRaw:vi.fn(async (parts:TemplateStringsArray)=>parts.join("").includes("advisory")?[{locked:true}]:parts.join("").includes("count(*)")?[{n:0n}]:[row]),$executeRaw:vi.fn(async (_parts:TemplateStringsArray,..._values:unknown[])=>1)};
+  const db={$transaction:async(fn:(t:unknown)=>Promise<unknown>)=>fn(tx)} as unknown as PrismaClient;
+  const bot=new DiscordWarnings(db,"token","guild","public","role");
+  const api=vi.spyOn(bot as unknown as {api:(path:string,method?:string,body?:unknown)=>Promise<unknown>},"api").mockImplementation(async path=>({id:path==="/users/@me/channels"?"dm":"message"}));
+  return {bot,api,tx};
+}
+it("applies the role, sends the private text only to the DM, and posts a generic announcement",async()=>{
+  const {bot,api}=fixture(); await bot.tick();
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
+  expect(api).toHaveBeenCalledWith("/channels/dm/messages","POST",expect.objectContaining({content:expect.stringContaining("JUSTIFICATIVA PRIVADA")}));
+  expect(api).toHaveBeenCalledWith("/channels/public/messages","POST",expect.objectContaining({content:expect.not.stringContaining("JUSTIFICATIVA PRIVADA")}));
+});
+it("a second warning bans without deleting messages",async()=>{
+  const {bot,api}=fixture({ban:true}); await bot.tick();
+  expect(api).toHaveBeenCalledWith("/guilds/guild/bans/player","PUT",{delete_message_seconds:0});
+});
+it("expiration removes the role and updates the announcement without sending another DM",async()=>{
+  const {bot,api}=fixture({expiresAt:new Date(Date.now()-1),applied:true,dmStatus:"sent",publicMessageId:"old"}); await bot.tick();
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","DELETE");
+  expect(api).not.toHaveBeenCalledWith("/users/@me/channels","POST",expect.anything());
+  expect(api).toHaveBeenCalledWith("/channels/public/messages/old","PATCH",expect.objectContaining({content:expect.stringContaining("terminou")}));
+});
+it("blocked DMs do not prevent the warning and are recorded for the moderator",async()=>{
+  const {bot,api,tx}=fixture(); api.mockImplementation(async path=>{if(path==="/users/@me/channels")throw new Error("Discord warning HTTP 403 code 50007");return{id:"message"};}); await bot.tick();
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
+  expect(tx.$executeRaw.mock.calls.some(([parts])=>parts.join("").includes("'blocked'"))).toBe(true);
+});

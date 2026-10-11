@@ -78,6 +78,8 @@ services:
       DISCORD_REQUIRED: '1'
       DISCORD_GUILD_ID: '1542744377712181318'
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?Required}
+      DISCORD_WARNING_CHANNEL_ID: '1558871917224665201'
+      DISCORD_WARNING_ROLE_ID: '1558712472339222639'
     volumes: [uploads:/data/uploads]
     depends_on:
       db: {condition: service_healthy}
