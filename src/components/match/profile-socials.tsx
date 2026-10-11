@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { parseSocialLinks, type SocialLinks } from "@/lib/profile-socials";
 const networks = [{key:"twitter",label:"Twitter / X",placeholder:"https://x.com/seuusuario"},{key:"instagram",label:"Instagram",placeholder:"https://instagram.com/seuusuario"},{key:"twitch",label:"Twitch",placeholder:"https://twitch.tv/seucanal"},{key:"website",label:"Link extra",placeholder:"https://linktr.ee/seuusuario"}] as const;
+const networkStyle = {
+  twitter: "border-white/25 bg-black/50 text-white hover:border-white/60 hover:bg-black/75",
+  instagram: "border-pink-400/40 bg-gradient-to-br from-orange-500/20 via-pink-500/20 to-purple-500/20 text-pink-300 hover:border-pink-300/75 hover:shadow-pink-500/20",
+  twitch: "border-purple-400/40 bg-purple-500/15 text-purple-300 hover:border-purple-300/75 hover:bg-purple-500/25",
+  website: "border-sky-400/40 bg-sky-500/15 text-sky-300 hover:border-sky-300/75 hover:bg-sky-500/25",
+} as const;
 function SocialIcon({kind}:{kind:string}) {
   if(kind==="website")return <LinkIcon className="size-5" aria-hidden />;
   return <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -25,8 +31,8 @@ export function ProfileSocials({value,isMe}:{value:unknown;isMe:boolean}) {
     catch{setError(en?"Could not save. Try again.":"Não foi possível salvar. Tente novamente.");}finally{setBusy(false);}
   }
   if(!isMe&&!Object.keys(saved).length)return null;
-  return <div aria-label={en?"Social links":"Redes sociais"} className="flex shrink-0 flex-wrap items-center gap-1">
-    {networks.map(({key,label})=>saved[key]?<a key={key} href={saved[key]} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background/30 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><SocialIcon kind={key}/></a>:null)}
+  return <div aria-label={en?"Social links":"Redes sociais"} className="flex shrink-0 flex-wrap items-center gap-2">
+    {networks.map(({key,label})=>saved[key]?<a key={key} href={saved[key]} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} className={`grid size-9 place-items-center rounded-lg border shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${networkStyle[key]}`}><SocialIcon kind={key}/></a>:null)}
     {isMe&&<button type="button" aria-label={en?"Edit links":"Editar redes"} title={en?"Edit links":"Editar redes"} className="grid size-9 place-items-center rounded-md text-muted-foreground/60 transition-colors hover:bg-background/30 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" onClick={()=>{setLinks(saved);setError("");setOpen(true);}}><Pencil className="size-3.5" aria-hidden/></button>}
     <Dialog open={open} onOpenChange={o=>{if(!busy)setOpen(o);}}><DialogContent><DialogHeader><DialogTitle>{en?"Your social links":"Suas redes sociais"}</DialogTitle><DialogDescription>{en?"Links are public. Leave a field empty to remove it.":"Os links ficam públicos. Deixe o campo vazio para remover uma rede."}</DialogDescription></DialogHeader>
       {networks.map(({key,label,placeholder})=><label key={key} className="space-y-1 text-sm"><span>{key==="website"&&en?"Extra link":label}</span><input type="url" className="w-full rounded-lg border border-border bg-background p-3" maxLength={500} value={links[key]??""} placeholder={placeholder} disabled={busy} onChange={e=>setLinks({...links,[key]:e.target.value})}/></label>)}
