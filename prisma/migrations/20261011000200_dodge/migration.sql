@@ -9,4 +9,5 @@ CREATE TABLE "DodgeRequeue" (
   "matchId" TEXT NOT NULL REFERENCES "Match"("id") ON DELETE CASCADE,
   "name" TEXT NOT NULL,
   "confirmed" BOOLEAN NOT NULL DEFAULT FALSE
+  ,"kicked" BOOLEAN NOT NULL DEFAULT FALSE
 );

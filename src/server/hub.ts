@@ -885,18 +885,14 @@ pushDuo(pid: string) {
       const amount = dodgeCost(m, pid);
       const next: LiveMatch = { ...m, status: "CANCELLED", finishedAt: now, dodgedBy: pid, deltas: { [pid]: amount } };
       const name = this.people.get(pid)?.name ?? pid;
-      const result = await recordDodge(this.db, next, pid, name, amount, now);
+      const party = this.duoParties.get(this.partyByPlayer.get(pid) ?? "");
+      const partnerId = party?.memberIds.find(id => id !== pid);
+      const result = await recordDodge(this.db, next, pid, name, amount, now, partnerId);
       this.sanctions.set(pid, (this.sanctions.get(pid) ?? 0) + 1);
       this.cooldown.set(pid, result.until);
       this.points.set(pid, (this.points.get(pid) ?? m.startingPoints?.[pid] ?? 1000) + amount);
-      for (const id of m.playerIds.filter(id => id !== pid)) this.dodgeTickets.set(id, { playerId: id, matchId: m.id, name, confirmed: false });
+      for (const id of m.playerIds.filter(id => id !== pid)) this.dodgeTickets.set(id, { playerId: id, matchId: m.id, name, confirmed: false, kicked: id === partnerId });
       this.commit(next, m, now);
-      const partyId = this.partyByPlayer.get(pid);
-      const party = this.duoParties.get(partyId ?? "");
-      if (party && partyId) {
-        this.duoParties.delete(partyId);
-        for (const memberId of party.memberIds) { this.partyByPlayer.delete(memberId); this.pushDuo(memberId); }
-      }
       for (const id of m.playerIds) this.push(id, now);
       this.emit(pid, "notice", { key: "cooldown" });
       return null;
@@ -906,6 +902,12 @@ pushDuo(pid: string) {
   async confirmDodgeRequeue(pid: string, now: number, matchId: string) {
     const ticket = this.dodgeTickets.get(pid);
     if (!ticket || ticket.matchId !== matchId || this.current(pid) || this.queue.has(pid)) return "not_allowed";
+    if (ticket.kicked) {
+      await this.db.$executeRaw`DELETE FROM "DodgeRequeue" WHERE "playerId"=${pid} AND "matchId"=${matchId}`;
+      this.dodgeTickets.delete(pid);
+      this.push(pid, now);
+      return "kicked";
+    }
     await this.db.$executeRaw`UPDATE "DodgeRequeue" SET "confirmed"=TRUE WHERE "playerId"=${pid} AND "matchId"=${matchId}`;
     ticket.confirmed = true;
     const party = this.duoParties.get(this.partyByPlayer.get(pid) ?? "");
@@ -971,10 +973,13 @@ pushDuo(pid: string) {
       if (p) players[id] = p;
     }
     const q = this.queue.get(pid);
+    const party = this.duoParties.get(this.partyByPlayer.get(pid) ?? "");
+    const blocked = party?.memberIds.find(id => id !== pid && (this.cooldown.get(id) ?? 0) > now);
     const state: LiveState = {
       now,
       me: { id: pid, points: this.points.get(pid) ?? null, cooldownUntil: this.cooldown.get(pid) ?? 0, nextPenaltyMs: sanctionMs(this.sanctions.get(pid) ?? 0) },
       dodgeRequeue: !this.current(pid) && !q ? this.dodgeTickets.get(pid) ?? null : null,
+      duoCooldown: blocked ? { name: this.people.get(blocked)?.name ?? blocked, until: this.cooldown.get(blocked)! } : null,
       queue: q ? { joinedAt: q.joinedAt, size: this.queue.size } : null,
       match: view,
       players,

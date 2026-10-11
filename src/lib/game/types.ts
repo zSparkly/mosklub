@@ -86,7 +86,8 @@ export interface ChatLine {
 export interface LiveState {
   now: number;
   me: { id: string; points: number | null; cooldownUntil: number; nextPenaltyMs?: number };
-  dodgeRequeue?: { matchId: string; name: string; confirmed: boolean } | null;
+  dodgeRequeue?: { matchId: string; name: string; confirmed: boolean; kicked?: boolean } | null;
+  duoCooldown?: { name: string; until: number } | null;
   queue: { joinedAt: number; size: number } | null;
   match: MatchView | null;
   players: Record<string, PublicPlayer>;

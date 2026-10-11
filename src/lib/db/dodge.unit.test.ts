@@ -11,7 +11,7 @@ it("records one quitter's debit, progressive cooldown and eleven confirmation ti
   expect(result.until).toBe(2000+15*60000);
   expect(tx.pointTx.create).toHaveBeenCalledTimes(1);
   expect(tx.pointTx.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({playerId:"p0",amount:-30,kind:"QUIT_PENALTY"}) }));
-  expect(tx.$executeRaw).toHaveBeenCalledTimes(13);
+  expect(tx.$executeRaw).toHaveBeenCalledTimes(12);
   expect(tx.player.update).toHaveBeenCalledTimes(1);
 });
 it("refuses duplicate or already-finished matches before applying a penalty", async () => {
