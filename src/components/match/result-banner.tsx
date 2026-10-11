@@ -45,6 +45,7 @@ export function ResultBanner({ m, meId, points, mod }: { m: LiveMatch; meId: str
           </span>
           <div className="min-w-0">
             <h1 className="mk-page-title">{t(kind)}</h1>
+            {m.cancellationReason ? <p role="alert" className="mt-2 text-sm">{m.cancellationReason}</p> : null}
             {showPoints ? (
               <p className="mt-1 flex items-baseline gap-2">
                 <PointsDelta value={delta!} className="font-display text-3xl font-bold" />

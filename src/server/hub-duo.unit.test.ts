@@ -5,7 +5,7 @@ import { READY_MS } from "@/lib/game/match";
 import { Hub, type DuoState } from "./hub";
 
 vi.mock("@/lib/db/queries", () => ({ currentSeason: async () => ({ id: 1 }), toPublic: (p: unknown) => p }));
-vi.mock("@/lib/db/ledger", () => ({ pointsOf: async () => 0, recordCompletion: async () => {} }));
+vi.mock("@/lib/db/ledger", () => ({ pointsOf: async () => 0, recordCompletion: async () => {}, applyQuitPenalty: vi.fn(async () => 1) }));
 vi.mock("@/lib/db/matches", () => ({ insertMatch: async () => {}, saveMatch: async () => {}, loadActive: async () => [] }));
 
 async function lobby() {
@@ -71,4 +71,29 @@ it("restores saved Duo membership when the game server boots", async () => {
   await hub.boot(); hub.pushDuo("p0"); hub.pushDuo("p1");
   expect(duos.get("p0")?.party).toEqual(party);
   expect(duos.get("p1")?.party).toEqual(party);
+});
+
+it("moderation cancels an ongoing match for everyone and penalizes only the selected quitter once", async () => {
+  const { hub, states, db } = await lobby();
+  db.player.findUnique = vi.fn(async () => ({ role: "ADMIN" })) as never;
+  const m = hub.current("p0")!;
+  m.status = "IN_PROGRESS";
+  expect(await hub.moderateAbandonment("admin", m.id, "outsider", 3000)).toBe("not_allowed");
+  expect(await hub.moderateAbandonment("admin", m.id, "p2", 3000)).toBeNull();
+  for (const pid of m.playerIds) {
+    expect(hub.current(pid)).toBeUndefined();
+    expect(states.get(pid)?.match?.status).toBe("CANCELLED");
+    expect(states.get(pid)?.match?.cancellationReason).toContain("abandonou a partida em andamento");
+  }
+  expect(Object.keys(states.get("p0")!.match!.deltas!)).toEqual(["p2"]);
+  expect(await hub.moderateAbandonment("admin", m.id, "p2", 3001)).toBe("not_allowed");
+});
+
+it("a regular player cannot use the moderation abandonment action", async () => {
+  const { hub, db } = await lobby();
+  db.player.findUnique = vi.fn(async () => ({ role: "PLAYER" })) as never;
+  const m = hub.current("p0")!;
+  m.status = "IN_PROGRESS";
+  expect(await hub.moderateAbandonment("p0", m.id, "p2", 3000)).toBe("forbidden");
+  expect(hub.current("p0")?.status).toBe("IN_PROGRESS");
 });

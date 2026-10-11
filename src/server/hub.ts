@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
-import { pointsOf, recordCompletion } from "@/lib/db/ledger";
+import { applyQuitPenalty, pointsOf, recordCompletion } from "@/lib/db/ledger";
 import { discordIdFor, discordRequired } from "@/lib/discord-account";
 import { insertMatch, loadActive, saveMatch } from "@/lib/db/matches";
 import { currentSeason, toPublic } from "@/lib/db/queries";
@@ -875,6 +875,23 @@ pushDuo(pid: string) {
   }
   cancel(pid: string, now: number) {
     return this.act(pid, now, (m) => M.voteCancel(m, now, pid));
+  }
+  async moderateAbandonment(modId: string, matchId: string, quitter: string, now: number) {
+    const mod = await this.db.player.findUnique({ where: { id: modId } });
+    if (!mod || !["ADMIN", "OWNER", "MOD"].includes(mod.role)) return "forbidden";
+    const m = this.active.get(matchId);
+    if (!m || m.status !== "IN_PROGRESS" || !m.playerIds.includes(quitter) || this.dodging.has(matchId)) return "not_allowed";
+    this.dodging.add(matchId);
+    try {
+      await this.chain.get(matchId);
+      const name = this.people.get(quitter)?.name ?? quitter;
+      const amount = dodgeCost(m, quitter);
+      const next: LiveMatch = { ...m, status: "CANCELLED", finishedAt: now, winner: null, dodgedBy: quitter, deltas: { [quitter]: amount }, cancellationReason: `Partida cancelada pela moderação porque ${name} abandonou a partida em andamento.` };
+      if (!(await applyQuitPenalty(this.db, matchId, quitter, modId, next))) return "not_allowed";
+      this.points.set(quitter, (this.points.get(quitter) ?? 1000) + amount);
+      this.commit(next, m, now);
+      return null;
+    } finally { this.dodging.delete(matchId); }
   }
   async dodge(pid: string, now: number, matchId: string) {
     const m = this.current(pid);

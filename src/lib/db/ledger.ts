@@ -87,9 +87,9 @@ export function invalidateMatch(db: PrismaClient, matchId: string, modId: string
   });
 }
 
-export async function applyQuitPenalty(db: PrismaClient, matchId: string, playerId: string, modId: string) {
+export async function applyQuitPenalty(db: PrismaClient, matchId: string, playerId: string, modId: string, cancelled?: LiveMatch) {
   return db.$transaction(async tx => {
-  const claimed = await tx.match.updateMany({ where: { id: matchId, status: { in: ["COMPLETED", "UNDER_REVIEW"] } }, data: { id: matchId } });
+  const claimed = await tx.match.updateMany({ where: { id: matchId, status: { in: cancelled ? ["IN_PROGRESS"] : ["COMPLETED", "UNDER_REVIEW"] } }, data: cancelled ? { ...matchRow(cancelled), modById: modId, modAt: new Date(cancelled.finishedAt!), modReason: cancelled.cancellationReason } : { id: matchId } });
   if (!claimed.count) return 0;
   const row = await tx.match.findUnique({ where: { id: matchId } });
   if (!row) return 0;

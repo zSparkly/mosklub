@@ -25,6 +25,7 @@ import { invalidateAction, penaltyAction, resolveAction } from "@/app/[locale]/a
 import type { ModInfo } from "@/lib/db/queries";
 import type { LiveMatch, PublicPlayer, Team } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
+import { moderateAbandonment } from "@/lib/live/socket";
 
 import { MatchStatusBadge } from "./match-status-badge";
 
@@ -148,7 +149,7 @@ export function ModReview({
                     variant="outline"
                     className="min-h-11 gap-1.5"
                     disabled={!quitter || pending}
-                    onClick={() => run(() => penaltyAction(m.id, quitter), () => t("quitDone"))}
+                    onClick={() => run(() => m.status === "IN_PROGRESS" ? moderateAbandonment(m.id, quitter) : penaltyAction(m.id, quitter), () => t("quitDone"))}
                   >
                     <UserX className="size-4" aria-hidden /> {t("quitApply")}
                   </Button>

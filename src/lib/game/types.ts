@@ -47,6 +47,7 @@ export interface LiveMatch {
   scoringVersion?: "TEAM_DIFFICULTY_V1";
   dodgeDeadline?: number;
   dodgedBy?: string;
+  cancellationReason?: string;
   strength: Record<Team, number>;
   readyIds: string[];
   readyDeadline: number;

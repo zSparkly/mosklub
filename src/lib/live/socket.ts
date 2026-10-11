@@ -225,6 +225,13 @@ export const rejectDuo = () =>
           ),
   );
 
+export function moderateAbandonment(matchId: string, playerId: string) {
+  return new Promise<{ ok: boolean }>(resolve => {
+    if (!socket?.connected) return resolve({ ok: false });
+    socket.timeout(15000).emit("mod:abandonment", matchId, playerId, (error: unknown, r: { error?: string | null } | undefined) => resolve({ ok: !error && !!r && !r.error }));
+  });
+}
+
 export const leaveDuo = () =>
   new Promise<string | null>(
     (resolve) =>
