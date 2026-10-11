@@ -156,6 +156,8 @@ export function ProfileView({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-4">
+          <ProfileSocials value={data.socialLinks} isMe={isMe} />
           <dl className="border-border/70 bg-card/35 flex w-fit overflow-hidden rounded-lg border">
             {[
               [
@@ -217,11 +219,11 @@ export function ProfileView({
               ),
             )}
           </dl>
+          </div>
         </div>
       </section>
 
       <ProfileBio bio={data.bio} isMe={isMe} />
-      <ProfileSocials value={data.socialLinks} isMe={isMe} />
       {isMe && <section aria-label={locale === "en" ? "Discord connection" : "Vinculação do Discord"} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-card/35 p-4">
         <div className="flex items-center gap-3">
           {discordVerified ? <ShieldCheck className="size-5 text-success" aria-hidden /> : <ShieldAlert className="size-5 text-muted-foreground" aria-hidden />}

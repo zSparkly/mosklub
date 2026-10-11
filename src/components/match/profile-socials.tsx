@@ -1,5 +1,5 @@
 "use client";
-import { Link as LinkIcon } from "lucide-react";
+import { Link as LinkIcon, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -25,13 +25,12 @@ export function ProfileSocials({value,isMe}:{value:unknown;isMe:boolean}) {
     catch{setError(en?"Could not save. Try again.":"Não foi possível salvar. Tente novamente.");}finally{setBusy(false);}
   }
   if(!isMe&&!Object.keys(saved).length)return null;
-  return <section className="rounded-lg border border-border/70 bg-card/35 p-4 md:p-6">
-    <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">{en?"Social links":"Redes sociais"}</h2>{isMe&&<Button variant="outline" size="sm" onClick={()=>{setLinks(saved);setError("");setOpen(true);}}>{en?"Edit links":"Editar redes"}</Button>}</div>
-    <div className="mt-3 flex flex-wrap gap-3">{networks.map(({key,label})=>saved[key]?<a key={key} href={saved[key]} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} className="grid size-11 place-items-center rounded-lg border border-border bg-background/50 transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><SocialIcon kind={key}/></a>:null)}</div>
-    {!Object.keys(saved).length&&<p className="mt-2 text-sm text-muted-foreground">{en?"Add your social profiles or a link page.":"Adicione suas redes ou uma página com todos os seus links."}</p>}
+  return <div aria-label={en?"Social links":"Redes sociais"} className="flex shrink-0 flex-wrap items-center gap-1">
+    {networks.map(({key,label})=>saved[key]?<a key={key} href={saved[key]} target="_blank" rel="noopener noreferrer nofollow ugc" aria-label={label} title={label} className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background/30 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><SocialIcon kind={key}/></a>:null)}
+    {isMe&&<button type="button" aria-label={en?"Edit links":"Editar redes"} title={en?"Edit links":"Editar redes"} className="grid size-9 place-items-center rounded-md text-muted-foreground/60 transition-colors hover:bg-background/30 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" onClick={()=>{setLinks(saved);setError("");setOpen(true);}}><Pencil className="size-3.5" aria-hidden/></button>}
     <Dialog open={open} onOpenChange={o=>{if(!busy)setOpen(o);}}><DialogContent><DialogHeader><DialogTitle>{en?"Your social links":"Suas redes sociais"}</DialogTitle><DialogDescription>{en?"Links are public. Leave a field empty to remove it.":"Os links ficam públicos. Deixe o campo vazio para remover uma rede."}</DialogDescription></DialogHeader>
       {networks.map(({key,label,placeholder})=><label key={key} className="space-y-1 text-sm"><span>{key==="website"&&en?"Extra link":label}</span><input type="url" className="w-full rounded-lg border border-border bg-background p-3" maxLength={500} value={links[key]??""} placeholder={placeholder} disabled={busy} onChange={e=>setLinks({...links,[key]:e.target.value})}/></label>)}
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={()=>setOpen(false)}>{en?"Cancel":"Cancelar"}</Button><Button disabled={busy} onClick={()=>void save()}>{busy?(en?"Saving…":"Salvando…"):(en?"Save":"Salvar")}</Button></div>
     </DialogContent></Dialog>
-  </section>;
+  </div>;
 }
