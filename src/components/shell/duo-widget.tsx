@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
-import { acceptDuo, rejectDuo, leaveDuo } from "@/lib/live/socket";
+import { acceptDuo, rejectDuo, leaveDuo, cancelDuoInvite } from "@/lib/live/socket";
 import { useLive } from "@/lib/live/store";
 
 export function DuoWidget() {
@@ -57,6 +57,7 @@ export function DuoWidget() {
             <button disabled={busy || !connected} onClick={() => void action(rejectDuo)} className="rounded border px-3 py-2 disabled:opacity-50">{en ? "Decline" : "Recusar"}</button>
           </>}
           <Link href="/app/friends" className="text-primary underline">{en ? "Friends" : "Ver amigos"}</Link>
+          {duo.outgoing && !duo.party && <button disabled={busy || !connected} onClick={()=>void action(cancelDuoInvite)} className="rounded border px-3 py-2 disabled:opacity-50">{en?"Cancel invitation":"Cancelar convite"}</button>}
           {duo.party && <button disabled={busy || !connected || !!live?.queue || !!active} onClick={() => void action(leaveDuo)} className="text-xs text-muted-foreground underline disabled:opacity-40">{en ? "Leave Duo" : "Sair do Duo"}</button>}
         </div>
       </div>}

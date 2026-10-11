@@ -13,6 +13,7 @@ import {
 
 import {
   acceptDuo,
+  cancelDuoInvite,
   inviteDuo,
   leaveDuo,
   rejectDuo,
@@ -278,6 +279,14 @@ async function handleInviteDuo(
     );
   }
 
+  setDuoAction(null);
+}
+
+async function handleCancelDuo() {
+  setDuoAction("cancel");
+  setDuoError(null);
+  const error = await cancelDuoInvite();
+  if (error) setDuoError(duoErrorText(error));
   setDuoAction(null);
 }
 
@@ -550,7 +559,7 @@ async function handleLeaveDuo() {
 ) : null}
 
 {duo.outgoing && !duo.party ? (
-  <section className="border-border/70 bg-card/35 rounded-lg border px-4 py-3">
+  <section className="border-border/70 bg-card/35 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
     <p className="text-muted-foreground text-sm">
       {t("duo.outgoing", {
         name: outgoingDuoPlayer
@@ -558,6 +567,7 @@ async function handleLeaveDuo() {
           : t("duo.player"),
       })}
     </p>
+    <button type="button" disabled={!connected || duoAction !== null} onClick={()=>void handleCancelDuo()} className="rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-40">{t("duo.cancel")}</button>
   </section>
 ) : null}
 
@@ -873,6 +883,8 @@ async function handleLeaveDuo() {
                     ? t("duo.inviting")
                     : t("duo.invite")}
                 </button>
+                ) : duo.outgoing?.toId === friend.player.id ? (
+                <button type="button" disabled={!connected || duoAction !== null} onClick={()=>void handleCancelDuo()} className="h-9 shrink-0 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted disabled:opacity-40">{t("duo.cancel")}</button>
                 ) : duo.party?.memberIds.includes(
                     friend.player.id,
                 ) ? (

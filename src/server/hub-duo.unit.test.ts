@@ -21,7 +21,16 @@ async function lobby() {
   const hub = new Hub(db, (pid, event, payload) => { if (event === "state") states.set(pid, payload as LiveState); if (event === "duo") duos.set(pid, payload as DuoState); });
   hub.setOnline("p0", true); hub.setOnline("p1", true);
   expect(await hub.duoInvite("p0", "p1", 1000)).toBeNull();
+  expect(hub.duoCancel("p2")).toBe("not_invited");
+  expect(duos.get("p1")?.incoming?.fromId).toBe("p0");
+  expect(hub.duoCancel("p0")).toBeNull();
+  expect(duos.get("p0")?.outgoing).toBeNull();
+  expect(duos.get("p1")?.incoming).toBeNull();
+  expect(await hub.duoAccept("p1", 1000)).toBe("not_invited");
+  expect(await hub.duoInvite("p0", "p1", 1000)).toBeNull();
   expect(await hub.duoAccept("p1", 1000)).toBeNull();
+  expect(hub.duoCancel("p0")).toBe("not_invited");
+  expect(duos.get("p0")?.party).not.toBeNull();
   expect(await hub.join("p0", 1000)).toBeNull();
   expect(states.get("p0")?.queue).not.toBeNull();
   expect(states.get("p1")?.queue).not.toBeNull();

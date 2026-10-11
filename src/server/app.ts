@@ -618,6 +618,11 @@ export function createGameServer(
           ),
         );
 
+        socket.on("duo:cancel", safe((ack?: unknown) => {
+          const error = hub.duoCancel(pid);
+          if (typeof ack === "function") ack({error});
+        }));
+
         socket.on(
           "duo:reject",
           safe(

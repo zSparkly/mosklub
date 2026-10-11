@@ -470,6 +470,7 @@
     "duo": {
       "invite": "Invite to Duo",
       "inviting": "Inviting...",
+      "cancel": "Cancel invitation",
       "incomingTitle": "Duo invite",
       "incomingText": "{name} invited you to form a Duo.",
       "outgoing": "Duo invite sent to {name}.",

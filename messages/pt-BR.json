@@ -470,6 +470,7 @@
       "duo": {
         "invite": "Convidar para Duo",
         "inviting": "Convidando...",
+        "cancel": "Cancelar convite",
         "incomingTitle": "Convite para Duo",
         "incomingText": "{name} convidou você para formar um Duo.",
         "outgoing": "Convite para Duo enviado para {name}.",

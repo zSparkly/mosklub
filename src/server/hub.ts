@@ -678,6 +678,15 @@ async duoAccept(
   return null;
 }
 
+duoCancel(pid: string): DuoError | null {
+  const invite = [...this.duoInvites.values()].find(invite => invite.fromId === pid);
+  if (!invite) return "not_invited";
+  this.duoInvites.delete(invite.toId);
+  this.pushDuo(pid);
+  this.pushDuo(invite.toId);
+  return null;
+}
+
 duoReject(
   pid: string,
 ): DuoError | null {

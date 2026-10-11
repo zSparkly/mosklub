@@ -209,6 +209,11 @@ export const acceptDuo = () =>
           ),
   );
 
+export const cancelDuoInvite = () => new Promise<string | null>(resolve => {
+  if (!socket?.connected) return resolve("offline");
+  socket.timeout(15000).emit("duo:cancel", (err: Error | null, result?: {error:string|null}) => resolve(err ? "offline" : result?.error ?? null));
+});
+
 export const rejectDuo = () =>
   new Promise<string | null>(
     (resolve) =>
