@@ -499,6 +499,12 @@ export function createGameServer(
          * =========================
          */
 
+        socket.on("discord:unlink", safe(async (ack?: unknown) => {
+          const error = await hub.unlinkDiscord(pid).catch(() => "failed");
+          if (typeof ack === "function") ack({error});
+          if (!error) io.in(`p:${pid}`).disconnectSockets(true);
+        }));
+
         socket.on(
           "queue:join",
           safe(

@@ -25,10 +25,12 @@ async function lobby() {
   expect(await hub.join("p0", 1000)).toBeNull();
   expect(states.get("p0")?.queue).not.toBeNull();
   expect(states.get("p1")?.queue).not.toBeNull();
+  expect(await hub.unlinkDiscord("p0")).toBe("busy");
   for (const p of players.slice(2)) expect(await hub.join(p.id, 1000)).toBeNull();
   await hub.step(2000);
   expect(hub.current("p0")?.id).toBe(hub.current("p1")?.id);
   const match = hub.current("p0")!;
+  expect(await hub.unlinkDiscord("p0")).toBe("busy");
   expect(Object.values(match.teams).some(team => team.includes("p0") && team.includes("p1"))).toBe(true);
   return { hub, states, duos, db };
 }

@@ -26,6 +26,7 @@ import { ProfileRoles } from "./profile-roles";
 import { ProfileEditor } from "./profile-editor";
 import { ProfileBio } from "./profile-bio";
 import { ProfileSocials } from "./profile-socials";
+import { DiscordUnlink } from "./discord-unlink";
 import {ProfileBadges} from "./profile-badges";
 import {lordImg,profileHeroName} from "@/lib/profile-heroes";
 
@@ -54,7 +55,7 @@ export function ProfileView({
     user: clerkUser,
     isLoaded: clerkLoaded,
   } = useUser();
-  const discordVerified = clerkUser?.externalAccounts.some(account =>
+  const discordVerified = data.discordLinked || clerkUser?.externalAccounts.some(account =>
     ["discord", "oauth_discord"].includes(account.provider) &&
     account.verification?.status === "verified" && /^\d{17,20}$/.test(account.providerUserId));
 
@@ -235,6 +236,7 @@ export function ProfileView({
             <p className="text-xs text-muted-foreground">{locale === "en" ? "Used to access your team's private voice room." : "Usado para acessar a sala de voz privada do seu time."}</p>
           </div>
         </div>
+        {clerkLoaded && discordVerified && <DiscordUnlink />}
         {clerkLoaded && !discordVerified && <Link href="/app/discord" className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">{locale === "en" ? "Link Discord" : "Vincular Discord"}</Link>}
       </section>}
       <ProfileBadges tags={p.tags} selected={p.selectedTag??null} isMe={isMe}/>

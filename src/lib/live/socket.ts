@@ -18,6 +18,10 @@ import {
 
 let socket: Socket | null =
   null;
+export const unlinkDiscordRequest = () => new Promise<string | null>(resolve => {
+  if (!socket?.connected) return resolve("offline");
+  socket.timeout(30000).emit("discord:unlink", (err: Error | null, result?: {error:string|null}) => resolve(err ? "failed" : result?.error ?? null));
+});
 export const dodgeRequest = (event: "match:dodge" | "match:dodge-requeue", matchId: string) =>
   new Promise<string | null>(resolve => {
     if (!socket?.connected) return resolve("offline");

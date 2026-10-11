@@ -7,6 +7,7 @@ export function verifiedDiscordId(user: { externalAccounts: readonly { provider:
   return account && /^\d{17,20}$/.test(account.providerUserId) ? account.providerUserId : null;
 }
 const cache = new Map<string, { until: number; value: string | null }>();
+export function clearDiscordCache(clerkId: string) { cache.delete(clerkId); }
 export async function discordIdFor(clerkId: string, fresh = false) {
   const [direct] = await db.$queryRaw<{discordId:string}[]>`SELECT "discordId" FROM "DiscordAccountLink" WHERE "clerkId"=${clerkId}`;
   if (direct) return direct.discordId;

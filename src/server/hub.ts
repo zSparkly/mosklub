@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { applyQuitPenalty, pointsOf, recordCompletion } from "@/lib/db/ledger";
 import { discordIdFor, discordRequired } from "@/lib/discord-account";
+import { unlinkDiscord } from "@/lib/discord-unlink";
 import { insertMatch, loadActive, saveMatch } from "@/lib/db/matches";
 import { currentSeason, toPublic } from "@/lib/db/queries";
 import * as M from "@/lib/game/match";
@@ -127,6 +128,13 @@ export class Hub {
   current(pid: string) {
     const id = this.seat.get(pid);
     return id ? this.active.get(id) : undefined;
+  }
+
+  async unlinkDiscord(pid: string) {
+    if (this.queue.has(pid) || this.joining.has(pid) || this.seat.has(pid)) return "busy";
+    this.joining.add(pid);
+    try { return await unlinkDiscord(this.db, pid); }
+    finally { this.joining.delete(pid); }
   }
 
   async join(
