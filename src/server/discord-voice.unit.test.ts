@@ -1,6 +1,17 @@
 import { expect, it } from "vitest";
 import { voicePermissions, VOICE_ACCESS, voiceRoomName } from "./discord-voice";
 import { verifiedDiscordId } from "@/lib/discord-account";
+import { makeDiscordState, validDiscordState } from "@/lib/discord-oauth-state";
+
+it("binds Discord OAuth to its original session, cookie and expiry", () => {
+  const state = makeDiscordState("user", "session", "secret", 1000);
+  expect(validDiscordState(state, state, "user", "session", "secret", 1001)).toBe(true);
+  expect(validDiscordState(state, undefined, "user", "session", "secret", 1001)).toBe(false);
+  expect(validDiscordState(state, state, "other", "session", "secret", 1001)).toBe(false);
+  expect(validDiscordState(state, state, "user", "other", "secret", 1001)).toBe(false);
+  expect(validDiscordState(state, state, "user", "session", "wrong", 1001)).toBe(false);
+  expect(validDiscordState(state, state, "user", "session", "secret", 601000)).toBe(false);
+});
 
 it("allows everyone to see rooms but grants voice access only to the bot and this team", () => {
   const permissions = voicePermissions("guild", "bot", ["a", "b", "a"]);

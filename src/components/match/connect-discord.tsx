@@ -10,6 +10,13 @@ export function ConnectDiscord() {
   const [error, setError] = useState("");
   const checkedUser = useRef<string | null>(null);
   useEffect(() => {
+    const failure = new URLSearchParams(location.search).get("link_error");
+    if (failure) setError(failure === "claimed"
+      ? "Este Discord já está vinculado a outro perfil. Procure a staff; não crie outra conta."
+      : failure === "cancelled" ? "Autorização cancelada. Clique em Vincular Discord para tentar novamente."
+      : "Não foi possível concluir a vinculação. Entre novamente na sua conta original e tente outra vez.");
+  }, []);
+  useEffect(() => {
     if (!user || checkedUser.current === user.id) return;
     checkedUser.current = user.id;
     const account = user.externalAccounts.find(a => ["discord", "oauth_discord"].includes(a.provider));
@@ -41,6 +48,10 @@ export function ConnectDiscord() {
       setBusy(false); setError(discordLinkError("timeout"));
     }, 60_000);
     try {
+      const response = await fetch("/api/discord/link/start", { method: "POST" });
+      const direct = await response.json();
+      if (response.ok && typeof direct.url === "string") { location.assign(direct.url); return; }
+      if (response.status !== 503) { setError("Não foi possível iniciar a vinculação. Entre novamente na sua conta original e tente outra vez."); return; }
       const account = await connectAccount();
       if (attempt.current !== currentAttempt) return;
       if (!account) { setError(discordLinkError("incomplete")); return; }

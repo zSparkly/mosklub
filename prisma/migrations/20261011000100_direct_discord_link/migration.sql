@@ -1,0 +1,5 @@
+CREATE TABLE "DiscordAccountLink" (
+  "clerkId" TEXT PRIMARY KEY,
+  "discordId" TEXT NOT NULL UNIQUE,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
