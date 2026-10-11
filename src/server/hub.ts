@@ -8,6 +8,8 @@ import * as M from "@/lib/game/match";
 import { mmScore } from "@/lib/game/matchmaking";
 import { findMatch, pairKey, type QueueEntry } from "@/lib/game/queue";
 import { readyRequeue } from "@/lib/game/party-queue";
+import { canDodge, dodgeCost, sanctionMs } from "@/lib/game/dodge";
+import { recordDodge, type RequeueTicket } from "@/lib/db/dodge";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
 import { viewFor } from "@/lib/game/view";
 
@@ -66,6 +68,9 @@ export class Hub {
   private people = new Map<string, PublicPlayer>();
   private points = new Map<string, number>();
   private cooldown = new Map<string, number>();
+  private sanctions = new Map<string, number>();
+  private dodgeTickets = new Map<string, RequeueTicket>();
+  private dodging = new Set<string>();
   private joining = new Set<string>();
   private leftWhileJoining = new Set<string>();
  private offline = new Set<string>();
@@ -94,6 +99,8 @@ export class Hub {
     ) {}
 
   async boot() {
+    for (const row of await this.db.$queryRaw<{ playerId: string; count: number }[]>`SELECT "playerId", COUNT(*)::int AS count FROM "QueueSanction" GROUP BY "playerId"`) this.sanctions.set(row.playerId, row.count);
+    for (const row of await this.db.$queryRaw<RequeueTicket[]>`SELECT * FROM "DodgeRequeue"`) this.dodgeTickets.set(row.playerId, row);
     for (const p of await this.db.player.findMany({where: {cooldownUntil: {gt: new Date()}}, select: {id: true, cooldownUntil: true}})) {
       if (p.cooldownUntil) this.cooldown.set(p.id, p.cooldownUntil.getTime());
     }
@@ -839,7 +846,7 @@ pushDuo(pid: string) {
         this.badgeRefreshAt = now;
         if (changed) for (const id of ids) this.push(id,now);
       }
-      for (const m of [...this.active.values()]) this.commit(M.tick(m, now), m, now);
+      for (const m of [...this.active.values()]) if (!this.dodging.has(m.id)) this.commit(M.tick(m, now), m, now);
       if (this.queue.size >= 12) {
         const season = await currentSeason(this.db);
         let ids: string[] | null;
@@ -868,6 +875,55 @@ pushDuo(pid: string) {
   }
   cancel(pid: string, now: number) {
     return this.act(pid, now, (m) => M.voteCancel(m, now, pid));
+  }
+  async dodge(pid: string, now: number, matchId: string) {
+    const m = this.current(pid);
+    if (!m || m.id !== matchId || !canDodge(m, pid, now) || this.dodging.has(m.id)) return "not_allowed";
+    this.dodging.add(m.id);
+    try {
+      await this.chain.get(m.id);
+      const amount = dodgeCost(m, pid);
+      const next: LiveMatch = { ...m, status: "CANCELLED", finishedAt: now, dodgedBy: pid, deltas: { [pid]: amount } };
+      const name = this.people.get(pid)?.name ?? pid;
+      const result = await recordDodge(this.db, next, pid, name, amount, now);
+      this.sanctions.set(pid, (this.sanctions.get(pid) ?? 0) + 1);
+      this.cooldown.set(pid, result.until);
+      this.points.set(pid, (this.points.get(pid) ?? m.startingPoints?.[pid] ?? 1000) + amount);
+      for (const id of m.playerIds.filter(id => id !== pid)) this.dodgeTickets.set(id, { playerId: id, matchId: m.id, name, confirmed: false });
+      this.commit(next, m, now);
+      const partyId = this.partyByPlayer.get(pid);
+      const party = this.duoParties.get(partyId ?? "");
+      if (party && partyId) {
+        this.duoParties.delete(partyId);
+        for (const memberId of party.memberIds) { this.partyByPlayer.delete(memberId); this.pushDuo(memberId); }
+      }
+      for (const id of m.playerIds) this.push(id, now);
+      this.emit(pid, "notice", { key: "cooldown" });
+      return null;
+    } catch { return "failed"; }
+    finally { this.dodging.delete(m.id); }
+  }
+  async confirmDodgeRequeue(pid: string, now: number, matchId: string) {
+    const ticket = this.dodgeTickets.get(pid);
+    if (!ticket || ticket.matchId !== matchId || this.current(pid) || this.queue.has(pid)) return "not_allowed";
+    await this.db.$executeRaw`UPDATE "DodgeRequeue" SET "confirmed"=TRUE WHERE "playerId"=${pid} AND "matchId"=${matchId}`;
+    ticket.confirmed = true;
+    const party = this.duoParties.get(this.partyByPlayer.get(pid) ?? "");
+    const ids = party ? [...party.memberIds] : [pid];
+    if (party && !ids.every(id => this.dodgeTickets.get(id)?.matchId === matchId && this.dodgeTickets.get(id)?.confirmed)) {
+      this.push(pid, now);
+      return "waiting_duo";
+    }
+    const error = await this.join(pid, now);
+    if (error) { ticket.confirmed = false; await this.db.$executeRaw`UPDATE "DodgeRequeue" SET "confirmed"=FALSE WHERE "playerId"=${pid} AND "matchId"=${matchId}`; this.push(pid, now); return error; }
+    for (const id of ids) {
+      const entry = this.queue.get(id);
+      if (entry) entry.priorityAt = now;
+      this.dodgeTickets.delete(id);
+      this.push(id, now);
+    }
+    await this.db.$executeRaw`DELETE FROM "DodgeRequeue" WHERE "playerId" IN (${Prisma.join(ids)}) AND "matchId"=${matchId}`;
+    return null;
   }
   vote(pid: string, now: number, team: Team) {
     return this.act(pid, now, (m) => M.voteResult(m, now, pid, team));
@@ -917,7 +973,8 @@ pushDuo(pid: string) {
     const q = this.queue.get(pid);
     const state: LiveState = {
       now,
-      me: { id: pid, points: this.points.get(pid) ?? null, cooldownUntil: this.cooldown.get(pid) ?? 0 },
+      me: { id: pid, points: this.points.get(pid) ?? null, cooldownUntil: this.cooldown.get(pid) ?? 0, nextPenaltyMs: sanctionMs(this.sanctions.get(pid) ?? 0) },
+      dodgeRequeue: !this.current(pid) && !q ? this.dodgeTickets.get(pid) ?? null : null,
       queue: q ? { joinedAt: q.joinedAt, size: this.queue.size } : null,
       match: view,
       players,
@@ -1307,7 +1364,7 @@ private duoState(
 
   private act(pid: string, now: number, f: (m: LiveMatch) => LiveMatch) {
     const m = this.current(pid);
-    return m ? this.commit(f(m), m, now) : false;
+    return m && !this.dodging.has(m.id) ? this.commit(f(m), m, now) : false;
   }
 
   private track(m: LiveMatch) {
@@ -1408,12 +1465,16 @@ private duoState(
   // ponytail: se o game reiniciar durante o ready check, quem confirmou não volta sozinho pra fila (entries é só memória).
   private readyTimeout(m: LiveMatch, now: number) {
     const missing = m.playerIds.filter((id) => !m.readyIds.includes(id));
-    const until = now + M.COOLDOWN_MS;
     for (const pid of missing) {
+      const until = now + sanctionMs(this.sanctions.get(pid) ?? 0);
+      this.sanctions.set(pid, (this.sanctions.get(pid) ?? 0) + 1);
       this.cooldown.set(pid, until);
       this.emit(pid, "notice", { key: "cooldown" });
+      this.persist(m.id, () => this.db.$transaction(async tx => {
+        await tx.$executeRaw`INSERT INTO "QueueSanction" ("playerId","matchId","until") VALUES (${pid},${m.id},${new Date(until)}) ON CONFLICT DO NOTHING`;
+        await tx.player.updateMany({ where: { id: pid }, data: { cooldownUntil: new Date(until) } });
+      }));
     }
-    this.persist(m.id, () => this.db.player.updateMany({ where: { id: { in: missing } }, data: { cooldownUntil: new Date(until) } }));
     const entries = this.entries.get(m.id) ?? [];
     const requeued = readyRequeue(entries, m.readyIds, this.offline).filter(entry =>
       !entry.partyId || (this.duoParties.has(entry.partyId) && this.partyByPlayer.get(entry.playerId) === entry.partyId),

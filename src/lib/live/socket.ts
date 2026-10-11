@@ -18,6 +18,11 @@ import {
 
 let socket: Socket | null =
   null;
+export const dodgeRequest = (event: "match:dodge" | "match:dodge-requeue", matchId: string) =>
+  new Promise<string | null>(resolve => {
+    if (!socket?.connected) return resolve("offline");
+    socket.timeout(15000).emit(event, matchId, (err: Error | null, result?: { error: string | null }) => resolve(err ? "failed" : result?.error ?? null));
+  });
 
 export function connect(
   getToken: () => Promise<

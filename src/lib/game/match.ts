@@ -228,6 +228,7 @@ export function accept(
 
     status:
       "MAP_VETO",
+    dodgeDeadline: now + 4 * 60_000,
 
     maps,
 

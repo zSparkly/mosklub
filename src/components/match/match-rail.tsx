@@ -30,6 +30,7 @@ import { mmss, useServerNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
 import { MatchStatusBadge } from "./match-status-badge";
+import { DodgeButton } from "./dodge-button";
 
 function Tile({ icon: Icon, label, children, className }: { icon: typeof Timer; label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -92,6 +93,7 @@ export function MatchRail({
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      {!readOnly && <DodgeButton m={m} meId={meId} />}
       <section className="border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3">
         <div className="flex items-center gap-3">
           <span className="relative size-12 shrink-0 overflow-hidden rounded-md ring-1 ring-border">

@@ -13,6 +13,7 @@ async function lobby() {
   const states = new Map<string, LiveState>();
   const duos = new Map<string, DuoState>();
   const db = {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({ $executeRaw: async () => 1, player: { updateMany: async () => ({ count: 1 }) } }),
     $executeRaw: vi.fn(async () => 2),
     player: { findMany: async () => players.slice(0, 2), findUniqueOrThrow: async ({ where }: { where: { id: string } }) => players.find(p => p.id === where.id), updateMany: async () => ({ count: 1 }) },
     friendship: { findUnique: async () => ({ status: "ACCEPTED" }) },

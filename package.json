@@ -13,7 +13,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:unit": "vitest run --config vitest.matchmaking.config.ts",
     "check-clean": "node scripts/check-clean.mjs",
     "dev:game": "tsx watch --env-file=.env --env-file=.env.local src/server/main.ts",
     "bots": "tsx --env-file=.env --env-file=.env.local src/server/bots.ts",

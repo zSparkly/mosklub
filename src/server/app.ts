@@ -715,6 +715,14 @@ export function createGameServer(
             ),
           ),
         );
+        socket.on("match:dodge", safe(async (matchId: unknown, ack: unknown) => {
+          const error = typeof matchId === "string" ? await hub.dodge(pid, now(), matchId) : "not_allowed";
+          if (typeof ack === "function") ack({ error });
+        }));
+        socket.on("match:dodge-requeue", safe(async (matchId: unknown, ack: unknown) => {
+          const error = typeof matchId === "string" ? await hub.confirmDodgeRequeue(pid, now(), matchId).catch(() => "failed") : "not_allowed";
+          if (typeof ack === "function") ack({ error });
+        }));
 
         socket.on(
           "match:vote",

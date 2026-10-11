@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useLive } from "@/lib/live/store";
 import { useRouter } from "@/i18n/navigation";
 import { notifyDesktop, playSocialAudio, primeSocialAudio } from "@/lib/desktop-notifications";
+import { DodgeRequeueDialog } from "./dodge-requeue-dialog";
 
 const KEY: Record<string, "cooldownToast" | "requeuedToast"> = { cooldown: "cooldownToast", requeued: "requeuedToast" };
 
@@ -42,5 +43,5 @@ export function NoticeToaster() {
     if (social) playSocialAudio();
     seen.current = new Set(notices.map(n => n.id));
   }, [notices, t, bell, router]);
-  return null;
+  return <DodgeRequeueDialog />;
 }

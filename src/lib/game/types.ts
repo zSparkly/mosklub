@@ -45,6 +45,8 @@ export interface LiveMatch {
   assignedRoles?: Record<string, string>;
   startingPoints?: Record<string, number>;
   scoringVersion?: "TEAM_DIFFICULTY_V1";
+  dodgeDeadline?: number;
+  dodgedBy?: string;
   strength: Record<Team, number>;
   readyIds: string[];
   readyDeadline: number;
@@ -83,7 +85,8 @@ export interface ChatLine {
 
 export interface LiveState {
   now: number;
-  me: { id: string; points: number | null; cooldownUntil: number };
+  me: { id: string; points: number | null; cooldownUntil: number; nextPenaltyMs?: number };
+  dodgeRequeue?: { matchId: string; name: string; confirmed: boolean } | null;
   queue: { joinedAt: number; size: number } | null;
   match: MatchView | null;
   players: Record<string, PublicPlayer>;
