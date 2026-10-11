@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { quitPenalty } from "@/lib/game/elo";
+import { dodgeCost } from "@/lib/game/dodge";
 import { complete, teamOf } from "@/lib/game/match";
 import type { LiveMatch, Team } from "@/lib/game/types";
 import { fromRow, matchRow } from "./matches";
@@ -96,7 +96,7 @@ export async function applyQuitPenalty(db: PrismaClient, matchId: string, player
   const m = fromRow(row);
   const team = teamOf(m, playerId);
   if (!team) return 0;
-  const amount = quitPenalty(m.strength[team], m.strength[team === "A" ? "B" : "A"]);
+  const amount = dodgeCost(m, playerId);
   const { count } = await tx.pointTx.createMany({
     data: [{ dedupeKey: `${matchId}:${playerId}:QUIT_PENALTY`, seasonId: m.seasonId, matchId, playerId, amount, kind: "QUIT_PENALTY", byPlayerId: modId }],
     skipDuplicates: true,

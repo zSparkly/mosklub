@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mapInfo, rankForScore, rankImg, rankLabel } from "@/lib/game-data";
-import { quitPenalty } from "@/lib/game/elo";
+import { dodgeCost } from "@/lib/game/dodge";
 import { teamOf, unlockAt } from "@/lib/game/match";
 import type { LiveMatch, PublicPlayer, Team } from "@/lib/game/types";
 import { send } from "@/lib/live/socket";
@@ -75,7 +75,7 @@ export function MatchRail({
   const unlocked = live && unlockIn <= 0;
   const votes = (team: Team) => m.voteCount?.[team] ?? Object.values(m.resultVotes).filter((v) => v === team).length;
   const myVote = m.resultVotes[meId];
-  const penalty = mine ? quitPenalty(m.strength[mine], m.strength[other]) : 0;
+  const penalty = mine ? dodgeCost(m, meId) : 0;
 
   async function onFile(f?: File) {
     if (!f) return;
