@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankWeight, mmScore, splitTeams } from "./matchmaking";
+import { rankWeight, mmScore, splitTeams, PRO_MM_BONUS } from "./matchmaking";
 import { matchDelta, quitPenalty } from "./elo";
 import { fakeLookup, isValidMrId } from "./lookup";
 
@@ -22,6 +22,20 @@ describe("matchmaking", () => {
   });
   it("exige 12", () => {
     expect(() => splitTeams([])).toThrow();
+  });
+  it("PRO adds matchmaking weight only once, regardless of other badges or placement matches", () => {
+    for (const matchesPlayed of [0, 10, 50]) {
+      const p = { rankScore: 1200, points: 1000, matchesPlayed };
+      expect(mmScore({ ...p, tags: ["PRO", "PRO", "MSK"] })).toBe(mmScore(p) + PRO_MM_BONUS);
+      expect(mmScore({ ...p, tags: ["MSK", "BETA_TESTER"] })).toBe(mmScore(p));
+    }
+  });
+  it("distributes four equally rated PROs two per side", () => {
+    const ps = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, mm: mmScore({ rankScore: 1200, points: 1000, matchesPlayed: 0, tags: i < 4 ? ["PRO"] : [] }) }));
+    const r = splitTeams(ps);
+    expect(r.A.filter(id => Number(id.slice(1)) < 4)).toHaveLength(2);
+    expect(r.B.filter(id => Number(id.slice(1)) < 4)).toHaveLength(2);
+    expect(r.strengthA).toBeCloseTo(r.strengthB);
   });
 });
 

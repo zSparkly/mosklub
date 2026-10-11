@@ -261,6 +261,7 @@ export class Hub {
       playerId: pid,
 
       mm: mmScore({
+        tags: p.tags,
         rankScore:
           p.rankScore,
 
@@ -1172,6 +1173,7 @@ private async joinDuo(
             playRoles: player.playRoles?.length ? player.playRoles : [player.playRole ?? "FLEX"],
 
             mm: mmScore({
+              tags: player.tags,
               rankScore:
                 player.rankScore,
 

@@ -16,10 +16,14 @@ export const rankWeight = (
       10,
     );
 
+// Matchmaking-only adjustment; does not grant leaderboard points.
+export const PRO_MM_BONUS = 120;
+
 export function mmScore(p: {
   rankScore: number;
   points: number;
   matchesPlayed: number;
+  tags?: readonly string[];
 }): number {
   const w = rankWeight(
     p.matchesPlayed,
@@ -27,7 +31,8 @@ export function mmScore(p: {
 
   return (
     w * p.rankScore +
-    (1 - w) * p.points
+    (1 - w) * p.points +
+    (p.tags?.includes("PRO") ? PRO_MM_BONUS : 0)
   );
 }
 
