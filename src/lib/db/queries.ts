@@ -582,6 +582,7 @@ export async function playerPage(
   return {
     player: toPublic(p),
     bio: p.bio,
+    socialLinks: p.socialLinks,
     media: await db.profileMedia.findUnique({where:{playerId:id}}).then(media => ({
       avatar: media?.avatar ? `/api/profile/${id}/avatar?v=${media.updatedAt.getTime()}` : null,
       banner: media?.banner ? `/api/profile/${id}/banner?v=${media.updatedAt.getTime()}` : null,

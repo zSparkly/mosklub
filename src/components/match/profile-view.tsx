@@ -25,6 +25,7 @@ import { TagList } from "./tag-badge";
 import { ProfileRoles } from "./profile-roles";
 import { ProfileEditor } from "./profile-editor";
 import { ProfileBio } from "./profile-bio";
+import { ProfileSocials } from "./profile-socials";
 import {ProfileBadges} from "./profile-badges";
 import {lordImg,profileHeroName} from "@/lib/profile-heroes";
 
@@ -220,6 +221,7 @@ export function ProfileView({
       </section>
 
       <ProfileBio bio={data.bio} isMe={isMe} />
+      <ProfileSocials value={data.socialLinks} isMe={isMe} />
       {isMe && <section aria-label={locale === "en" ? "Discord connection" : "Vinculação do Discord"} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-card/35 p-4">
         <div className="flex items-center gap-3">
           {discordVerified ? <ShieldCheck className="size-5 text-success" aria-hidden /> : <ShieldAlert className="size-5 text-muted-foreground" aria-hidden />}

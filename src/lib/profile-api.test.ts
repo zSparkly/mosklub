@@ -8,6 +8,16 @@ const profile={nickname:" New nickname ",favoriteHeroes:["loki","thor","hela"]};
 const req=(body:unknown,origin="https://mosklub.test")=>new Request("http://internal:3000/api/profile/customization",{method:"POST",headers:{host:"mosklub.test",origin,"Content-Type":"application/json"},body:JSON.stringify(body)});
 beforeEach(()=>{vi.clearAllMocks();mocks.getMe.mockResolvedValue({id:"signed-in-player"});});
 describe("profile API",()=>{
+  it("saves and clears social links only for the authenticated player",async()=>{
+    expect((await POST(req({socialLinks:{twitter:"https://x.com/player",website:"https://linktr.ee/player"},id:"other"}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{socialLinks:{twitter:"https://x.com/player",website:"https://linktr.ee/player"}}});
+    expect((await POST(req({socialLinks:{}}))).status).toBe(200);
+    expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{socialLinks:{}}});
+  });
+  it("rejects unsafe URLs and impersonated social domains",async()=>{
+    for(const socialLinks of [{website:"javascript:alert(1)"},{twitter:"https://x.com.evil.test/player"},{instagram:"https://evil.test"},{website:"http://example.com"},{website:"https://user:password@example.com"},{website:"https://127.0.0.1"},{website:"https://localhost"},{unknown:"https://example.com"}])expect((await POST(req({socialLinks}))).status).toBe(400);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it("saves the signed-in player's plain-text bio without changing other fields",async()=>{
     expect((await POST(req({bio:"  DPS\nGosto de jogar!  ",id:"someone-else"}))).status).toBe(200);
     expect(mocks.update).toHaveBeenCalledWith({where:{id:"signed-in-player"},data:{bio:"DPS\nGosto de jogar!"}});

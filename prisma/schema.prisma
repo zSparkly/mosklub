@@ -69,6 +69,7 @@ model Player {
   name       String?
   nickname   String?
   bio        String? @db.VarChar(500)
+  socialLinks Json @default("{}")
   rank       String  @default("UNVERIFIED")
   rankScore  Int     @default(1000)
   rankSource String  @default("unverified")
