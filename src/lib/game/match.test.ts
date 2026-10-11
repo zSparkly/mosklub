@@ -462,12 +462,22 @@ describe("resultado", () => {
   });
   it("uses saved individual season points for completion, including after serialization", () => {
     const match = M.createMatch("individual", 1, T0, ids.map((id,i)=>({id,mm:1000,points:i<6?800:1200})));
+    delete match.scoringVersion; // Existing matches retain the original rule.
     const saved = JSON.parse(JSON.stringify(match)) as LiveMatch;
     const average = 1000;
     for (const winner of ["A","B"] as const) {
       const done = M.complete(saved,winner,T0+1);
       for (const id of ids) expect(done.deltas![id]).toBe(individualDelta(saved.startingPoints![id],average,saved.teams[winner].includes(id)));
     }
+  });
+  it("new matches use frozen team difficulty, not individual leaderboard points", () => {
+    const match = M.createMatch("difficulty", 1, T0, ids.map((id,i)=>({id,mm:1000,points:i<6?800:1200})));
+    const saved = JSON.parse(JSON.stringify(match)) as LiveMatch;
+    expect(saved.scoringVersion).toBe("TEAM_DIFFICULTY_V1");
+    saved.strength = { A: 1000, B: 1100 };
+    const done = M.complete(saved, "A", T0 + 1);
+    for (const id of saved.teams.A) expect(done.deltas![id]).toBe(26);
+    for (const id of saved.teams.B) expect(done.deltas![id]).toBe(-26);
   });
   it("travado antes do lock e time inválido não vale", () => {
     const { m, t } = unlocked();

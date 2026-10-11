@@ -1,5 +1,5 @@
 import { MAPS } from "@/lib/game-data";
-import { matchDelta, individualDelta } from "./elo";
+import { matchDelta, individualDelta, teamDifficultyDelta } from "./elo";
 import { splitTeams } from "./matchmaking";
 import { rand } from "./rng";
 import type {
@@ -106,6 +106,7 @@ export function createMatch(
     status:
       "READY_CHECK",
     createdAt: now,
+    scoringVersion: "TEAM_DIFFICULTY_V1",
     lockMs,
 
     playerIds:
@@ -424,7 +425,7 @@ export function complete(
     other(winner);
 
   const delta =
-    matchDelta(
+    (match.scoringVersion === "TEAM_DIFFICULTY_V1" ? teamDifficultyDelta : matchDelta)(
       match.strength[
         winner
       ],
@@ -438,7 +439,7 @@ export function complete(
     number
   > = {};
   const points = match.startingPoints;
-  const average = points && match.playerIds.every(id => Number.isFinite(points[id]))
+  const average = match.scoringVersion !== "TEAM_DIFFICULTY_V1" && points && match.playerIds.every(id => Number.isFinite(points[id]))
     ? match.playerIds.reduce((sum, id) => sum + points[id], 0) / match.playerIds.length
     : null;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rankWeight, mmScore, splitTeams, PRO_MM_BONUS } from "./matchmaking";
-import { matchDelta, quitPenalty } from "./elo";
+import { matchDelta, quitPenalty, teamDifficultyDelta } from "./elo";
 import { fakeLookup, isValidMrId } from "./lookup";
 
 describe("matchmaking", () => {
@@ -40,6 +40,13 @@ describe("matchmaking", () => {
 });
 
 describe("elo", () => {
+  it("team difficulty rewards balanced wins with 20 and underdogs with more", () => {
+    expect(teamDifficultyDelta(1196, 1197)).toEqual({ win: 20, loss: -20 });
+    expect(teamDifficultyDelta(1000, 1100).win).toBeGreaterThan(20);
+    expect(teamDifficultyDelta(1100, 1000).win).toBeLessThan(20);
+    expect(teamDifficultyDelta(0, 2000)).toEqual({ win: 27, loss: -27 });
+    expect(teamDifficultyDelta(2000, 0)).toEqual({ win: 15, loss: -15 });
+  });
   it("equilibrado ±16", () => expect(matchDelta(1000, 1000)).toEqual({ win: 16, loss: -16 }));
   it("azarão ganha mais, favorito ganha menos", () => {
     expect(matchDelta(1000, 1200).win).toBeGreaterThan(16);
