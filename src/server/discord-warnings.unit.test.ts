@@ -8,7 +8,7 @@ function fixture(patch:Record<string,unknown>={}) {
   const db={$transaction:async(fn:(t:unknown)=>Promise<unknown>)=>fn(tx)} as unknown as PrismaClient;
   const bot=new DiscordWarnings(db,"token","guild","public","role");
   const api=vi.spyOn(bot as unknown as {api:(path:string,method?:string,body?:unknown)=>Promise<unknown>},"api").mockImplementation(async path=>({id:path==="/users/@me/channels"?"dm":"message"}));
-  return {bot,api,tx};
+  return {bot,api,tx,row};
 }
 it("applies the role, sends the private text only to the DM, and posts a generic announcement",async()=>{
   const {bot,api}=fixture(); await bot.tick();
@@ -41,6 +41,25 @@ it("blocked DMs do not prevent the warning and are recorded for the moderator",a
   const {bot,api,tx}=fixture(); api.mockImplementation(async path=>{if(path==="/users/@me/channels")throw new Error("Discord warning HTTP 403 code 50007");return{id:"message"};}); await bot.tick();
   expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
   expect(tx.$executeRaw.mock.calls.some(([parts])=>parts.join("").includes("'blocked'"))).toBe(true);
+});
+it("Discord 50278 does not block role or public announcement",async()=>{
+  const {bot,api,tx}=fixture();
+  api.mockImplementation(async path=>{if(path==="/users/@me/channels")throw new Error("Discord warning HTTP 403 code 50278");return{id:"message"};});
+  await bot.tick();
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
+  expect(api).toHaveBeenCalledWith("/channels/public/messages","POST",expect.anything());
+  expect(tx.$executeRaw.mock.calls.some(([parts])=>parts.join("").includes("'blocked'"))).toBe(true);
+});
+it("transient DM errors retain retries without blocking punishment or other users",async()=>{
+  const {bot,api,tx,row}=fixture();
+  tx.$queryRaw.mockImplementation(async(parts:TemplateStringsArray)=>parts.join("").includes("advisory")?[{locked:true}]:[row,{...row,id:"second",userId:"other"}] as never);
+  api.mockImplementation(async path=>{if(path==="/users/@me/channels")throw new Error("Discord warning HTTP 503 code 0");return{id:"message"};});
+  const log=vi.spyOn(console,"error").mockImplementation(()=>{});
+  try {await bot.tick();} finally {log.mockRestore();}
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
+  expect(api).toHaveBeenCalledWith("/guilds/guild/members/other/roles/role","PUT");
+  expect(api).toHaveBeenCalledWith("/channels/public/messages","POST",expect.anything());
+  expect(tx.$executeRaw.mock.calls.some(([parts])=>parts.join("").includes("'blocked'"))).toBe(false);
 });
 
 it("loads the empty role cache before permission and hierarchy checks after restart",async()=>{

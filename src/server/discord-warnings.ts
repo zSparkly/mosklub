@@ -96,7 +96,7 @@ export class DiscordWarnings {
       await this.db.$transaction(async tx => {
         const [lock] = await tx.$queryRaw<{locked:boolean}[]>`SELECT pg_try_advisory_xact_lock(1558871917) AS locked`;
         if (!lock.locked) return;
-        const rows = await tx.$queryRaw<Warning[]>`SELECT * FROM "DiscordWarning" WHERE "guildId"=${this.guild} AND NOT "expired" AND (NOT "applied" OR "dmStatus" IS NULL OR "publicMessageId" IS NULL OR "expiresAt"<=NOW()) ORDER BY "createdAt" LIMIT 1`;
+        const rows = await tx.$queryRaw<Warning[]>`SELECT * FROM "DiscordWarning" WHERE "guildId"=${this.guild} AND NOT "expired" AND (NOT "applied" OR "dmStatus" IS NULL OR "publicMessageId" IS NULL OR "expiresAt"<=NOW()) ORDER BY "createdAt" LIMIT 5`;
         for (const w of rows) {
           try {
             if (w.expiresAt.getTime()<=Date.now() && !w.ban) {
@@ -111,8 +111,13 @@ export class DiscordWarnings {
                 await this.api(`/channels/${dm.id}/messages`,"POST",{content:privateWarning(w.privateMessage,w.expiresAt,w.ban),allowed_mentions:{parse:[]},nonce:w.id,enforce_nonce:true});
                 await tx.$executeRaw`UPDATE "DiscordWarning" SET "dmStatus"='sent' WHERE "id"=${w.id}`;
               } catch (e) {
-                if (!(e instanceof Error) || !e.message.includes("code 50007")) throw e;
-                await tx.$executeRaw`UPDATE "DiscordWarning" SET "dmStatus"='blocked' WHERE "id"=${w.id}`;
+                // DM delivery is independent of the moderation action. Discord
+                // can reject it even when the target is still a guild member.
+                if (e instanceof Error && /code (50007|50278)\b/.test(e.message)) {
+                  await tx.$executeRaw`UPDATE "DiscordWarning" SET "dmStatus"='blocked' WHERE "id"=${w.id}`;
+                } else {
+                  console.error("[warnings] DM pendente", w.id, e instanceof Error ? e.message : "failed");
+                }
               }
             }
             if (!w.applied) {
@@ -126,7 +131,8 @@ export class DiscordWarnings {
               const post = await this.api<{id:string}>(`/channels/${this.channel}/messages`,"POST",{content:publicWarning(w.userId,w.expiresAt,w.ban),allowed_mentions:{parse:[],users:[w.userId]},nonce:`pub:${w.id}`,enforce_nonce:true});
               await tx.$executeRaw`UPDATE "DiscordWarning" SET "publicMessageId"=${post.id} WHERE "id"=${w.id}`;
             }
-            if (w.ban) await tx.$executeRaw`UPDATE "DiscordWarning" SET "expired"=true WHERE "id"=${w.id}`;
+            // Preserve retries for transient DM failures, including after a ban.
+            if (w.ban) await tx.$executeRaw`UPDATE "DiscordWarning" SET "expired"=("dmStatus" IS NOT NULL) WHERE "id"=${w.id}`;
           } catch (e) { console.error("[warnings] entrega pendente", w.id, e instanceof Error ? e.message : "failed"); }
         }
       },{timeout:60_000});
