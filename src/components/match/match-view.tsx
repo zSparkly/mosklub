@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Swords } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -33,6 +34,26 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
   const chat = fixed ? fixed.chat : liveChat;
   const meId = fixedMe ?? live?.me.id ?? "";
   const readOnly = Boolean(fixed);
+  const [standings,setStandings]=useState<{matchId:string;rows:Record<string,{points:number;position:number|null}>}|null>(null);
+  const standingsId=m && m.maps.length ? m.id : null;
+  useEffect(()=>{
+    if (!standingsId) return;
+    const controller=new AbortController();
+    let busy=false;
+    const refresh=async()=>{
+      if(busy)return;
+      busy=true;
+      try {
+        const response=await fetch(`/api/match/${encodeURIComponent(standingsId)}/standings`,{signal:controller.signal,cache:"no-store"});
+        if(response.ok){const rows=await response.json();if(!controller.signal.aborted)setStandings({matchId:standingsId,rows});}
+      }catch{/* Keep last successful standings on a temporary network failure. */}
+      finally{busy=false;}
+    };
+    void refresh();
+    const timer=setInterval(()=>void refresh(),30_000);
+    return()=>{controller.abort();clearInterval(timer);};
+  },[standingsId,m?.status]);
+  const standingsRows=standings?.matchId===m?.id?standings?.rows:undefined;
 
   if (!m || m.maps.length === 0) {
     return (
@@ -53,7 +74,7 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
     );
   }
 
-  if (m.status === "MAP_VETO") return <><p className="text-sm font-semibold">{m.number ? `#${m.number}` : "—"} <MatchStatusBadge status={m.status} /></p><DiscordVoiceLink matchId={m.id} /><VetoBoard m={m} players={players} meId={meId} readOnly={readOnly} /></>;
+  if (m.status === "MAP_VETO") return <><p className="text-sm font-semibold">{m.number ? `#${m.number}` : "—"} <MatchStatusBadge status={m.status} /></p><DiscordVoiceLink matchId={m.id} /><VetoBoard standings={standingsRows} m={m} players={players} meId={meId} readOnly={readOnly} /></>;
 
   const shortId = m.number ? `#${m.number}` : "—";
 
@@ -85,8 +106,8 @@ export function MatchView({ fixed, meId: fixedMe }: { fixed?: FixedMatch; meId?:
       </div>
 
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
-        <TeamList players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} assignedRoles={m.assignedRoles} />
-        <TeamList players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} assignedRoles={m.assignedRoles} />
+        <TeamList standings={standingsRows} players={players} meId={meId} ids={m.teams.A} team="A" strength={m.strength.A} hostId={m.hostId} highlight={m.winner === "A"} assignedRoles={m.assignedRoles} />
+        <TeamList standings={standingsRows} players={players} meId={meId} ids={m.teams.B} team="B" strength={m.strength.B} hostId={m.hostId} highlight={m.winner === "B"} assignedRoles={m.assignedRoles} />
       </div>
     </div>
   );

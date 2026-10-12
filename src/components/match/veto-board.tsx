@@ -37,6 +37,7 @@ export function VetoBoard({
   players,
   meId,
   readOnly = false,
+  standings,
 }: {
   m: LiveMatch;
   players: Record<
@@ -45,6 +46,7 @@ export function VetoBoard({
   >;
   meId: string;
   readOnly?: boolean;
+  standings?: Record<string,{points:number;position:number|null}>;
 }) {
   const t =
     useTranslations("veto");
@@ -363,6 +365,7 @@ export function VetoBoard({
 
       <div className="grid gap-3 md:grid-cols-2">
         <TeamList
+          standings={standings}
           players={
             players
           }
@@ -378,6 +381,7 @@ export function VetoBoard({
         />
 
         <TeamList
+          standings={standings}
           players={
             players
           }

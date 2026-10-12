@@ -21,6 +21,7 @@ export function TeamList({
   hostId,
   highlight,
   assignedRoles,
+  standings,
 }: {
   players: Record<string, PublicPlayer>;
   meId: string;
@@ -30,6 +31,7 @@ export function TeamList({
   hostId?: string | null;
   highlight?: boolean;
   assignedRoles?: Record<string, string>;
+  standings?: Record<string, {points:number;position:number|null}>;
 }) {
   const t = useTranslations("veto");
   const c = useTranslations("common");
@@ -70,7 +72,7 @@ export function TeamList({
             <li
               key={id}
               className={cn(
-                "flex min-w-0 items-center gap-2.5 px-3 py-2",
+                "flex min-w-0 flex-wrap items-center gap-2.5 px-3 py-2",
                 me && "bg-primary/10",
               )}
             >
@@ -109,6 +111,10 @@ export function TeamList({
                 </span>
               ) : null}
 
+              {standings?.[id] && <span className="text-muted-foreground inline-flex items-center gap-2 rounded-md border border-border/60 bg-black/15 px-2 py-1 text-xs tabular-nums">
+                <span title={t("leaderboardPosition")} className="text-brand-300 font-semibold">{standings[id].position ? `#${standings[id].position}` : t("unranked")}</span>
+                <span className="text-foreground font-semibold">{t("platformPoints", {n:standings[id].points})}</span>
+              </span>}
               <span className="ml-auto">
                 <TagList tags={p.selectedTag ? [p.selectedTag] : []} />
               </span>

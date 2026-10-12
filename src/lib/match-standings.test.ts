@@ -1,0 +1,11 @@
+import {beforeEach,expect,it,vi} from 'vitest';
+const mocks=vi.hoisted(()=>({auth:vi.fn(),match:vi.fn(),sums:vi.fn(),leaderboard:vi.fn()}));
+vi.mock('@clerk/nextjs/server',()=>({auth:mocks.auth}));
+vi.mock('@/lib/db/client',()=>({db:{match:{findUnique:mocks.match},pointTx:{groupBy:mocks.sums}}}));
+vi.mock('@/lib/db/queries',()=>({leaderboard:mocks.leaderboard}));
+import {GET} from '@/app/api/match/[id]/standings/route';
+const request=()=>GET(new Request('https://mosklub.com/api/match/m/standings'),{params:Promise.resolve({id:'m'})});
+beforeEach(()=>{vi.clearAllMocks();mocks.auth.mockResolvedValue({userId:'user'});mocks.match.mockResolvedValue({seasonId:1,status:'IN_PROGRESS',seats:[{playerId:'a'},{playerId:'b'}]});mocks.leaderboard.mockResolvedValue([{player:{id:'a'},position:7}]);mocks.sums.mockResolvedValue([{playerId:'a',_sum:{amount:45}}]);});
+it('requires authentication',async()=>{mocks.auth.mockResolvedValue({});expect((await request()).status).toBe(401);expect(mocks.match).not.toHaveBeenCalled();});
+it('keeps the anonymous ready check hidden',async()=>{mocks.match.mockResolvedValue({status:'READY_CHECK'});expect((await request()).status).toBe(404);expect(mocks.leaderboard).not.toHaveBeenCalled();});
+it('uses official leaderboard positions and ledger points, including unranked players',async()=>{const response=await request();expect(await response.json()).toEqual({a:{position:7,points:1045},b:{position:null,points:1000}});expect(response.headers.get('Cache-Control')).toBe('private, no-store');});
