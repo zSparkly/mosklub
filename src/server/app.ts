@@ -717,6 +717,7 @@ export function createGameServer(
           ),
         );
 
+        socket.on("match:start", safe(() => hub.startGame(pid, now())));
         socket.on(
           "match:cancel",
           safe(() =>
@@ -747,7 +748,7 @@ export function createGameServer(
             ) =>
               (
                 team === "A" ||
-                team === "B"
+                team === "B" || team === null
               ) &&
               hub.vote(
                 pid,

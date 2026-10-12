@@ -365,10 +365,15 @@ export function setLobbyCode(
     lobbyCode:
       normalized,
 
-    lobbyDeadline: null,
+    lobbyDeadline: now + LOBBY_MS,
 
-    startedAt: now,
+    startedAt: null,
   };
+}
+
+export function startGame(match: LiveMatch, now: number, pid: string): LiveMatch {
+  if (match.status !== "IN_PROGRESS" || match.startedAt !== null || pid !== match.hostId || !match.lobbyCode || now >= (match.lobbyDeadline ?? Infinity)) return match;
+  return { ...match, startedAt: now, lobbyDeadline: null };
 }
 
 export function voteCancel(
@@ -560,7 +565,7 @@ export function voteResult(
   match: LiveMatch,
   now: number,
   pid: string,
-  team: Team,
+  team: Team | null,
 ): LiveMatch {
   if (
     !canReport(
@@ -570,23 +575,21 @@ export function voteResult(
     ) ||
     (
       team !== "A" &&
-      team !== "B"
-    ) ||
-    match.resultVotes[
-      pid
-    ] === team
+      team !== "B" &&
+      team !== null
+    )
   ) {
     return match;
   }
 
+  const resultVotes = { ...match.resultVotes };
+  if (team === null || resultVotes[pid] === team) delete resultVotes[pid];
+  else resultVotes[pid] = team;
   return settle(
     {
       ...match,
 
-      resultVotes: {
-        ...match.resultVotes,
-        [pid]: team,
-      },
+      resultVotes,
     },
 
     now,
@@ -685,8 +688,7 @@ export function tick(
   }
 
   if (
-    match.status ===
-      "LOBBY_CREATING" &&
+    (match.status === "LOBBY_CREATING" || (match.status === "IN_PROGRESS" && match.startedAt === null)) &&
     match.lobbyDeadline !==
       null &&
     now >=

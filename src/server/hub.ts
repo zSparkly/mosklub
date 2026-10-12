@@ -890,6 +890,9 @@ pushDuo(pid: string) {
   code(pid: string, now: number, code: string) {
     return this.act(pid, now, (m) => M.setLobbyCode(m, now, pid, code));
   }
+  startGame(pid: string, now: number) {
+    return this.act(pid, now, (m) => M.startGame(m, now, pid));
+  }
   cancel(pid: string, now: number) {
     return this.act(pid, now, (m) => M.voteCancel(m, now, pid));
   }
@@ -961,7 +964,7 @@ pushDuo(pid: string) {
     await this.db.$executeRaw`DELETE FROM "DodgeRequeue" WHERE "playerId" IN (${Prisma.join(ids)}) AND "matchId"=${matchId}`;
     return null;
   }
-  vote(pid: string, now: number, team: Team) {
+  vote(pid: string, now: number, team: Team | null) {
     return this.act(pid, now, (m) => M.voteResult(m, now, pid, team));
   }
   evidence(pid: string, now: number, key: string) {

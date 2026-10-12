@@ -199,13 +199,18 @@ export function MatchRail({
         <section className="border-border/70 bg-card/35 flex flex-col gap-3 rounded-lg border p-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold">{r("title")}</p>
-            {!unlocked ? (
+            {!unlocked && m.startedAt !== null ? (
               <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
                 <LockKeyhole className="size-3.5" aria-hidden /> {r("locked", { time: mmss(unlockIn) })}
               </span>
             ) : null}
           </div>
-          {!unlocked ? (
+          {m.startedAt === null ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground text-xs">{r("waitingStart")}</p>
+              {isHost && <Button onClick={() => send("match:start")}>{r("startGame")}</Button>}
+            </div>
+          ) : !unlocked ? (
             <div className="flex flex-col gap-2">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/6">
                 <span className="bg-primary block h-full transition-[width] duration-300" style={{ width: `${Math.min(100, (elapsed / m.lockMs) * 100)}%` }} />
@@ -238,6 +243,7 @@ export function MatchRail({
                   );
                 })}
               </div>
+              {myVote && <Button variant="outline" onClick={() => send("match:vote", null)}>{r("clearVote")}</Button>}
               <input ref={file} type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
               {m.evidence ? (
                 <div className="border-(--dash-divider) relative aspect-video overflow-hidden rounded-lg border">
