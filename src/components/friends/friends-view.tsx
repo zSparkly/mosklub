@@ -22,14 +22,13 @@ import {
 } from "@/lib/live/socket";
 import { useLive } from "@/lib/live/store";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 
-import { rankImg, type RankSlug } from "@/lib/game-data";
+import { type RankSlug } from "@/lib/game-data";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { orderFriends } from "@/lib/friend-order";
 
@@ -69,6 +68,10 @@ type RequestRow = {
 
 function playerName(player: SocialPlayer) {
   return player.nickname ?? player.name ?? "Jogador";
+}
+
+function FriendAvatar({player}:{player:SocialPlayer}) {
+  return <Link href={`/app/profile/${player.id}`} aria-label={playerName(player)} className="shrink-0"><Avatar className="size-10 rounded-lg"><AvatarImage src={`/api/profile/${encodeURIComponent(player.id)}/avatar`} alt={playerName(player)} className="object-cover"/><AvatarFallback>{playerName(player).slice(0,2).toUpperCase()}</AvatarFallback></Avatar></Link>;
 }
 
 export function FriendsView() {
@@ -635,18 +638,11 @@ async function handleLeaveDuo() {
                   key={player.id}
                   className="border-border/60 bg-background/40 flex min-w-0 items-center gap-3 rounded-lg border p-3"
                 >
-                  <div className="bg-muted grid size-10 shrink-0 place-items-center rounded-lg">
-                    <Image
-                      src={rankImg(player.rank)}
-                      alt=""
-                      width={30}
-                      height={30}
-                    />
-                  </div>
+                  <FriendAvatar player={player}/>
 
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold">
-                      {playerName(player)}
+                      <Link href={`/app/profile/${player.id}`} className="hover:underline">{playerName(player)}</Link>
                     </div>
 
                     <div className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
@@ -744,18 +740,11 @@ async function handleLeaveDuo() {
                 key={request.friendshipId}
                 className="border-border/60 bg-background/40 flex items-center gap-3 rounded-lg border p-3"
               >
-                <div className="bg-muted grid size-10 shrink-0 place-items-center rounded-lg">
-                  <Image
-                    src={rankImg(request.player.rank)}
-                    alt=""
-                    width={30}
-                    height={30}
-                  />
-                </div>
+                <FriendAvatar player={request.player}/>
 
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold">
-                    {playerName(request.player)}
+                    <Link href={`/app/profile/${request.player.id}`} className="hover:underline">{playerName(request.player)}</Link>
                   </div>
 
                   <div className="text-muted-foreground text-xs">
@@ -797,18 +786,11 @@ async function handleLeaveDuo() {
                 key={request.friendshipId}
                 className="border-border/60 bg-background/40 flex items-center gap-3 rounded-lg border p-3"
               >
-                <div className="bg-muted grid size-10 shrink-0 place-items-center rounded-lg">
-                  <Image
-                    src={rankImg(request.player.rank)}
-                    alt=""
-                    width={30}
-                    height={30}
-                  />
-                </div>
+                <FriendAvatar player={request.player}/>
 
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold">
-                    {playerName(request.player)}
+                    <Link href={`/app/profile/${request.player.id}`} className="hover:underline">{playerName(request.player)}</Link>
                   </div>
 
                   <div className="text-muted-foreground text-xs">
