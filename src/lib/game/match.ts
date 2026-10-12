@@ -1,7 +1,7 @@
 import { MAPS } from "@/lib/game-data";
 import { matchDelta, individualDelta, teamDifficultyDelta } from "./elo";
 import { splitTeams } from "./matchmaking";
-import { rand } from "./rng";
+import { rand, shuffled } from "./rng";
 import type {
   LiveMatch,
   Team,
@@ -201,25 +201,7 @@ export function accept(
     };
   }
 
-  const maps =
-    MAPS.map(
-      (map) =>
-        map.slug,
-    )
-      .sort(
-        (a, b) =>
-          rand(
-            match.id,
-            "maps",
-            a,
-          ) -
-          rand(
-            match.id,
-            "maps",
-            b,
-          ),
-      )
-      .slice(0, 3);
+  const maps = shuffled(MAPS.map(map => map.slug), `${match.id}|maps-v2`).slice(0, 3);
 
   return {
     ...match,

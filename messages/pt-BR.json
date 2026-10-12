@@ -536,7 +536,10 @@
   },
   "veto": {
     "title": "Veto de mapas",
-    "subtitle": "Três mapas sorteados. Cada time veta um e o que sobrar vai pro lobby.",
+    "subtitle": "Três mapas sorteados com chances iguais de entrar na seleção. Cada time veta um e o que sobrar vai pro lobby.",
+    "activeTeam": "Time {team} — vez de banir",
+    "step": "Veto {n} de 2",
+    "rule": "4 votos no mesmo mapa confirmam o ban. Ao fim do tempo, vence o mapa mais votado; empates são sorteados.",
     "yourTurn": "Vez do seu time: vete um mapa",
     "theirTurn": "Vez do time {team}",
     "done": "Mapa definido",

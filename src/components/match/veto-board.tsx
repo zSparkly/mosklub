@@ -133,7 +133,7 @@ export function VetoBoard({
 
       <div
         className={cn(
-          "flex items-center gap-2 text-sm font-semibold",
+          "flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm font-semibold",
           myTurn
             ? "text-brand-300"
             : "text-muted-foreground",
@@ -151,12 +151,16 @@ export function VetoBoard({
           aria-hidden
         />
 
-        {turnLabel}
+        <div className="flex flex-col gap-1">
+          {m.status === "MAP_VETO" && <span className="text-foreground text-lg font-bold">{t("activeTeam", { team: m.vetoTurn })}</span>}
+          <span>{turnLabel}</span>
+          {m.status === "MAP_VETO" && <span className="text-muted-foreground text-xs font-normal">{t("step", { n: m.vetoes.length + 1 })} · {t("rule")}</span>}
+        </div>
 
         {m.status ===
           "MAP_VETO" &&
         m.vetoDeadline ? (
-          <span className="text-muted-foreground ml-auto font-mono text-xs tabular-nums">
+          <span className="text-foreground ml-auto rounded-lg border border-primary/30 bg-black/25 px-3 py-2 font-mono text-xl tabular-nums">
             {mmss(
               m.vetoDeadline -
                 now,
