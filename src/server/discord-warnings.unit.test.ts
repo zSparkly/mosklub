@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { DiscordWarnings } from "./discord-warnings";
-vi.mock("discord.js",()=>({Client:class {},PermissionFlagsBits:{Administrator:8n,ModerateMembers:1n<<40n,BanMembers:4n}}));
+vi.mock("discord.js",()=>({Client:class {},MessageFlags:{Ephemeral:64},PermissionFlagsBits:{Administrator:8n,ManageRoles:1n<<28n,ModerateMembers:1n<<40n,BanMembers:4n}}));
 function fixture(patch:Record<string,unknown>={}) {
   const row={id:"123456789012345678",guildId:"guild",userId:"player",moderatorId:"mod",privateMessage:"JUSTIFICATIVA PRIVADA",createdAt:new Date(),expiresAt:new Date(Date.now()+604800000),ban:false,applied:false,dmStatus:null,publicMessageId:null,expired:false,...patch};
   const tx={$queryRaw:vi.fn(async (parts:TemplateStringsArray)=>parts.join("").includes("advisory")?[{locked:true}]:parts.join("").includes("count(*)")?[{n:0n}]:[row]),$executeRaw:vi.fn(async (_parts:TemplateStringsArray,..._values:unknown[])=>1)};
@@ -30,4 +30,25 @@ it("blocked DMs do not prevent the warning and are recorded for the moderator",a
   const {bot,api,tx}=fixture(); api.mockImplementation(async path=>{if(path==="/users/@me/channels")throw new Error("Discord warning HTTP 403 code 50007");return{id:"message"};}); await bot.tick();
   expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","PUT");
   expect(tx.$executeRaw.mock.calls.some(([parts])=>parts.join("").includes("'blocked'"))).toBe(true);
+});
+
+it("loads the empty role cache before permission and hierarchy checks after restart",async()=>{
+  const {bot,api}=fixture();
+  let loaded=false;
+  const highest={comparePositionTo:()=>1};
+  const roles={cache:{has:()=>false},get highest(){if(!loaded)throw new Error("empty role cache");return highest;}};
+  const member={id:"123456789012345679",user:{bot:false},roles,permissions:{bitfield:0n}};
+  const actor={id:"moderator",roles,permissions:{bitfield:8n,has:()=>true}};
+  const botMember={roles,permissions:{has:()=>false}};
+  const roleFetch=vi.fn(async(id?:string)=>{if(!id)loaded=true;return {};});
+  const guild={ownerId:"owner",roles:{fetch:roleFetch},members:{fetch:vi.fn(async(id:string)=>id===actor.id?actor:member),fetchMe:async()=>botMember},channels:{fetch:async()=>({permissionsFor:()=>({has:()=>true})})}};
+  const internal=bot as unknown as {client:unknown;interaction:(i:unknown)=>Promise<void>};
+  internal.client={guilds:{fetch:async()=>guild}};
+  const i={id:"interaction",guildId:"guild",memberPermissions:{bitfield:8n},user:{id:actor.id},isChatInputCommand:()=>false,isModalSubmit:()=>true,customId:`warning:${member.id}:0`,fields:{getTextInputValue:(key:string)=>key==="confirm"?"ADVERTIR":"Private reason"},deferReply:vi.fn(),editReply:vi.fn()};
+  const log=vi.spyOn(console,"error").mockImplementation(()=>{});
+  await internal.interaction(i);
+  expect(roleFetch.mock.calls[0]).toEqual([]);
+  expect(i.editReply).toHaveBeenCalledWith({content:expect.stringContaining("Faltam permissões")});
+  expect(api).not.toHaveBeenCalled();
+  log.mockRestore();
 });

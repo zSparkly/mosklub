@@ -60,6 +60,9 @@ export class DiscordWarnings {
     await i.deferReply({flags:MessageFlags.Ephemeral});
     try {
       const guild = await this.client.guilds.fetch(this.guild);
+      // With no Guilds intent the role cache is empty after login/restart.
+      // Hydrate all roles before evaluating member permissions or hierarchy.
+      await guild.roles.fetch();
       const member = await guild.members.fetch(userId);
       const bot = await guild.members.fetchMe();
       const actor = await guild.members.fetch(i.user.id);
@@ -82,6 +85,7 @@ export class DiscordWarnings {
       await i.editReply({content: saved?.applied ? `${saved.ban?"Banimento permanente":"Advertência ⚪ de 7 dias"} aplicado. ${saved.dmStatus==="sent"?"Mensagem privada enviada.":saved.dmStatus==="blocked"?"⚠️ A DM está bloqueada; o bot não conseguiu entregar a mensagem privada.":"Mensagem privada pendente."} ${saved.publicMessageId?"Aviso público publicado.":"Aviso público pendente; o bot tentará novamente."}` : "Punição registrada e pendente de aplicação. O bot tentará novamente automaticamente; não envie outra advertência."});
     } catch (e) {
       const reason = e instanceof Error ? e.message : "failed";
+      console.error("[warnings] comando não concluído", i.id, reason);
       await i.editReply({content: reason==="legacy_warning" ? "Esse jogador tem um warning manual sem prazo registrado no bot. A staff precisa revisar esse cargo antes de usar /advertir. Nenhuma punição registrada." : reason==="changed" ? "O estado de advertências mudou. Abra /advertir novamente para conferir se haverá banimento." : reason==="protected_member" ? "Jogador protegido ou acima da hierarquia permitida. Nenhuma punição registrada." : reason==="missing_permissions" ? "Faltam permissões ou hierarquia do bot para cargos, banimento ou canal. Nenhuma punição registrada." : "Não foi possível concluir. Verifique o estado antes de tentar novamente."});
     }
   }
