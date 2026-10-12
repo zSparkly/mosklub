@@ -6,6 +6,7 @@ import {
   LoaderCircle,
   Search,
   Trash2,
+  Star,
   UserPlus,
   UsersRound,
   X,
@@ -17,6 +18,7 @@ import {
   inviteDuo,
   leaveDuo,
   rejectDuo,
+  getFriendPresence,
 } from "@/lib/live/socket";
 import { useLive } from "@/lib/live/store";
 
@@ -28,6 +30,8 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 
 
 import { rankImg, type RankSlug } from "@/lib/game-data";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { orderFriends } from "@/lib/friend-order";
 
 type Relationship =
   | "NONE"
@@ -53,6 +57,7 @@ type FriendRow = {
   friendshipId: string;
   player: SocialPlayer;
   friendsSince: string;
+  favoriteAt?: string|null;
 };
 
 type RequestRow = {
@@ -90,6 +95,23 @@ export function FriendsView() {
     useState<string | null>(null);
 
   const [friends, setFriends] = useState<FriendRow[]>([]);
+  const [onlineIds,setOnlineIds]=useState<string[]>([]);
+  useEffect(()=>{
+    let active=true,busy=false;
+    if(!connected){setOnlineIds([]);return;}
+    const refresh=async()=>{if(busy)return;busy=true;const ids=await getFriendPresence();if(active&&ids)setOnlineIds(ids);busy=false;};
+    void refresh();const timer=setInterval(()=>void refresh(),5000);
+    return()=>{active=false;clearInterval(timer);};
+  },[connected,friends.length]);
+  async function favoriteFriend(friend:FriendRow){
+    setActionKey(`favorite:${friend.friendshipId}`);
+    try{
+      const response=await fetch(`/api/friends/${friend.friendshipId}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({favorite:!friend.favoriteAt})});
+      if(!response.ok)throw new Error("failed");
+      const result=await response.json();
+      setFriends(rows=>rows.map(row=>row.friendshipId===friend.friendshipId?{...row,favoriteAt:result.favoriteAt}:row));
+    }catch{setError(t("errors.action"));}finally{setActionKey(null);}
+  }
   const [incoming, setIncoming] = useState<RequestRow[]>([]);
   const [outgoing, setOutgoing] = useState<RequestRow[]>([]);
 
@@ -830,7 +852,7 @@ async function handleLeaveDuo() {
           </div>
         ) : (
           <div className="grid gap-2 lg:grid-cols-2">
-                {friends.map((friend) => (
+                {orderFriends(friends).map((friend) => (
                 <div
                     key={friend.friendshipId}
                     className="border-border/60 bg-background/40 hover:border-primary/35 flex items-center gap-2 rounded-lg border p-2 transition-colors"
@@ -839,13 +861,12 @@ async function handleLeaveDuo() {
                     href={`/app/profile/${friend.player.id}`}
                     className="hover:bg-primary/8 flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md p-2 transition-colors"
                     >
-                <div className="bg-muted grid size-10 shrink-0 place-items-center rounded-lg">
-                    <Image
-                    src={rankImg(friend.player.rank)}
-                    alt=""
-                    width={30}
-                    height={30}
-                    />
+                <div className="relative shrink-0">
+                    <Avatar className="size-10 rounded-lg">
+                      <AvatarImage src={`/api/profile/${encodeURIComponent(friend.player.id)}/avatar`} alt={playerName(friend.player)} className="object-cover" />
+                      <AvatarFallback>{playerName(friend.player).slice(0,2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <span role="img" aria-label={onlineIds.includes(friend.player.id)?t("online"):t("offline")} title={onlineIds.includes(friend.player.id)?t("online"):t("offline")} className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background ${onlineIds.includes(friend.player.id)?"bg-emerald-500":"bg-gray-500"}`} />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -893,10 +914,11 @@ async function handleLeaveDuo() {
                 </span>
                 ) : null}
 
+                <button type="button" aria-pressed={Boolean(friend.favoriteAt)} disabled={actionKey!==null} onClick={()=>void favoriteFriend(friend)} aria-label={friend.favoriteAt?t("unfavorite"):t("favorite")} title={friend.favoriteAt?t("unfavorite"):t("favorite")} className={`grid size-9 shrink-0 place-items-center rounded-md transition-colors hover:bg-yellow-500/10 disabled:opacity-50 ${friend.favoriteAt?"text-yellow-400":"text-muted-foreground hover:text-yellow-400"}`}><Star className={`size-4 ${friend.favoriteAt?"fill-current":""}`} /></button>
                 <button
                 type="button"
                 disabled={
-                    actionKey === `remove:${friend.friendshipId}`
+                    actionKey !== null
                 }
                 onClick={() => { setError(null); setRemovingFriend(friend); }}
                 aria-label={t("actions.remove")}

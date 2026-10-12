@@ -757,6 +757,10 @@ export function createGameServer(
           ),
         );
 
+        socket.on("friends:presence",safe(async(ack:unknown)=>{
+          if(typeof ack!=="function")return;
+          try{ack({onlineIds:await hub.friendPresence(pid)});}catch{ack({error:"failed"});}
+        }));
         socket.on(
           "match:chat",
           safe(

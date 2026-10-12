@@ -18,6 +18,10 @@ import {
 
 let socket: Socket | null =
   null;
+export const getFriendPresence=()=>new Promise<string[]|null>(resolve=>{
+  if(!socket?.connected)return resolve(null);
+  socket.timeout(5000).emit("friends:presence",(error:Error|null,result?:{onlineIds?:string[]})=>resolve(error?null:result?.onlineIds??null));
+});
 export const unlinkDiscordRequest = () => new Promise<string | null>(resolve => {
   if (!socket?.connected) return resolve("offline");
   socket.timeout(30000).emit("discord:unlink", (err: Error | null, result?: {error:string|null}) => resolve(err ? "failed" : result?.error ?? null));

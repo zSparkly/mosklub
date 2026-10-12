@@ -496,6 +496,10 @@
       "title": "Solicitações",
       "subtitle": "Pedidos recebidos e enviados."
     },
+    "online": "Online no site",
+    "offline": "Offline no site",
+    "favorite": "Favoritar amigo",
+    "unfavorite": "Remover dos favoritos",
     "list": {
       "title": "Seus amigos",
       "count": "{n} amigos",

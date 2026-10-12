@@ -496,6 +496,10 @@
       "title": "Friend requests",
       "subtitle": "Incoming and outgoing requests."
     },
+    "online": "Online on the site",
+    "offline": "Offline on the site",
+    "favorite": "Favorite friend",
+    "unfavorite": "Remove favorite",
     "list": {
       "title": "Your friends",
       "count": "{n} friends",

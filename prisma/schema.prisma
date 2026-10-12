@@ -145,6 +145,8 @@ model Friendship {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  userAFavoriteAt DateTime?
+  userBFavoriteAt DateTime?
 
   userA       Player @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
   userB       Player @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)

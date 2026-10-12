@@ -76,6 +76,10 @@ export class Hub {
   private leftWhileJoining = new Set<string>();
  private offline = new Set<string>();
   private online = new Set<string>();
+  async friendPresence(pid:string) {
+    const friendships=await this.db.friendship.findMany({where:{status:"ACCEPTED",OR:[{userAId:pid},{userBId:pid}]},select:{userAId:true,userBId:true}});
+    return friendships.map(f=>f.userAId===pid?f.userBId:f.userAId).filter(id=>this.online.has(id));
+  }
 
   private duoInvites =
     new Map<string, DuoInvite>();

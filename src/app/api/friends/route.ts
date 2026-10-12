@@ -79,6 +79,8 @@ export async function GET() {
       },
     });
 
+  const favorites = await db.$queryRaw<{id:string;favoriteAt:Date|null}[]>`SELECT "id", CASE WHEN "userAId"=${me.id} THEN "userAFavoriteAt" ELSE "userBFavoriteAt" END AS "favoriteAt" FROM "Friendship" WHERE "status"='ACCEPTED' AND ("userAId"=${me.id} OR "userBId"=${me.id})`;
+  const favoriteById = new Map(favorites.map(f=>[f.id,f.favoriteAt]));
   const friends =
     friendships.map(
       (friendship) => {
@@ -96,6 +98,7 @@ export async function GET() {
 
           friendsSince:
             friendship.updatedAt,
+          favoriteAt: favoriteById.get(friendship.id) ?? null,
         };
       },
     );
