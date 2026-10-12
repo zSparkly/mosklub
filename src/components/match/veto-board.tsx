@@ -366,6 +366,7 @@ export function VetoBoard({
       <div className="grid gap-3 md:grid-cols-2">
         <TeamList
           standings={standings}
+          assignedRoles={m.assignedRoles}
           players={
             players
           }
@@ -382,6 +383,7 @@ export function VetoBoard({
 
         <TeamList
           standings={standings}
+          assignedRoles={m.assignedRoles}
           players={
             players
           }
