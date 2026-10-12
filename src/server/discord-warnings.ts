@@ -121,7 +121,9 @@ export class DiscordWarnings {
               await tx.$executeRaw`UPDATE "DiscordWarning" SET "applied"=true WHERE "id"=${w.id}`;
             }
             if (!w.publicMessageId) {
-              const post = await this.api<{id:string}>(`/channels/${this.channel}/messages`,"POST",{content:publicWarning(w.userId,w.expiresAt,w.ban),allowed_mentions:{parse:[],users:[w.userId]},nonce:w.id,enforce_nonce:true});
+              // Discord deduplicates across channels for the same author.
+              // Keep the legacy DM nonce stable; public delivery needs its own key.
+              const post = await this.api<{id:string}>(`/channels/${this.channel}/messages`,"POST",{content:publicWarning(w.userId,w.expiresAt,w.ban),allowed_mentions:{parse:[],users:[w.userId]},nonce:`pub:${w.id}`,enforce_nonce:true});
               await tx.$executeRaw`UPDATE "DiscordWarning" SET "publicMessageId"=${post.id} WHERE "id"=${w.id}`;
             }
             if (w.ban) await tx.$executeRaw`UPDATE "DiscordWarning" SET "expired"=true WHERE "id"=${w.id}`;

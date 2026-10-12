@@ -20,6 +20,17 @@ it("a second warning bans without deleting messages",async()=>{
   const {bot,api}=fixture({ban:true}); await bot.tick();
   expect(api).toHaveBeenCalledWith("/guilds/guild/bans/player","PUT",{delete_message_seconds:0});
 });
+
+it("uses separate stable nonces for DM and public channel delivery",async()=>{
+  const {bot,api}=fixture();await bot.tick();
+  expect(api).toHaveBeenCalledWith("/channels/dm/messages","POST",expect.objectContaining({nonce:"123456789012345678",enforce_nonce:true}));
+  expect(api).toHaveBeenCalledWith("/channels/public/messages","POST",expect.objectContaining({nonce:"pub:123456789012345678",enforce_nonce:true}));
+});
+it("retries only the pending public announcement without another DM or punishment",async()=>{
+  const {bot,api}=fixture({applied:true,dmStatus:"sent"});await bot.tick();
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(api).toHaveBeenCalledWith("/channels/public/messages","POST",expect.objectContaining({nonce:"pub:123456789012345678"}));
+});
 it("expiration removes the role and updates the announcement without sending another DM",async()=>{
   const {bot,api}=fixture({expiresAt:new Date(Date.now()-1),applied:true,dmStatus:"sent",publicMessageId:"old"}); await bot.tick();
   expect(api).toHaveBeenCalledWith("/guilds/guild/members/player/roles/role","DELETE");
