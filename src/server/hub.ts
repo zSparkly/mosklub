@@ -890,9 +890,6 @@ pushDuo(pid: string) {
   code(pid: string, now: number, code: string) {
     return this.act(pid, now, (m) => M.setLobbyCode(m, now, pid, code));
   }
-  startGame(pid: string, now: number) {
-    return this.act(pid, now, (m) => M.startGame(m, now, pid));
-  }
   cancel(pid: string, now: number) {
     return this.act(pid, now, (m) => M.voteCancel(m, now, pid));
   }

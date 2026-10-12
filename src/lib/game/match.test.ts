@@ -22,7 +22,7 @@ function vetoed() {
 }
 const started = () => {
   const m = vetoed();
-  return M.startGame(M.setLobbyCode(m, T0 + 3, m.hostId!, "MSK-1234"), T0 + 3, m.hostId!);
+  return M.setLobbyCode(m, T0 + 3, m.hostId!, "MSK-1234");
 };
 const unlocked = () => {
   const m = started();
@@ -32,17 +32,17 @@ const votes = (m: LiveMatch, t: number, n: number, team: Team, from = 0) =>
   ids.slice(from, from + n).reduce((x, id) => M.voteResult(x, t, id, team), m);
 
 describe("votação segura", () => {
-  it("aguarda início confirmado pelo host e bloqueia votos durante preparação", () => {
+  it("inicia ao informar a sala e não cancela por falta de confirmação manual", () => {
     const v = vetoed();
     const m = M.setLobbyCode(v, T0 + 3, v.hostId!, "MSK-1234");
-    expect(m.startedAt).toBeNull();
-    expect(M.voteResult(m, T0 + 500_000, ids[0], "A")).toBe(m);
-    const other = ids.find(id => id !== m.hostId)!;
-    expect(M.startGame(m, T0 + 4, other)).toBe(m);
-    const live = M.startGame(m, T0 + 300_000, m.hostId!);
-    expect(live.startedAt).toBe(T0 + 300_000);
-    expect(M.voteResult(live, live.startedAt! + live.lockMs - 1, ids[0], "A")).toBe(live);
-    expect(M.tick(m, m.lobbyDeadline! ).status).toBe("CANCELLED");
+    expect(m.startedAt).toBe(T0 + 3);
+    expect(m.lobbyDeadline).toBeNull();
+    expect(M.tick(m, T0 + 900_000).status).toBe("IN_PROGRESS");
+    const old = {...m,startedAt:null,lobbyDeadline:T0+4};
+    const recovered=M.tick(old,T0+900_000);
+    expect(recovered.status).toBe("IN_PROGRESS");
+    expect(recovered.startedAt).toBe(T0+900_000);
+    expect(recovered.lobbyDeadline).toBeNull();
   });
   it("retira voto repetido ou explicitamente limpo e permite trocar time", () => {
     const {m, t} = unlocked();

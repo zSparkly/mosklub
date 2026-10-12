@@ -205,12 +205,7 @@ export function MatchRail({
               </span>
             ) : null}
           </div>
-          {m.startedAt === null ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-muted-foreground text-xs">{r("waitingStart")}</p>
-              {isHost && <Button onClick={() => send("match:start")}>{r("startGame")}</Button>}
-            </div>
-          ) : !unlocked ? (
+          {!unlocked ? (
             <div className="flex flex-col gap-2">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/6">
                 <span className="bg-primary block h-full transition-[width] duration-300" style={{ width: `${Math.min(100, (elapsed / m.lockMs) * 100)}%` }} />

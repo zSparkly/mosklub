@@ -347,15 +347,10 @@ export function setLobbyCode(
     lobbyCode:
       normalized,
 
-    lobbyDeadline: now + LOBBY_MS,
+    lobbyDeadline: null,
 
-    startedAt: null,
+    startedAt: now,
   };
-}
-
-export function startGame(match: LiveMatch, now: number, pid: string): LiveMatch {
-  if (match.status !== "IN_PROGRESS" || match.startedAt !== null || pid !== match.hostId || !match.lobbyCode || now >= (match.lobbyDeadline ?? Infinity)) return match;
-  return { ...match, startedAt: now, lobbyDeadline: null };
 }
 
 export function voteCancel(
@@ -669,8 +664,12 @@ export function tick(
     );
   }
 
+  // Recover rooms already waiting for the removed manual-start confirmation.
+  if (match.status === "IN_PROGRESS" && match.startedAt === null && match.lobbyCode) {
+    return { ...match, startedAt: now, lobbyDeadline: null };
+  }
   if (
-    (match.status === "LOBBY_CREATING" || (match.status === "IN_PROGRESS" && match.startedAt === null)) &&
+    match.status === "LOBBY_CREATING" &&
     match.lobbyDeadline !==
       null &&
     now >=
