@@ -117,7 +117,7 @@ export function LobbiesView({ matches, players, meId }: { matches: LiveMatch[]; 
           </div>
         )}
         {pages > 1 ? (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-start gap-2 pb-2 sm:justify-end sm:pr-28">
             <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
               {t("prev")}
             </Button>
