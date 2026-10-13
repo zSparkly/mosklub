@@ -971,6 +971,9 @@ pushDuo(pid: string) {
   evidence(pid: string, now: number, key: string) {
     return this.act(pid, now, (m) => M.attachEvidence(m, now, pid, key));
   }
+  removeEvidence(pid: string, now: number, key: string) {
+    return this.act(pid, now, (m) => M.removeEvidence(m, now, pid, key));
+  }
 
   canUpload(pid: string, now: number) {
     const m = this.current(pid);

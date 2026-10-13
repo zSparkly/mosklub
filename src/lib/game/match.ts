@@ -611,6 +611,13 @@ export function attachEvidence(
   );
 }
 
+/** Only the uploader may withdraw the current screenshot before settlement. */
+export function removeEvidence(match: LiveMatch, now: number, pid: string, key: string): LiveMatch {
+  if (!canReport(match, now, pid) || match.evidenceBy !== pid || !key || match.evidence !== key) return match;
+  const { evidenceBy: _by, evidenceAt: _at, ...rest } = match;
+  return { ...rest, evidence: null };
+}
+
 /**
  * Prazos absolutos:
  * mesmo (match, now) dá o mesmo resultado,

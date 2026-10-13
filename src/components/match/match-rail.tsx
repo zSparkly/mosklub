@@ -242,10 +242,27 @@ export function MatchRail({
               <p className="text-muted-foreground text-xs">{locale === "en" ? "Draw: 7 votes and a screenshot. No points gained or lost." : "Empate: 7 votos e um print. Ninguém ganha ou perde pontos."}</p>
               <input ref={file} type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
               {m.evidence ? (
+                <>
                 <div className="border-(--dash-divider) relative aspect-video overflow-hidden rounded-lg border">
                   {/* eslint-disable-next-line @next/next/no-img-element -- print servido pelo game */}
                   <img src={`/rt/evidence/${m.evidence}`} alt={r("print")} className="size-full object-contain" />
                 </div>
+                {m.evidenceBy === meId && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild><Button variant="outline">{locale === "en" ? "Remove screenshot" : "Remover print"}</Button></AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{locale === "en" ? "Remove this screenshot?" : "Remover este print?"}</AlertDialogTitle>
+                        <AlertDialogDescription>{locale === "en" ? "You can upload the correct image afterwards. Votes will be kept. Completed matches cannot be changed here." : "Depois você poderá enviar a imagem correta. Os votos serão mantidos. Partidas concluídas não podem ser alteradas aqui."}</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{locale === "en" ? "Keep" : "Manter"}</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => { if (file.current) file.current.value = ""; send("match:evidence-remove", m.evidence); }}>{locale === "en" ? "Remove" : "Remover"}</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+                </>
               ) : (
                 <Button variant="outline" disabled={uploading} onClick={() => file.current?.click()} className="h-11 gap-1.5">
                   <Upload className="size-4" /> {uploading ? r("uploading") : r("upload")}

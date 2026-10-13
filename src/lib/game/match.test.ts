@@ -32,6 +32,28 @@ const votes = (m: LiveMatch, t: number, n: number, team: Team, from = 0) =>
   ids.slice(from, from + n).reduce((x, id) => M.voteResult(x, t, id, team), m);
 
 describe("votação segura", () => {
+  it("permite ao autor remover e substituir o print mantendo os votos", () => {
+    const { m, t } = unlocked();
+    const voted = M.voteResult(m, t, ids[0], "A");
+    const attached = M.attachEvidence(voted, t, ids[0], "wrong.webp");
+    const removed = M.removeEvidence(attached, t, ids[0], "wrong.webp");
+    expect(removed.evidence).toBeNull();
+    expect(removed.evidenceBy).toBeUndefined();
+    expect(removed.evidenceAt).toBeUndefined();
+    expect(removed.resultVotes).toEqual(voted.resultVotes);
+    expect(M.attachEvidence(removed, t, ids[0], "correct.webp").evidence).toBe("correct.webp");
+  });
+  it("não remove print alheio, desatualizado, sem autor ou de partida concluída", () => {
+    const { m, t } = unlocked();
+    const attached = M.attachEvidence(m, t, ids[0], "proof.webp");
+    expect(M.removeEvidence(attached, t, ids[1], "proof.webp")).toBe(attached);
+    expect(M.removeEvidence(attached, t, ids[0], "old.webp")).toBe(attached);
+    const legacy = { ...attached, evidenceBy: undefined };
+    expect(M.removeEvidence(legacy, t, ids[0], "proof.webp")).toBe(legacy);
+    const done = M.complete(attached, "A", t);
+    expect(M.removeEvidence(done, t, ids[0], "proof.webp")).toBe(done);
+    expect(M.removeEvidence(attached, t - 1, ids[0], "proof.webp")).toBe(attached);
+  });
   it("fecha empate com 7 votos e print, sem pontos ou vencedor", () => {
     const { m, t } = unlocked();
     let draw = ids.slice(0, 7).reduce((x, id) => M.voteResult(x, t, id, "DRAW"), m);

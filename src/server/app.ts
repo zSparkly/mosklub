@@ -757,6 +757,9 @@ export function createGameServer(
           ),
         );
 
+        socket.on("match:evidence-remove", safe((key: unknown) => {
+          if (typeof key === "string") hub.removeEvidence(pid, now(), key);
+        }));
         socket.on("friends:presence",safe(async(ack:unknown)=>{
           if(typeof ack!=="function")return;
           try{ack({onlineIds:await hub.friendPresence(pid)});}catch{ack({error:"failed"});}
