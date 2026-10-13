@@ -58,7 +58,7 @@ export function MatchCard({ match, meId, href }: { match: LiveMatch; meId: strin
         <dl className="border-border/60 grid grid-cols-2 gap-3 border-t pt-3">
           <div className="min-w-0">
             <dt className="text-muted-foreground text-2xs leading-none">{t("result")}</dt>
-            <dd className="mt-1 truncate text-xs font-medium">{match.winner ? t("win", { team: match.winner }) : t("none")}</dd>
+            <dd className="mt-1 truncate text-xs font-medium">{match.draw ? (locale === "en" ? "Draw" : "Empate") : match.winner ? t("win", { team: match.winner }) : t("none")}</dd>
           </div>
           <div className="min-w-0">
             <dt className="text-muted-foreground text-2xs leading-none">{t("date")}</dt>

@@ -200,7 +200,7 @@ export async function leaderboard(
 
     if (s.match.winner === s.team) {
       r.wins++;
-    } else {
+    } else if (s.match.winner !== null) {
       r.losses++;
     }
 
@@ -439,7 +439,7 @@ export async function homeStats(
     ).length;
 
   const losses =
-    seats.length - wins;
+    seats.filter(seat => seat.match.winner !== null && seat.match.winner !== seat.team).length;
 
   return {
     points,
@@ -557,8 +557,7 @@ export async function playerPage(
     ).length;
 
   const losses =
-    completedThisSeason.length -
-    wins;
+    completedThisSeason.filter(seat => seat.match.winner !== null && seat.match.winner !== seat.team).length;
 
   const boardRow =
     board.find(

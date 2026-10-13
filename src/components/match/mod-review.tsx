@@ -50,7 +50,7 @@ export function ModReview({
   const [quitter, setQuitter] = useState("");
   const [pending, start] = useTransition();
 
-  const votes = (team: Team) => (m ? Object.values(m.resultVotes).filter((v) => v === team).length : 0);
+  const votes = (team: Team | "DRAW") => (m ? Object.values(m.resultVotes).filter((v) => v === team).length : 0);
   const map = m?.selectedMap ? mapInfo(m.selectedMap) : null;
   const canAct = m && (m.status === "COMPLETED" || m.status === "UNDER_REVIEW");
 
@@ -101,12 +101,12 @@ export function ModReview({
 
               <section className="flex flex-col gap-2">
                 <p className="mk-section-title">{t("votesBy")}</p>
-                {(["A", "B"] as const).map((team) => {
+                {(["A", "B", "DRAW"] as const).map((team) => {
                   const n = votes(team);
                   const isWinner = m.winner === team;
                   return (
                     <div key={team} className="flex items-center gap-3">
-                      <span className={cn("w-16 text-sm font-semibold", isWinner && "text-success")}>{team === "A" ? c("teamA") : c("teamB")}</span>
+                      <span className={cn("w-16 text-sm font-semibold", isWinner && "text-success")}>{team === "DRAW" ? (locale === "en" ? "Draw" : "Empate") : team === "A" ? c("teamA") : c("teamB")}</span>
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/6">
                         <span className={cn("block h-full", isWinner ? "bg-success" : "bg-primary/70")} style={{ width: `${(n / 12) * 100}%` }} />
                       </div>
@@ -115,7 +115,7 @@ export function ModReview({
                   );
                 })}
                 <p className="text-muted-foreground text-sm">
-                  {t("registered")}: <b className="text-foreground">{m.winner ? t("teamWon", { team: m.winner }) : "—"}</b>
+                  {t("registered")}: <b className="text-foreground">{m.draw ? (locale === "en" ? "Draw" : "Empate") : m.winner ? t("teamWon", { team: m.winner }) : "—"}</b>
                 </p>
               </section>
 

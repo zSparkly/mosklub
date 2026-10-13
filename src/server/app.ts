@@ -747,7 +747,7 @@ export function createGameServer(
             ) =>
               (
                 team === "A" ||
-                team === "B" || team === null
+                team === "B" || team === "DRAW" || team === null
               ) &&
               hub.vote(
                 pid,

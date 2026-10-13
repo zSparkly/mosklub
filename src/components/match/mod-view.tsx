@@ -463,7 +463,7 @@ export function ModView({
                         </TableCell>
 
                         <TableCell className="hidden sm:table-cell">
-                          {match.winner
+                          {match.draw ? (locale === "en" ? "Draw" : "Empate") : match.winner
                             ? t(
                                 "teamWon",
                                 {

@@ -1,6 +1,7 @@
 import type { RankSlug } from "@/lib/game-data";
 
 export type Team = "A" | "B";
+export type MatchResult = Team | "DRAW";
 export type Tag = "PRO" | "MSK" | "BETA_TESTER";
 export type PlayerRole = "SUP" | "DPS" | "TANK" | "FLEX";
 export type MatchStatus =
@@ -62,7 +63,8 @@ export interface LiveMatch {
   lobbyDeadline: number | null;
   startedAt: number | null;
   cancelYes: string[];
-  resultVotes: Record<string, Team>;
+  resultVotes: Record<string, MatchResult>;
+  draw?: boolean;
   evidence: string | null;
   evidenceBy?: string;
   evidenceAt?: number;
@@ -74,7 +76,7 @@ export interface LiveMatch {
 
 export interface MatchView extends LiveMatch {
   readyCount: number;
-  voteCount: Record<Team, number>;
+  voteCount: Record<MatchResult, number>;
 }
 
 export interface ChatLine {

@@ -32,6 +32,33 @@ const votes = (m: LiveMatch, t: number, n: number, team: Team, from = 0) =>
   ids.slice(from, from + n).reduce((x, id) => M.voteResult(x, t, id, team), m);
 
 describe("votação segura", () => {
+  it("fecha empate com 7 votos e print, sem pontos ou vencedor", () => {
+    const { m, t } = unlocked();
+    let draw = ids.slice(0, 7).reduce((x, id) => M.voteResult(x, t, id, "DRAW"), m);
+    expect(draw.status).toBe("IN_PROGRESS");
+    draw = M.attachEvidence(draw, t, ids[0], "proof.png");
+    expect(draw.status).toBe("COMPLETED");
+    expect(draw.draw).toBe(true);
+    expect(draw.winner).toBeNull();
+    expect(Object.values(draw.deltas!)).toEqual(Array(12).fill(0));
+  });
+  it("empate respeita bloqueio, participação, retirada e visão pública", () => {
+    const { m, t } = unlocked();
+    expect(M.voteResult(m, t - 1, ids[0], "DRAW")).toBe(m);
+    expect(M.voteResult(m, t, "outsider", "DRAW")).toBe(m);
+    const voted = M.voteResult(m, t, ids[0], "DRAW");
+    expect(viewFor(voted, ids[0]).voteCount.DRAW).toBe(1);
+    expect(M.voteResult(voted, t, ids[0], "DRAW").resultVotes).toEqual({});
+    expect(M.voteResult(voted, t, ids[0], "B").resultVotes[ids[0]]).toBe("B");
+    expect(publicView(voted, "outsider").resultVotes).toEqual({});
+  });
+  it("divide 4 votos por resultado e encaminha revisão sem confundir empate", () => {
+    const { m, t } = unlocked();
+    const outcomes = ["A", "B", "DRAW"] as const;
+    const split = ids.reduce((x, id, i) => M.voteResult(x, t, id, outcomes[Math.floor(i / 4)]), m);
+    expect(split.status).toBe("UNDER_REVIEW");
+    expect(split.draw).not.toBe(true);
+  });
   it("inicia ao informar a sala e não cancela por falta de confirmação manual", () => {
     const v = vetoed();
     const m = M.setLobbyCode(v, T0 + 3, v.hostId!, "MSK-1234");
@@ -553,7 +580,7 @@ describe("visão do jogador", () => {
     const { m, t } = unlocked();
     const v = viewFor(votes(m, t, 3, "A"), "p0");
     expect(v.resultVotes).toEqual({ p0: "A" });
-    expect(v.voteCount).toEqual({ A: 3, B: 0 });
+    expect(v.voteCount).toEqual({ A: 3, B: 0, DRAW: 0 });
   });
 });
 
@@ -602,7 +629,7 @@ describe("correções da revisão", () => {
     expect(out.lobbyCode).toBeNull();
     expect(out.resultVotes).toEqual({});
     expect(out.cancelYes).toEqual([]);
-    expect(out.voteCount).toEqual({ A: 3, B: 0 });
+    expect(out.voteCount).toEqual({ A: 3, B: 0, DRAW: 0 });
     expect(publicView(x, "p0").lobbyCode).toBe("MSK-1234");
     expect(publicView(fresh(), "fora").playerIds).toEqual([]);
   });

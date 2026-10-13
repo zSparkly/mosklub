@@ -373,7 +373,7 @@ function HistoryItem({
         : m.status ===
             "UNDER_REVIEW"
           ? "review"
-          : m.winner ===
+          : m.draw ? "draw" : m.winner ===
               team
             ? "win"
             : "loss";

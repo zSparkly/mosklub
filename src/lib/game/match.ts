@@ -4,6 +4,7 @@ import { splitTeams } from "./matchmaking";
 import { rand, shuffled } from "./rng";
 import type {
   LiveMatch,
+  MatchResult,
   Team,
 } from "./types";
 
@@ -45,7 +46,7 @@ const remaining = (
 
 const count = (
   match: LiveMatch,
-  team: Team,
+  team: MatchResult,
 ) =>
   Object.values(
     match.resultVotes,
@@ -464,6 +465,11 @@ function settle(
   match: LiveMatch,
   now: number,
 ): LiveMatch {
+  const votesDraw = count(match, "DRAW");
+  if (votesDraw >= RESULT_VOTES && match.evidence) {
+    return { ...match, status: "COMPLETED", draw: true, winner: null,
+      deltas: Object.fromEntries(match.playerIds.map(id => [id, 0])), finishedAt: now };
+  }
   const votesA =
     count(
       match,
@@ -497,15 +503,16 @@ function settle(
   }
 
   if (
-    !winner &&
+    !winner && votesDraw < RESULT_VOTES &&
     Math.max(
       votesA,
       votesB,
+      votesDraw,
     ) +
       (
         12 -
         votesA -
-        votesB
+        votesB - votesDraw
       ) <
       RESULT_VOTES
   ) {
@@ -542,7 +549,7 @@ export function voteResult(
   match: LiveMatch,
   now: number,
   pid: string,
-  team: Team | null,
+  team: MatchResult | null,
 ): LiveMatch {
   if (
     !canReport(
@@ -553,6 +560,7 @@ export function voteResult(
     (
       team !== "A" &&
       team !== "B" &&
+      team !== "DRAW" &&
       team !== null
     )
   ) {

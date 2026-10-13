@@ -965,7 +965,7 @@ pushDuo(pid: string) {
     await this.db.$executeRaw`DELETE FROM "DodgeRequeue" WHERE "playerId" IN (${Prisma.join(ids)}) AND "matchId"=${matchId}`;
     return null;
   }
-  vote(pid: string, now: number, team: Team | null) {
+  vote(pid: string, now: number, team: Team | "DRAW" | null) {
     return this.act(pid, now, (m) => M.voteResult(m, now, pid, team));
   }
   evidence(pid: string, now: number, key: string) {

@@ -49,7 +49,7 @@ export function MatchRail({
   meId,
   readOnly = false,
 }: {
-  m: LiveMatch & { voteCount?: Record<Team, number> };
+  m: LiveMatch & { voteCount?: Record<Team | "DRAW", number> };
   players: Record<string, PublicPlayer>;
   meId: string;
   readOnly?: boolean;
@@ -73,7 +73,7 @@ export function MatchRail({
   const elapsed = m.startedAt ? now - m.startedAt : 0;
   const unlockIn = unlockAt(m) - now;
   const unlocked = live && unlockIn <= 0;
-  const votes = (team: Team) => m.voteCount?.[team] ?? Object.values(m.resultVotes).filter((v) => v === team).length;
+  const votes = (team: Team | "DRAW") => m.voteCount?.[team] ?? Object.values(m.resultVotes).filter((v) => v === team).length;
   const myVote = m.resultVotes[meId];
   const penalty = mine ? dodgeCost(m, meId) : 0;
 
@@ -215,8 +215,8 @@ export function MatchRail({
           ) : (
             <>
               <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{r("vote")}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {(["A", "B"] as const).map((team) => {
+              <div className="grid grid-cols-3 gap-2">
+                {(["A", "B", "DRAW"] as const).map((team) => {
                   const n = votes(team);
                   return (
                     <button
@@ -229,7 +229,7 @@ export function MatchRail({
                         myVote === team ? "border-primary bg-primary/12" : "border-(--dash-divider) bg-(--dash-s2) hover:border-primary/50",
                       )}
                     >
-                      <span className="text-sm font-bold">{team === "A" ? c("teamA") : c("teamB")}</span>
+                      <span className="text-sm font-bold">{team === "DRAW" ? (locale === "en" ? "Draw" : "Empate") : team === "A" ? c("teamA") : c("teamB")}</span>
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {r("votes")}: {n}/12
                       </span>
@@ -239,6 +239,7 @@ export function MatchRail({
                 })}
               </div>
               {myVote && <Button variant="outline" onClick={() => send("match:vote", null)}>{r("clearVote")}</Button>}
+              <p className="text-muted-foreground text-xs">{locale === "en" ? "Draw: 7 votes and a screenshot. No points gained or lost." : "Empate: 7 votos e um print. Ninguém ganha ou perde pontos."}</p>
               <input ref={file} type="file" accept="image/*" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
               {m.evidence ? (
                 <div className="border-(--dash-divider) relative aspect-video overflow-hidden rounded-lg border">

@@ -24,8 +24,8 @@ export function ResultBanner({ m, meId, points, mod }: { m: LiveMatch; meId: str
 
   const won = m.winner && mine === m.winner;
   const kind =
-    m.status === "CANCELLED" ? "cancelled" : m.status === "INVALIDATED" ? "invalidated" : m.status === "UNDER_REVIEW" ? "review" : won ? "win" : "loss";
-  const Icon = { cancelled: XCircle, invalidated: Ban, review: ShieldAlert, win: Trophy, loss: XCircle }[kind];
+    m.status === "CANCELLED" ? "cancelled" : m.status === "INVALIDATED" ? "invalidated" : m.status === "UNDER_REVIEW" ? "review" : m.draw ? "draw" : won ? "win" : "loss";
+  const Icon = { cancelled: XCircle, invalidated: Ban, review: ShieldAlert, win: Trophy, loss: XCircle, draw: Trophy }[kind];
   const showPoints = delta !== undefined && (kind === "win" || kind === "loss" || m.dodgedBy === meId);
 
   return (
