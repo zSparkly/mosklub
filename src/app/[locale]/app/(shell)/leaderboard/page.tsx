@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { LeaderboardTable } from "@/components/match/leaderboard-table";
+import { SeasonCountdown } from "@/components/match/season-countdown";
+import { SEASON_ENDS } from "@/lib/game/season-schedule";
 import { db } from "@/lib/db/client";
 import { getMe } from "@/lib/db/me";
 import { closedSeasons, currentSeason, leaderboard } from "@/lib/db/queries";
@@ -18,6 +20,7 @@ export default async function LeaderboardPage() {
         <h1 className="mk-page-title">{t("title")}</h1>
         <p className="text-muted-foreground max-w-2xl text-sm">{t("subtitle")}</p>
       </div>
+      {SEASON_ENDS[season.id] && <SeasonCountdown name={season.name} endsAt={SEASON_ENDS[season.id]} serverNow={Date.now()} />}
       <LeaderboardTable live={live} seasonName={season.name} closed={closed} meId={me.id} />
     </div>
   );
