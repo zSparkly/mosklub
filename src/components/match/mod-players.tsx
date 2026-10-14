@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -12,11 +12,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RANKS, rankImg, type RankSlug } from "@/lib/game-data";
 import { BADGES,badgeLabel } from "@/lib/game/badges";
+import { ModUnplayed } from "./mod-unplayed";
 
 type Found = Awaited<ReturnType<typeof findPlayersAction>>[number];
 const day = (d: Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
 
 export function ModPlayers() {
+  const en = useLocale() === "en";
+  const [unplayed, setUnplayed] = useState(false);
   const t = useTranslations("mod");
   const [q, setQ] = useState("");
   const [list, setList] = useState<Found[]>([]);
@@ -26,6 +29,11 @@ export function ModPlayers() {
 
   return (
     <section className="flex flex-col gap-3" aria-label={t("players")}>
+      <div className="flex flex-wrap gap-2">
+        <Button variant={!unplayed ? "default" : "outline"} aria-pressed={!unplayed} onClick={() => setUnplayed(false)}>{en ? "Manage players" : "Gerenciar jogadores"}</Button>
+        <Button variant={unplayed ? "default" : "outline"} aria-pressed={unplayed} onClick={() => setUnplayed(true)}>{en ? "Never played" : "Nunca jogaram"}</Button>
+      </div>
+      {unplayed ? <ModUnplayed /> : <>
       <form className="relative" onSubmit={(e) => (e.preventDefault(), search())}>
         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("playerSearch")} className="h-11 pl-9" />
@@ -39,6 +47,7 @@ export function ModPlayers() {
           ))}
         </ul>
       )}
+      </>}
     </section>
   );
 }

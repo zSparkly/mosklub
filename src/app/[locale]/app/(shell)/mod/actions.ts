@@ -6,6 +6,12 @@ import { applyQuitPenalty, invalidateMatch, resolveReview } from "@/lib/db/ledge
 import { getMe, isMod } from "@/lib/db/me";
 import { parsePlayerPatch } from "@/lib/game/mod";
 import type { Team } from "@/lib/game/types";
+import { unplayedAccounts } from "@/lib/db/unplayed-accounts";
+
+export async function unplayedAccountsAction(page = 1, query = "") {
+  await requireMod();
+  return unplayedAccounts(db, page, query);
+}
 
 async function requireMod() {
   const me = await getMe();
