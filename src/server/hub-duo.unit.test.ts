@@ -83,6 +83,16 @@ it("a partial Duo confirmation never requeues either member in the real Hub flow
   expect(states.get("p2")?.queue).not.toBeNull();
 });
 
+it("resets the ready-check penalty preview to five minutes after 24h without restarting", async () => {
+  const {hub,states} = await lobby();
+  const at = 2000 + READY_MS + 1;
+  await hub.step(at); await hub.flush();
+  hub.push("p0",at);
+  expect(states.get("p0")?.me.nextPenaltyMs).toBe(15*60000);
+  hub.push("p0",at+86400000);
+  expect(states.get("p0")?.me.nextPenaltyMs).toBe(5*60000);
+});
+
 it("a confirmed Duo requeues together when another player misses confirmation", async () => {
   const { hub, states } = await lobby();
   for (let i = 0; i < 11; i++) hub.accept(`p${i}`, 2100);

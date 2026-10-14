@@ -9,7 +9,7 @@ import * as M from "@/lib/game/match";
 import { mmScore } from "@/lib/game/matchmaking";
 import { findMatch, pairKey, type QueueEntry } from "@/lib/game/queue";
 import { readyRequeue } from "@/lib/game/party-queue";
-import { canDodge, dodgeCost, sanctionMs } from "@/lib/game/dodge";
+import { canDodge, dodgeCost, sanctionMs, recentSanctions, SANCTION_WINDOW_MS } from "@/lib/game/dodge";
 import { recordDodge, type RequeueTicket } from "@/lib/db/dodge";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
 import { viewFor } from "@/lib/game/view";
@@ -71,7 +71,12 @@ export class Hub {
   private people = new Map<string, PublicPlayer>();
   private points = new Map<string, number>();
   private cooldown = new Map<string, number>();
-  private sanctions = new Map<string, number>();
+  private sanctions = new Map<string, number[]>();
+  private recentSanctionTimes(pid: string, now: number) {
+    const recent = recentSanctions(this.sanctions.get(pid) ?? [], now);
+    this.sanctions.set(pid, recent);
+    return recent;
+  }
   private dodgeTickets = new Map<string, RequeueTicket>();
   private dodging = new Set<string>();
   private joining = new Set<string>();
@@ -106,7 +111,10 @@ export class Hub {
     ) {}
 
   async boot() {
-    for (const row of await this.db.$queryRaw<{ playerId: string; count: number }[]>`SELECT "playerId", COUNT(*)::int AS count FROM "QueueSanction" GROUP BY "playerId"`) this.sanctions.set(row.playerId, row.count);
+    const sanctionCutoff = new Date(Date.now() - SANCTION_WINDOW_MS);
+    for (const row of await this.db.$queryRaw<{ playerId: string; issuedAt: Date }[]>`SELECT "playerId", "issuedAt" FROM "QueueSanction" WHERE "issuedAt">${sanctionCutoff}`) {
+      if (row.playerId && row.issuedAt) this.sanctions.set(row.playerId, [...(this.sanctions.get(row.playerId) ?? []), new Date(row.issuedAt).getTime()]);
+    }
     for (const row of await this.db.$queryRaw<RequeueTicket[]>`SELECT * FROM "DodgeRequeue"`) this.dodgeTickets.set(row.playerId, row);
     for (const p of await this.db.player.findMany({where: {cooldownUntil: {gt: new Date()}}, select: {id: true, cooldownUntil: true}})) {
       if (p.cooldownUntil) this.cooldown.set(p.id, p.cooldownUntil.getTime());
@@ -942,7 +950,7 @@ pushDuo(pid: string) {
       const party = this.duoParties.get(this.partyByPlayer.get(pid) ?? "");
       const partnerId = party?.memberIds.find(id => id !== pid);
       const result = await recordDodge(this.db, next, pid, name, amount, now, partnerId);
-      this.sanctions.set(pid, (this.sanctions.get(pid) ?? 0) + 1);
+      this.sanctions.set(pid, [...this.recentSanctionTimes(pid, now), now]);
       this.cooldown.set(pid, result.until);
       this.points.set(pid, (this.points.get(pid) ?? m.startingPoints?.[pid] ?? 1000) + amount);
       for (const id of m.playerIds.filter(id => id !== pid)) this.dodgeTickets.set(id, { playerId: id, matchId: m.id, name, confirmed: false, kicked: id === partnerId });
@@ -1034,7 +1042,7 @@ pushDuo(pid: string) {
     const blocked = party?.memberIds.find(id => id !== pid && (this.cooldown.get(id) ?? 0) > now);
     const state: LiveState = {
       now,
-      me: { id: pid, points: this.points.get(pid) ?? null, cooldownUntil: this.cooldown.get(pid) ?? 0, nextPenaltyMs: sanctionMs(this.sanctions.get(pid) ?? 0) },
+      me: { id: pid, points: this.points.get(pid) ?? null, cooldownUntil: this.cooldown.get(pid) ?? 0, nextPenaltyMs: sanctionMs(this.recentSanctionTimes(pid, now).length) },
       dodgeRequeue: !this.current(pid) && !q ? this.dodgeTickets.get(pid) ?? null : null,
       duoCooldown: blocked ? { name: this.people.get(blocked)?.name ?? blocked, until: this.cooldown.get(blocked)! } : null,
       queue: q ? { joinedAt: q.joinedAt, size: this.queue.size } : null,
@@ -1531,12 +1539,13 @@ private duoState(
   private readyTimeout(m: LiveMatch, now: number) {
     const missing = m.playerIds.filter((id) => !m.readyIds.includes(id));
     for (const pid of missing) {
-      const until = now + sanctionMs(this.sanctions.get(pid) ?? 0);
-      this.sanctions.set(pid, (this.sanctions.get(pid) ?? 0) + 1);
+      const previous = this.recentSanctionTimes(pid, now);
+      const until = now + sanctionMs(previous.length);
+      this.sanctions.set(pid, [...previous, now]);
       this.cooldown.set(pid, until);
       this.emit(pid, "notice", { key: "cooldown" });
       this.persist(m.id, () => this.db.$transaction(async tx => {
-        await tx.$executeRaw`INSERT INTO "QueueSanction" ("playerId","matchId","until") VALUES (${pid},${m.id},${new Date(until)}) ON CONFLICT DO NOTHING`;
+        await tx.$executeRaw`INSERT INTO "QueueSanction" ("playerId","matchId","until","issuedAt") VALUES (${pid},${m.id},${new Date(until)},${new Date(now)}) ON CONFLICT DO NOTHING`;
         await tx.player.updateMany({ where: { id: pid }, data: { cooldownUntil: new Date(until) } });
       }));
     }

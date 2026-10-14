@@ -2,6 +2,8 @@ import { teamDifficultyDelta, quitPenalty } from "./elo";
 import { teamOf } from "./match";
 import type { LiveMatch } from "./types";
 export const DODGE_MS = 4 * 60_000;
+export const SANCTION_WINDOW_MS = 24 * 60 * 60_000;
+export const recentSanctions = (times: number[], now: number) => times.filter(at => at > now - SANCTION_WINDOW_MS && at <= now);
 export const SANCTION_MINUTES = [5, 15, 30, 60, 180, 360, 720, 1440];
 export const sanctionMs = (previous: number) => SANCTION_MINUTES[Math.min(Math.max(0, previous), SANCTION_MINUTES.length - 1)] * 60_000;
 export function dodgeCost(m: LiveMatch, pid: string) {
