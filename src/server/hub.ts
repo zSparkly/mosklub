@@ -25,12 +25,14 @@ export type Emit = (
 ) => void;
 
 export type JoinError =
+  | "duo_points_gap"
   | "discord_required"
   | "busy"
   | "banned"
   | "cooldown";
 
 export type DuoError =
+  | "duo_points_gap"
   | "self"
   | "not_friends"
   | "offline"
@@ -449,6 +451,12 @@ export class Hub {
     this.offline.add(pid);
     this.online.delete(pid);
   }
+  private async duoPointsAllowed(a: string, b: string) {
+    const season = await currentSeason(this.db);
+    const [x, y] = await Promise.all([pointsOf(this.db, season.id, a), pointsOf(this.db, season.id, b)]);
+    return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= 250;
+  }
+
   async duoInvite(
   pid: string,
   targetId: string,
@@ -507,6 +515,8 @@ export class Hub {
   ) {
     return "not_friends";
   }
+
+  if (!await this.duoPointsAllowed(pid, targetId)) return "duo_points_gap";
 
   // Confere novamente depois do await.
   if (!this.online.has(targetId)) {
@@ -620,6 +630,12 @@ async duoAccept(
     this.pushDuo(pid);
     this.pushDuo(inviterId);
     return "not_friends";
+  }
+
+  if (!await this.duoPointsAllowed(pid, inviterId)) {
+    this.pushDuo(pid);
+    this.pushDuo(inviterId);
+    return "duo_points_gap";
   }
 
   // Pode ter mudado enquanto o banco respondia.
@@ -1168,6 +1184,9 @@ private async joinDuo(
      *
      * Então validamos novamente.
      */
+    const duoPoints = pointPairs.map(([, points]) => points);
+    if (duoPoints.length !== 2 || !duoPoints.every(Number.isFinite) || Math.abs(duoPoints[0] - duoPoints[1]) > 250) return "duo_points_gap";
+
     const currentParty =
       this.duoParties.get(
         party.id,

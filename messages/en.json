@@ -484,6 +484,7 @@
       "errors": {
         "offline": "This friend is not online.",
         "notFriends": "You need to be friends to form a Duo.",
+        "pointsGap": "Duo members must be within 250 platform points.",
         "busy": "One of the players is already queued or in a match.",
         "alreadyInParty": "One of the players is already in another Duo.",
         "invitePending": "One of the players already has a pending Duo invite.",

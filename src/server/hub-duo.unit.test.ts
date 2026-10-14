@@ -3,9 +3,10 @@ import type { PrismaClient } from "@prisma/client";
 import type { LiveState } from "@/lib/game/types";
 import { READY_MS } from "@/lib/game/match";
 import { Hub, type DuoState } from "./hub";
+import { pointsOf } from "@/lib/db/ledger";
 
 vi.mock("@/lib/db/queries", () => ({ currentSeason: async () => ({ id: 1 }), toPublic: (p: unknown) => p }));
-vi.mock("@/lib/db/ledger", () => ({ pointsOf: async () => 0, recordCompletion: async () => {}, applyQuitPenalty: vi.fn(async () => 1) }));
+vi.mock("@/lib/db/ledger", () => ({ pointsOf: vi.fn(async () => 0), recordCompletion: async () => {}, applyQuitPenalty: vi.fn(async () => 1) }));
 vi.mock("@/lib/db/matches", () => ({ insertMatch: async () => {}, saveMatch: async () => {}, loadActive: async () => [] }));
 
 async function lobby() {
@@ -43,6 +44,35 @@ async function lobby() {
   expect(Object.values(match.teams).some(team => team.includes("p0") && team.includes("p1"))).toBe(true);
   return { hub, states, duos, db };
 }
+
+it("limits invitations, acceptance and existing duo queueing to 250 platform points", async () => {
+  let gap = 251;
+  vi.mocked(pointsOf).mockImplementation(async (_db, _season, id) => id === "p0" ? 1000 : 1000 + gap);
+  const states = new Map<string, LiveState>();
+  const players = ["p0", "p1"].map(id => ({id,rankScore:1100,matchesPlayed:10,bannedUntil:null,cooldownUntil:null}));
+  const db = { $executeRaw:vi.fn(async()=>2), friendship:{findUnique:async()=>({status:"ACCEPTED"})}, player:{findMany:async()=>players} } as unknown as PrismaClient;
+  const hub = new Hub(db,(pid,event,payload)=>{if(event==="state")states.set(pid,payload as LiveState);});
+  hub.setOnline("p0",true); hub.setOnline("p1",true);
+  try {
+    expect(await hub.duoInvite("p0","p1",1000)).toBe("duo_points_gap");
+    gap = 250;
+    expect(await hub.duoInvite("p0","p1",1000)).toBeNull();
+    gap = 251;
+    expect(await hub.duoAccept("p1",1000)).toBe("duo_points_gap");
+    expect(db.$executeRaw).not.toHaveBeenCalled();
+    gap = -250;
+    expect(await hub.duoInvite("p0","p1",1000)).toBeNull();
+    expect(await hub.duoAccept("p1",1000)).toBeNull();
+    gap = -251;
+    expect(await hub.join("p0",1000)).toBe("duo_points_gap");
+    expect(states.get("p0")?.queue ?? null).toBeNull();
+    expect(states.get("p1")?.queue ?? null).toBeNull();
+    gap = 250;
+    expect(await hub.join("p0",1000)).toBeNull();
+    expect(states.get("p0")?.queue).not.toBeNull();
+    expect(states.get("p1")?.queue).not.toBeNull();
+  } finally { vi.mocked(pointsOf).mockImplementation(async()=>0); }
+});
 
 it("a partial Duo confirmation never requeues either member in the real Hub flow", async () => {
   const { hub, states } = await lobby();

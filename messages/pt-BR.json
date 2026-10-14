@@ -484,6 +484,7 @@
         "errors": {
           "offline": "Esse amigo não está online.",
           "notFriends": "Vocês precisam ser amigos para formar um Duo.",
+          "pointsGap": "O Duo só pode jogar com diferença de até 250 pontos na plataforma.",
           "busy": "Um dos jogadores já está na fila ou em uma partida.",
           "alreadyInParty": "Um dos jogadores já está em outro Duo.",
           "invitePending": "Um dos jogadores já possui um convite de Duo pendente.",

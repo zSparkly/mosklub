@@ -263,6 +263,8 @@ export function FriendsView() {
 
   function duoErrorText(error: string) {
   switch (error) {
+    case "duo_points_gap":
+      return t("duo.errors.pointsGap");
     case "offline":
       return t("duo.errors.offline");
 

@@ -21,7 +21,9 @@ export function useJoinQueue() {
     else if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
     else if (typeof Notification !== "undefined" && Notification.permission === "denied") toast.info("Ative as notificações nas permissões deste site no navegador para receber o aviso do Windows.");
     void joinQueue().then((e) => {
-      if (e === "cooldown") {
+      if (e === "duo_points_gap") {
+        toast.error(en ? "Duo members must be within 250 platform points. Leave the duo to queue solo." : "O Duo só pode jogar com diferença de até 250 pontos na plataforma. Saia do duo para puxar solo.");
+      } else if (e === "cooldown") {
         const live = useLive.getState();
         const block = live.s?.duoCooldown;
         if (block && block.until > Date.now() + live.offset) {
