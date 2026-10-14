@@ -726,6 +726,10 @@ export function createGameServer(
             ),
           ),
         );
+        socket.on("mod:reverify", safe(async (target: unknown, reason: unknown, ack: unknown) => {
+          const error = typeof target === "string" && target.length <= 100 && typeof reason === "string" ? await hub.reverify(pid,target,reason,now()).catch(()=>"failed") : "invalid";
+          if (typeof ack === "function") ack({error});
+        }));
         socket.on("mod:abandonment", safe(async (matchId: unknown, quitter: unknown, ack: unknown) => {
           const error = typeof matchId === "string" && typeof quitter === "string" ? await hub.moderateAbandonment(pid, matchId, quitter, now()).catch(() => "failed") : "not_allowed";
           if (typeof ack === "function") ack({ error });

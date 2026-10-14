@@ -13,6 +13,9 @@ import { Input } from "@/components/ui/input";
 import { RANKS, rankImg, type RankSlug } from "@/lib/game-data";
 import { BADGES,badgeLabel } from "@/lib/game/badges";
 import { ModUnplayed } from "./mod-unplayed";
+import { reverifyPlayer } from "@/lib/live/socket";
+import { useRouter } from "@/i18n/navigation";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 type Found = Awaited<ReturnType<typeof findPlayersAction>>[number];
 const day = (d: Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
@@ -43,7 +46,7 @@ export function ModPlayers() {
       ) : (
         <ul className="border-border/70 divide-border/50 flex flex-col divide-y overflow-hidden rounded-lg border">
           {list.map((p) => (
-            <PlayerRow key={p.id} p={p} onSaved={search} />
+            <PlayerRow key={`${p.id}:${p.rank}:${p.verificationStatus}`} p={p} onSaved={search} />
           ))}
         </ul>
       )}
@@ -53,6 +56,10 @@ export function ModPlayers() {
 }
 
 function PlayerRow({ p, onSaved }: { p: Found; onSaved: () => void }) {
+  const en = useLocale() === "en";
+  const router = useRouter();
+  const [reason, setReason] = useState("");
+  const [resetOpen, setResetOpen] = useState(false);
   const t = useTranslations("mod");
   const [tags, setTags] = useState<string[]>(p.tags);
   const [rank, setRank] = useState(p.rank);
@@ -72,7 +79,8 @@ function PlayerRow({ p, onSaved }: { p: Found; onSaved: () => void }) {
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <Image src={rankImg(rank as RankSlug)} alt="" width={28} height={28} />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{p.name}</p>
+          <p className="truncate text-sm font-semibold">{p.nickname || p.name || p.mosklubId}</p>
+          <p className="text-muted-foreground text-xs">{p.mosklubId} · {p.verificationStatus}</p>
           <p className="text-muted-foreground truncate text-xs tabular-nums">
             {p.mrId ?? "—"}
             {p.rankSource === "manual" ? ` · ${t("manualRank")}` : ""}
@@ -109,6 +117,34 @@ function PlayerRow({ p, onSaved }: { p: Found; onSaved: () => void }) {
         <Button size="sm" className="min-h-11" disabled={pending} onClick={save}>
           {t("save")}
         </Button>
+        {p.role === "PLAYER" && !p.isBot && ["APPROVED","REJECTED"].includes(p.verificationStatus) && (
+          <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
+            <AlertDialogTrigger asChild><Button variant="outline" disabled={pending}>{en ? "Send for verification again" : "Reenviar para verificação"}</Button></AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{en ? "Reopen account verification?" : "Reabrir a verificação desta conta?"}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {p.nickname || p.name} · {p.mosklubId}. {en ? "This clears the official game name, game ID and rank entered by staff. Login, Discord, nickname, photos, points, history and penalties are preserved. The player must be verified again before queueing. Unavailable while queued or in a match. The reason and previous data are recorded for audit." : "Limpa nome oficial, ID do jogo e rank cadastrados pela staff. Preserva login, Discord, apelido, fotos, pontos, histórico e punições. A pessoa deverá ser verificada novamente antes de puxar fila. Não é permitido enquanto estiver na fila ou em partida. O motivo e os dados anteriores ficam registrados para auditoria."}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <label className="flex flex-col gap-2 text-sm">{en ? "Reason (required)" : "Motivo (obrigatório)"}
+                <textarea className="border-input bg-background min-h-24 rounded-md border p-2" minLength={5} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} disabled={pending}/>
+              </label>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={pending}>{en ? "Cancel" : "Cancelar"}</AlertDialogCancel>
+                <AlertDialogAction disabled={pending || reason.trim().length < 5} onClick={e=>{
+                  e.preventDefault();
+                  start(async()=>{
+                    const error = await reverifyPlayer(p.id,reason);
+                    if(error) { toast.error(error === "busy" ? (en ? "Player must leave the queue or finish the match first." : "O jogador precisa sair da fila ou terminar a partida primeiro.") : error === "already_pending" ? (en ? "This account is already awaiting verification." : "Esta conta já está aguardando verificação.") : (en ? "Could not reopen verification. Check the connection and try again." : "Não foi possível reabrir a verificação. Confira a conexão e tente novamente.")); return; }
+                    toast.success(en ? "Account sent for verification again." : "Conta reenviada para verificação.");
+                    setResetOpen(false); setReason(""); onSaved(); router.refresh();
+                  });
+                }}>{pending ? "…" : (en ? "Confirm reopening" : "Confirmar reabertura")}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </div>
     </li>
   );

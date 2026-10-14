@@ -58,8 +58,8 @@ export async function findPlayersAction(q: string) {
   const term = String(q ?? "").trim();
   if (term.length < 2) return [];
   return db.player.findMany({
-    where: { OR: [{ name: { contains: term, mode: "insensitive" } }, { nickname: { contains: term, mode: "insensitive" } }, { mrId: term }] },
+    where: { OR: [{ name: { contains: term, mode: "insensitive" } }, { nickname: { contains: term, mode: "insensitive" } }, { mrId: term }, { mosklubId: { equals: term, mode: "insensitive" } }] },
     take: 20,
-    select: { id: true, name: true, mrId: true, rank: true, rankSource: true, tags: true, bannedUntil: true },
+    select: { id: true, name: true, nickname: true, mosklubId: true, verificationStatus: true, role: true, isBot: true, mrId: true, rank: true, rankSource: true, tags: true, bannedUntil: true },
   });
 }

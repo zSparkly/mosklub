@@ -9,6 +9,7 @@ import * as M from "@/lib/game/match";
 import { mmScore } from "@/lib/game/matchmaking";
 import { findMatch, pairKey, type QueueEntry } from "@/lib/game/queue";
 import { readyRequeue } from "@/lib/game/party-queue";
+import { resetVerification } from "@/lib/db/reverify";
 import { canDodge, dodgeCost, sanctionMs, recentSanctions, SANCTION_WINDOW_MS } from "@/lib/game/dodge";
 import { recordDodge, type RequeueTicket } from "@/lib/db/dodge";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
@@ -20,11 +21,13 @@ export type Emit = (
     | "state"
     | "chat"
     | "notice"
+    | "verification:reset"
     | "duo",
   payload: unknown,
 ) => void;
 
 export type JoinError =
+  | "verification_required"
   | "duo_points_gap"
   | "discord_required"
   | "busy"
@@ -230,6 +233,7 @@ export class Hub {
         },
       );
 
+    if (!p.isBot && p.verificationStatus && p.verificationStatus !== "APPROVED") return "verification_required";
     if (discordRequired() && !p.isBot && (!p.clerkId || !await discordIdFor(p.clerkId))) return "discord_required";
     if (
       p.bannedUntil &&
@@ -938,6 +942,20 @@ pushDuo(pid: string) {
       return null;
     } finally { this.dodging.delete(matchId); }
   }
+  async reverify(modId: string, targetId: string, reason: string, now: number) {
+    const mod = await this.db.player.findUnique({where:{id:modId},select:{role:true}});
+    if (!mod || !["MOD","ADMIN","OWNER"].includes(mod.role)) return "forbidden";
+    if (this.busyForDuo(targetId)) return "busy";
+    this.joining.add(targetId);
+    try {
+      const error = await resetVerification(this.db, modId, targetId, reason, now);
+      if (!error) {
+        this.people.delete(targetId);
+        this.emit(targetId,"verification:reset",{});
+      }
+      return error;
+    } finally { this.joining.delete(targetId); }
+  }
   async dodge(pid: string, now: number, matchId: string) {
     const m = this.current(pid);
     if (!m || m.id !== matchId || !canDodge(m, pid, now) || this.dodging.has(m.id)) return "not_allowed";
@@ -1138,6 +1156,7 @@ private async joinDuo(
     ) {
       return "busy";
     }
+    if (players.some(player => !player.isBot && player.verificationStatus && player.verificationStatus !== "APPROVED")) return "verification_required";
     if (discordRequired()) for (const player of players) {
       if (!player.isBot && (!player.clerkId || !await discordIdFor(player.clerkId))) return "discord_required";
     }

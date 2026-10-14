@@ -93,6 +93,26 @@ it("resets the ready-check penalty preview to five minutes after 24h without res
   expect(states.get("p0")?.me.nextPenaltyMs).toBe(5*60000);
 });
 
+it("blocks reverification during an active match and requires staff permission",async()=>{
+  const {hub,db}=await lobby();
+  const lookup=vi.fn(async()=>({role:"MOD"}));
+  Object.assign(db.player,{findUnique:lookup});
+  expect(await hub.reverify("mod","p0","Registration error",3000)).toBe("busy");
+  lookup.mockResolvedValue({role:"PLAYER"});
+  expect(await hub.reverify("ordinary","p0","Registration error",3000)).toBe("forbidden");
+});
+
+it("rejects solo and duo queue entry while verification is pending",async()=>{
+  const players=["p0","p1"].map(id=>({id,rankScore:1000,verificationStatus:"APPROVED",matchesPlayed:0,bannedUntil:null,cooldownUntil:null}));
+  const db={$executeRaw:async()=>2,friendship:{findUnique:async()=>({status:"ACCEPTED"})},player:{findMany:async()=>players,findUniqueOrThrow:async()=>players[0]}} as unknown as PrismaClient;
+  const hub=new Hub(db,()=>{});
+  hub.setOnline("p0",true);hub.setOnline("p1",true);
+  players[0].verificationStatus="PENDING";
+  expect(await hub.join("p0",1000)).toBe("verification_required");
+  await hub.duoInvite("p0","p1",1000);await hub.duoAccept("p1",1000);
+  expect(await hub.join("p1",1000)).toBe("verification_required");
+});
+
 it("a confirmed Duo requeues together when another player misses confirmation", async () => {
   const { hub, states } = await lobby();
   for (let i = 0; i < 11; i++) hub.accept(`p${i}`, 2100);

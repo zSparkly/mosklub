@@ -18,6 +18,10 @@ import {
 
 let socket: Socket | null =
   null;
+export const reverifyPlayer = (playerId: string, reason: string) => new Promise<string | null>(resolve => {
+  if (!socket?.connected) return resolve("offline");
+  socket.timeout(30000).emit("mod:reverify",playerId,reason,(err: Error | null,result?:{error:string|null}) => resolve(err || !result ? "failed" : result.error));
+});
 export const getFriendPresence=()=>new Promise<string[]|null>(resolve=>{
   if(!socket?.connected)return resolve(null);
   socket.timeout(5000).emit("friends:presence",(error:Error|null,result?:{onlineIds?:string[]})=>resolve(error?null:result?.onlineIds??null));
@@ -127,6 +131,7 @@ s.on("duo", (duo: DuoState) => {
       ),
   );
 
+  s.on("verification:reset", () => window.location.assign("/app/verification"));
   s.on(
     "notice",
     (n: { key: string }) => pushNotice(n.key),
