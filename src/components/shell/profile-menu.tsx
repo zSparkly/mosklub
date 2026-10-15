@@ -5,6 +5,7 @@ import { ChevronDown, LogOut, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { LocaleSwitch } from "@/components/shell/locale-switch";
+import { ProfilePhoto } from "@/components/player/profile-photo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,12 +26,7 @@ export function ProfileMenu({ name: playerName, avatar: profileAvatar }: { name:
     <DropdownMenu>
       <DropdownMenuTrigger className="flex h-9 items-center gap-2 rounded-md px-1.5 text-sm font-medium transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-primary">
         <span className="bg-sidebar-accent ring-sidebar-border grid size-7 place-items-center overflow-hidden rounded-full text-xs font-semibold ring-1">
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element -- authenticated profile image or Clerk fallback
-            <img src={avatar} alt="" className="size-full object-cover" />
-          ) : (
-            name.slice(0, 1).toUpperCase()
-          )}
+          <ProfilePhoto src={avatar} name={name}/>
         </span>
         <span className="hidden max-w-32 truncate sm:inline">{name}</span>
         <ChevronDown className="text-muted-foreground size-4" aria-hidden />

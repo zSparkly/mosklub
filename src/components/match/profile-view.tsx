@@ -9,6 +9,7 @@ import {
 } from "next-intl";
 
 import { NovatoBadge } from "@/components/player/novato-badge";
+import { ProfilePhoto } from "@/components/player/profile-photo";
 import { Link } from "@/i18n/navigation";
 import {
   mapInfo,
@@ -66,7 +67,7 @@ export function ProfileView({
 
   const avatar = data.media.avatar ?? (isMe ? clerkUser?.imageUrl : undefined);
   const editorProps={nickname:p.nickname??p.name,favorites:p.favoriteHeroes,avatar:avatar??null,banner:data.media.banner};
-  const photo=<>{avatar?<img src={avatar} alt="" className="size-full object-cover"/>:<span className="font-display text-3xl font-bold">{p.name.slice(0,2).toUpperCase()}</span>}</>;
+  const photo=<ProfilePhoto src={avatar} name={p.nickname??p.name}/>;
 
   return (
     <div className="relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl p-4 md:gap-6 md:p-6">
