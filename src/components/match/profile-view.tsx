@@ -70,7 +70,11 @@ export function ProfileView({
 
   return (
     <div className="relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl p-4 md:gap-6 md:p-6">
-      {data.media.banner&&<><img src={data.media.banner} alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"/><div className="pointer-events-none absolute inset-0 -z-10 bg-background/85"/></>}
+      {data.media.banner&&<div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 aspect-[7/2] overflow-hidden">
+        <img src={data.media.banner} alt="" className="size-full object-cover object-center"/>
+        <div className="absolute inset-0 bg-background/85"/>
+        <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-background"/>
+      </div>}
       {isMe&&<div className="flex justify-end"><ProfileEditor {...editorProps} mode="banner" className="flex items-center gap-2 rounded-lg border border-border bg-background/80 px-3 py-2 text-sm"><ImagePlus className="size-4"/>{locale==="en"?"Change background":"Alterar banner"}</ProfileEditor></div>}
       {isMe ? <ProfileRoles initial={p.playRoles ?? [p.playRole]} /> : null}
       <section className="border-border/70 bg-card/35 relative overflow-hidden rounded-lg border p-4 md:p-6">
