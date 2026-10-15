@@ -415,6 +415,12 @@ export const MAPS: {
   // CONVOY
 
   {
+    slug: "yggdrasill-path",
+    name: "Yggdrasill Path",
+    mode: "Convoy",
+    image: "/maps/yggdrasill-path.webp",
+  },
+  {
     slug: "museum-of-contemplation",
     name: "Museum of Contemplation",
     mode: "Convoy",

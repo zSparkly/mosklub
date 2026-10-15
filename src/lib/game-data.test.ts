@@ -4,11 +4,12 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 describe("competitive maps", () => {
-  it("has 16 distinct standard maps, excluding Yggsgard", () => {
-    expect(MAPS).toHaveLength(16);
+  it("has 17 distinct standard maps including Yggdrasill Path convoy", () => {
+    expect(MAPS).toHaveLength(17);
     expect(new Set(MAPS.map(map => map.slug)).size).toBe(MAPS.length);
     expect(new Set(MAPS.map(map => map.name)).size).toBe(MAPS.length);
-    expect(MAPS.some(map => /ygg|royal-palace/.test(map.slug))).toBe(false);
+    expect(MAPS.some(map => map.slug === "royal-palace")).toBe(false);
+    expect(MAPS.find(map => map.slug === "yggdrasill-path")).toMatchObject({name:"Yggdrasill Path",mode:"Convoy",image:"/maps/yggdrasill-path.webp"});
     expect(MAPS.map(map => map.slug)).toContain("lower-manhattan");
     expect(MAPS.map(map => map.slug)).toContain("thebes");
     expect(MAPS.map(map => map.slug)).not.toContain("empire-of-eternal-night");
