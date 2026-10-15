@@ -2,6 +2,7 @@ import { MAPS } from "@/lib/game-data";
 import { matchDelta, individualDelta, teamDifficultyDelta } from "./elo";
 import { splitTeams } from "./matchmaking";
 import { rand, shuffled } from "./rng";
+import { mapSlate, type MapExposure } from "./map-rotation";
 import type {
   LiveMatch,
   MatchResult,
@@ -172,6 +173,7 @@ export function accept(
   match: LiveMatch,
   now: number,
   pid: string,
+  history: readonly MapExposure[] = [],
 ): LiveMatch {
   if (
     match.status !==
@@ -202,7 +204,7 @@ export function accept(
     };
   }
 
-  const maps = shuffled(MAPS.map(map => map.slug), `${match.id}|maps-v2`).slice(0, 3);
+  const maps = mapSlate(MAPS.map(map => map.slug), match.playerIds, history, match.id);
 
   return {
     ...match,
@@ -657,22 +659,13 @@ export function tick(
     const counts = left.map((map) => match.teams[match.vetoTurn].filter((id) => match.vetoVotes?.[id] === map).length);
     const maximum = Math.max(...counts);
     const tied = left.filter((_, index) => counts[index] === maximum);
-    const index =
-      Math.floor(
-        rand(
-          match.id,
-          "autoVeto",
-          match.vetoes
-            .length,
-        ) *
-          tied.length,
-      );
+    const selected = shuffled(tied, `${match.id}|auto-veto-v3|${match.vetoes.length}`)[0];
 
     return tick(
       passVeto(
         match,
         now,
-        tied[index],
+        selected,
         null,
       ),
       now,

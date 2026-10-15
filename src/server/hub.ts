@@ -10,6 +10,7 @@ import { mmScore } from "@/lib/game/matchmaking";
 import { findMatch, pairKey, type QueueEntry } from "@/lib/game/queue";
 import { readyRequeue } from "@/lib/game/party-queue";
 import { resetVerification } from "@/lib/db/reverify";
+import type { MapExposure } from "@/lib/game/map-rotation";
 import { canDodge, dodgeCost, sanctionMs, recentSanctions, SANCTION_WINDOW_MS } from "@/lib/game/dodge";
 import { recordDodge, type RequeueTicket } from "@/lib/db/dodge";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
@@ -105,6 +106,7 @@ export class Hub {
     private chain = new Map<string, Promise<unknown>>();
   private stepping = false;
   private recentLobbies: { ids: string[]; at: number }[] = [];
+  private mapHistory: MapExposure[] = [];
   private badgeRefreshAt = 0;
 
     constructor(
@@ -132,6 +134,11 @@ export class Hub {
       orderBy: { createdAt: "desc" }, take: 100, include: { seats: { select: { playerId: true } } },
     });
     this.recentLobbies = recent.reverse().map(m => ({ ids: m.seats.map(seat => seat.playerId), at: m.createdAt.getTime() }));
+    const mapRows = await this.db.match.findMany({ orderBy: [{createdAt:"desc"},{id:"desc"}], take:200, select:{id:true,state:true} });
+    this.mapHistory = mapRows.reverse().flatMap(row => {
+      const m = row.state as unknown as LiveMatch;
+      return Array.isArray(m?.maps) && m.maps.length === 3 && Array.isArray(m.playerIds) ? [{id:row.id,playerIds:m.playerIds,maps:m.maps}] : [];
+    });
     const ms = await loadActive(this.db);
     const ids = [...new Set(ms.flatMap((m) => m.playerIds))];
     for (const p of await this.db.player.findMany({ where: { id: { in: ids } } })) this.people.set(p.id, toPublic(p));
@@ -914,7 +921,7 @@ pushDuo(pid: string) {
   }
 
   accept(pid: string, now: number) {
-    return this.act(pid, now, (m) => M.accept(m, now, pid));
+    return this.act(pid, now, (m) => M.accept(m, now, pid, this.mapHistory));
   }
   veto(pid: string, now: number, map: string) {
     return this.act(pid, now, (m) => M.veto(m, now, pid, map));
@@ -1525,6 +1532,10 @@ private duoState(
 
   private commit(next: LiveMatch, prev: LiveMatch, now: number) {
     if (next === prev) return false;
+    if (prev.status === "READY_CHECK" && next.status === "MAP_VETO") {
+      this.mapHistory.push({id:next.id,playerIds:[...next.playerIds],maps:[...next.maps]});
+      this.mapHistory = this.mapHistory.slice(-200);
+    }
     if (next.status === "IN_PROGRESS" && prev.status !== "IN_PROGRESS") {
       this.recentLobbies.push({ ids: [...next.playerIds], at: now });
     }
