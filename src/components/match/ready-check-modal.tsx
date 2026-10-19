@@ -14,7 +14,7 @@ import { useLive } from "@/lib/live/store";
 import { mmss, useServerNow } from "@/lib/use-now";
 import { useTitleFlash } from "@/lib/use-title-flash";
 import { cn } from "@/lib/utils";
-import { notifyDesktop, playMatchAudio } from "@/lib/desktop-notifications";
+import { notifyDesktop, startMatchReminder } from "@/lib/desktop-notifications";
 import { pushNotice } from "@/lib/live/store";
 
 const R = 54;
@@ -31,13 +31,23 @@ export function ReadyCheckModal() {
   const open = m?.status === "READY_CHECK";
   const alerted = useRef<string | null>(null);
   const status = m?.status;
+  const meReady = !!meId && !!m?.readyIds.includes(meId);
+  const stopReminder = useRef<(() => void) | null>(null);
+  const matchId = m?.id;
+  const readyDeadline = m?.readyDeadline;
+
+  useEffect(() => {
+    if (!open || meReady || !meId || !readyDeadline) return;
+    const stop = startMatchReminder(readyDeadline - Date.now());
+    stopReminder.current = stop;
+    return () => { stop(); stopReminder.current = null; };
+  }, [open, meReady, meId, matchId, readyDeadline]);
 
   useTitleFlash(open, t("flash"));
 
   useEffect(() => {
     if (!open || !m || alerted.current === m.id) return;
     alerted.current = m.id;
-    playMatchAudio();
     pushNotice("matchFound", "/app/match", `match-${m.id}`);
     void notifyDesktop(t("found"), t("subtitle"), `match-${m.id}`);
   }, [open, m, t]);
@@ -51,7 +61,6 @@ export function ReadyCheckModal() {
   const left = Math.max(0, m.readyDeadline - now);
   const progress = left / READY_MS;
   const ready = m.readyCount;
-  const meReady = !!meId && m.readyIds.includes(meId);
 
   return (
     <Dialog open>
@@ -111,7 +120,7 @@ export function ReadyCheckModal() {
           <Button
             size="lg"
             disabled={meReady}
-            onClick={() => send("match:accept")}
+            onClick={() => { stopReminder.current?.(); send("match:accept"); }}
             className="min-h-12 w-full font-display text-base font-bold uppercase tracking-wide"
           >
             {meReady ? t("accepted") : t("accept")}

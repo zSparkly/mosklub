@@ -28,9 +28,27 @@ export function primeMatchAudio() {
 }
 export function playMatchAudio() {
   audio ??= new Audio("/sounds/match-found.mp3");
-  audio.volume = 0.6;
+  audio.volume = 0.35;
   audio.currentTime = 0;
   void audio.play().catch(() => {});
+}
+export function stopMatchAudio() {
+  audio?.pause();
+  if (audio) audio.currentTime = 0;
+}
+
+/** Five gentle alerts, two seconds apart; cleanup also stops the current sound. */
+export function startMatchReminder(durationMs = 10_000) {
+  const duration = Math.min(10_000, Math.max(0, durationMs));
+  const until = Date.now() + duration;
+  if (!duration) return () => {};
+  playMatchAudio();
+  const repeat = setInterval(() => {
+    if (Date.now() < until) playMatchAudio();
+  }, 2000);
+  const stop = () => { clearInterval(repeat); clearTimeout(end); stopMatchAudio(); };
+  const end = setTimeout(stop, duration);
+  return stop;
 }
 export async function notifyDesktop(title: string, body: string, tag: string, url = "/app/match") {
   if (!window.isSecureContext || typeof Notification === "undefined" || Notification.permission !== "granted") return;
