@@ -14,7 +14,7 @@ import { useLive } from "@/lib/live/store";
 import { mmss, useServerNow } from "@/lib/use-now";
 import { useTitleFlash } from "@/lib/use-title-flash";
 import { cn } from "@/lib/utils";
-import { notifyDesktop, startMatchReminder } from "@/lib/desktop-notifications";
+import { notifyDesktop, startMatchReminder, primeMatchAudio } from "@/lib/desktop-notifications";
 import { pushNotice } from "@/lib/live/store";
 
 const R = 54;
@@ -36,9 +36,18 @@ export function ReadyCheckModal() {
   const matchId = m?.id;
   const readyDeadline = m?.readyDeadline;
 
+  // Duo partners may not click Join themselves. Unlock audio on their own first
+  // interaction too; browsers require a gesture before background audio.
+  useEffect(() => {
+    const unlock = () => primeMatchAudio();
+    document.addEventListener("pointerdown", unlock, {once:true});
+    document.addEventListener("keydown", unlock, {once:true});
+    return () => { document.removeEventListener("pointerdown", unlock); document.removeEventListener("keydown", unlock); };
+  }, []);
+
   useEffect(() => {
     if (!open || meReady || !meId || !readyDeadline) return;
-    const stop = startMatchReminder(readyDeadline - Date.now());
+    const stop = startMatchReminder(readyDeadline - Date.now() - useLive.getState().offset);
     stopReminder.current = stop;
     return () => { stop(); stopReminder.current = null; };
   }, [open, meReady, meId, matchId, readyDeadline]);

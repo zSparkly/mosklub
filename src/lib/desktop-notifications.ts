@@ -1,6 +1,12 @@
 "use client";
 let audio: HTMLAudioElement | null = null;
 let socialAudio: AudioContext | null = null;
+let matchContext: AudioContext | null = null;
+function unlockMatchContext() {
+  if (typeof AudioContext === "undefined") return;
+  matchContext ??= new AudioContext();
+  void matchContext.resume().catch(() => {});
+}
 export function primeSocialAudio() {
   socialAudio ??= new AudioContext();
   void socialAudio.resume().catch(() => {});
@@ -22,6 +28,7 @@ export function playSocialAudio() {
   }
 }
 export function primeMatchAudio() {
+  unlockMatchContext();
   audio ??= new Audio("/sounds/match-found.mp3");
   audio.volume = 0;
   void audio.play().then(() => { audio?.pause(); if (audio) audio.currentTime = 0; }).catch(() => {});
@@ -42,6 +49,32 @@ export function startMatchReminder(durationMs = 10_000) {
   const duration = Math.min(10_000, Math.max(0, durationMs));
   const until = Date.now() + duration;
   if (!duration) return () => {};
+  // Schedule on the audio clock, not background-tab JavaScript timers. Short,
+  // soft sine chimes avoid restarting/cutting the old MP3 every two seconds.
+  if (matchContext?.state === "running") {
+    const context = matchContext;
+    const nodes: OscillatorNode[] = [];
+    const start = context.currentTime;
+    for (let offset = 0; offset < duration / 1000; offset += 2) {
+      for (const [delay, frequency] of [[0, 660], [0.16, 880]]) {
+        const at = start + offset + delay;
+        const finish = Math.min(at + 0.25, start + duration / 1000);
+        if (finish <= at) continue;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0, at);
+        gain.gain.linearRampToValueAtTime(0.1, Math.min(at + 0.015, finish));
+        gain.gain.exponentialRampToValueAtTime(0.001, finish);
+        oscillator.connect(gain); gain.connect(context.destination);
+        oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+        oscillator.start(at); oscillator.stop(finish);
+        nodes.push(oscillator);
+      }
+    }
+    return () => { for (const oscillator of nodes) { try { oscillator.stop(); } catch { /* Already ended. */ } } stopMatchAudio(); };
+  }
   playMatchAudio();
   const repeat = setInterval(() => {
     if (Date.now() < until) playMatchAudio();
