@@ -21,7 +21,10 @@ export function useJoinQueue() {
     else if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
     else if (typeof Notification !== "undefined" && Notification.permission === "denied") toast.info("Ative as notificações nas permissões deste site no navegador para receber o aviso do Windows.");
     void joinQueue().then((e) => {
-      if (e === "verification_required") {
+      if (e === "roles_required") {
+        toast.error(en ? "You and your duo must select the new specializations in Profile before queueing." : "Você e seu duo precisam selecionar as novas especializações no Perfil antes de entrar na fila.");
+        window.location.assign("/app/profile/me");
+      } else if (e === "verification_required") {
         toast.error(en ? "All players must complete account verification before queueing." : "Todos os jogadores precisam concluir a verificação da conta antes de entrar na fila.");
       } else if (e === "duo_points_gap") {
         toast.error(en ? "Duo members must be within 250 platform points. Leave the duo to queue solo." : "O Duo só pode jogar com diferença de até 250 pontos na plataforma. Saia do duo para puxar solo.");

@@ -2,6 +2,10 @@ import {expect,it} from 'vitest';
 import {teamDisplay} from './team-display';
 import type {PublicPlayer,PlayerRole} from './types';
 const players=(input:Record<string,PlayerRole>)=>Object.fromEntries(Object.entries(input).map(([id,playRole])=>[id,{id,playRole}])) as Record<string,PublicPlayer>;
+it('groups specialized tanks before DPS and supports, preserving their actual assignment',()=>{
+ const result=teamDisplay(['s','d','t'],players({s:'SUP',d:'FLEX_DPS',t:'OFF_TANK'}));
+ expect(result.map(r=>[r.id,r.specialization])).toEqual([['t','OFF_TANK'],['d','FLEX_DPS'],['s','SUP']]);
+});
 it('places a Flex next to DPS when the team has two tanks and two supports',()=>{
  const ids=['s1','f','t1','d','s2','t2'];
  const result=teamDisplay(ids,players({s1:'SUP',s2:'SUP',t1:'TANK',t2:'TANK',d:'DPS',f:'FLEX'}));

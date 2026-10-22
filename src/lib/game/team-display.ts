@@ -1,4 +1,5 @@
 import type {PublicPlayer} from './types';
+import {roleGroup} from './player-roles';
 const roles=['TANK','DPS','SUP'] as const;
 /** Presentation only: never changes team membership or matchmaking assignments. */
 export function teamDisplay(ids:readonly string[],players:Record<string,PublicPlayer>,assigned:Record<string,string>={}) {
@@ -6,9 +7,9 @@ export function teamDisplay(ids:readonly string[],players:Record<string,PublicPl
   const rows=ids.map((id,index)=>{
     const player=players[id];
     const chosen=assigned[id]??player?.playRoles?.[0]??player?.playRole;
-    const role=roles.find(role=>role===chosen)??null;
+    const role=chosen?roleGroup(chosen):null;
     if(role)counts[role]++;
-    return {id,index,role,flex:player?.playRole==='FLEX'||player?.playRoles?.includes('FLEX')||chosen==='FLEX'};
+    return {id,index,role,specialization:chosen,flex:player?.playRole==='FLEX'||player?.playRoles?.includes('FLEX')||chosen==='FLEX'};
   });
   for(const row of rows){
     if(row.role)continue;

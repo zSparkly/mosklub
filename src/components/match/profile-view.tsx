@@ -10,6 +10,7 @@ import {
 
 import { NovatoBadge } from "@/components/player/novato-badge";
 import { ProfilePhoto } from "@/components/player/profile-photo";
+import {ROLE_LABELS} from "@/lib/game/player-roles";
 import { Link } from "@/i18n/navigation";
 import {
   mapInfo,
@@ -156,7 +157,7 @@ export function ProfileView({
                 </span>
 
                 <b>
-                  {(p.playRoles ?? [p.playRole]).map(role => t(`roles.${role}`)).join(" / ")}
+                  {(p.playRoles ?? [p.playRole]).map(role => ROLE_LABELS[role]).join(" / ")}
                 </b>
               </span>
             </div>

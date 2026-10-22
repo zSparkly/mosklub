@@ -1,49 +1,53 @@
-/** Assign exactly one selected role; FLEX consumes no limited slot. */
-const COMPOSITIONS = [
-  { TANK: 3, SUP: 2, DPS: 1 },
-  { TANK: 2, SUP: 2, DPS: 2 },
-  { TANK: 1, SUP: 2, DPS: 3 },
-  { TANK: 2, SUP: 3, DPS: 1 },
-];
+import {PLAYER_ROLES,roleGroup} from "./player-roles";
 type RolePlayer = { id: string; playRoles?: string[] };
-
-export function assignRoles(players: RolePlayer[], limit = 3): Record<string, string> | null {
-  if (limit === 3 && players.length === 6) {
-    for (const composition of COMPOSITIONS) {
-      const assigned = assignWithin(players, composition);
-      if (assigned) return assigned;
-    }
+// Historical/internal compatibility only; real queue admission validates the new selections.
+function options(player:RolePlayer):string[] {
+  return [...new Set((player.playRoles?.length ? player.playRoles : ["FLEX"]).flatMap(role=>
+    role==="TANK" ? ["MAIN_TANK","OFF_TANK"] : role==="DPS" ? ["HITSCAN_DPS","FLEX_DPS"] : role==="FLEX" ? PLAYER_ROLES : PLAYER_ROLES.some(candidate=>candidate===role) ? [role] : []))];
+}
+export function compositionPenalty(assigned:Record<string,string>):number {
+  const roles=Object.values(assigned);
+  return Math.max(0,roles.filter(r=>r==="SUP").length-2)*2 +
+    (["MAIN_TANK","OFF_TANK"].every(r=>roles.includes(r))?0:1) +
+    (["HITSCAN_DPS","FLEX_DPS"].every(r=>roles.includes(r))?0:1);
+}
+const cache=new Map<string,string[]|null>();
+export function assignRoles(players:RolePlayer[], limit=3):Record<string,string>|null {
+  const key=JSON.stringify([limit,players.map(p=>options(p))]);
+  if(!cache.has(key)){
+    const canonical=players.map((p,i)=>({...p,id:String(i)}));
+    const result=assignUncached(canonical,limit);
+    if(cache.size>=2000)cache.delete(cache.keys().next().value!);
+    cache.set(key,result?canonical.map(p=>result[p.id]):null);
   }
-  return assignWithin(players, { TANK: limit, SUP: limit, DPS: limit });
+  const result=cache.get(key);
+  return result?Object.fromEntries(players.map((p,i)=>[p.id,result[i]])):null;
 }
-
-/** FLEX can fill any remaining composition slot without acquiring a hard limit. */
-export function compositionPenalty(assigned: Record<string, string>): number {
-  const counts: Record<string, number> = { DPS: 0, SUP: 0, TANK: 0 };
-  for (const role of Object.values(assigned)) if (role !== "FLEX") counts[role]++;
-  return Math.min(...COMPOSITIONS.map(target => Object.entries(target).reduce((cost, [role, slots]) => cost + Math.max(0, counts[role] - slots), 0)));
-}
-
-function assignWithin(players: RolePlayer[], capacities: Record<string, number>): Record<string, string> | null {
-  const counts: Record<string, number> = { DPS: 0, SUP: 0, TANK: 0 };
-  const assigned: Record<string, string> = {};
-  const options = (p: typeof players[number]) => {
-    const roles = [...new Set(p.playRoles ?? [])].filter(r => ["DPS", "SUP", "TANK", "FLEX"].includes(r));
-    return !roles.length || roles.includes("FLEX") ? ["FLEX"] : roles;
-  };
-  const ordered = [...players].sort((a, b) => options(a).length - options(b).length);
-  const visit = (i: number): boolean => {
-    if (i === ordered.length) return true;
-    const player = ordered[i];
-    for (const role of options(player)) {
-      if (role !== "FLEX" && counts[role] >= capacities[role]) continue;
-      assigned[player.id] = role;
-      if (role !== "FLEX") counts[role]++;
-      if (visit(i + 1)) return true;
-      if (role !== "FLEX") counts[role]--;
-      delete assigned[player.id];
+function assignUncached(players:RolePlayer[], limit:number):Record<string,string>|null {
+  const scale=players.length===12 && limit===6 ? 2 : 1;
+  const full=(players.length===6 && limit===3) || scale===2;
+  const counts={TANK:0,SUP:0,DPS:0};
+  const ordered=[...players].sort((a,b)=>options(a).length-options(b).length);
+  const assigned:Record<string,string>={};
+  const visited=new Set<string>();
+  let best:Record<string,string>|null=null,bestCost=Infinity;
+  const visit=(i:number):void=>{
+    if(bestCost===0)return;
+    const key=JSON.stringify([i,counts,...["MAIN_TANK","OFF_TANK","HITSCAN_DPS","FLEX_DPS"].map(r=>Object.values(assigned).includes(r))]);
+    if(visited.has(key))return;visited.add(key);
+    if(i===ordered.length){
+      if(full && (counts.TANK!==2*scale || counts.SUP<2*scale))return;
+      const cost=scale===2 || !full ? 0 : compositionPenalty(assigned);
+      if(cost<bestCost){best={...assigned};bestCost=cost;}return;
     }
-    return false;
+    const player=ordered[i];
+    for(const role of options(player)){
+      const group=roleGroup(role)!;
+      const capacity=full ? (group==="TANK"||group==="DPS"?2*scale:4*scale) : limit;
+      if(counts[group]>=capacity)continue;
+      counts[group]++;assigned[player.id]=role;
+      visit(i+1);counts[group]--;delete assigned[player.id];
+    }
   };
-  return visit(0) ? assigned : null;
+  visit(0);return best;
 }

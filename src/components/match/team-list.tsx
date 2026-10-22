@@ -10,6 +10,8 @@ import { rankImg, rankLabel } from "@/lib/game-data";
 import type { PublicPlayer, Team } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 import {teamDisplay} from "@/lib/game/team-display";
+import {ROLE_LABELS} from "@/lib/game/player-roles";
+import type {PlayerRole} from "@/lib/game/types";
 
 import { TagList } from "./tag-badge";
 
@@ -59,7 +61,7 @@ export function TeamList({
       </header>
 
       <ul className="divide-border/40 flex flex-col divide-y">
-        {teamDisplay(ids,players,assignedRoles).map(({id,role,flex}) => {
+        {teamDisplay(ids,players,assignedRoles).map(({id,role,flex,specialization}) => {
           const p = players[id];
 
           if (!p) {
@@ -98,7 +100,7 @@ export function TeamList({
 
               {p.inMd10 ? <NovatoBadge /> : null}
 
-              <span className="text-brand-400 text-[10px] font-semibold uppercase">{flex ? `FLEX · ${role}` : role}</span>
+              <span className="text-brand-400 text-[10px] font-semibold uppercase">{ROLE_LABELS[specialization as PlayerRole] ?? (flex ? `FLEX · ${role}` : role)}</span>
 
               {me ? (
                 <span className="text-brand-400 text-[10px] font-semibold uppercase">

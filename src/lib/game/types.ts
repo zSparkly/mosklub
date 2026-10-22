@@ -3,7 +3,7 @@ import type { RankSlug } from "@/lib/game-data";
 export type Team = "A" | "B";
 export type MatchResult = Team | "DRAW";
 export type Tag = "PRO" | "MSK" | "BETA_TESTER";
-export type PlayerRole = "SUP" | "DPS" | "TANK" | "FLEX";
+export type PlayerRole = "MAIN_TANK" | "OFF_TANK" | "HITSCAN_DPS" | "FLEX_DPS" | "SUP" | "DPS" | "TANK" | "FLEX";
 export type MatchStatus =
   | "READY_CHECK"
   | "MAP_VETO"

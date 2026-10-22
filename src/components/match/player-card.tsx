@@ -12,6 +12,7 @@ import { rankImg, rankLabel } from "@/lib/game-data";
 import { lordImg, profileHeroName } from "@/lib/profile-heroes";
 import type { LeaderRow } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
+import {ROLE_LABELS} from "@/lib/game/player-roles";
 
 import { TagList } from "./tag-badge";
 import { PlayerFriendButton } from "./player-friend-button";
@@ -48,7 +49,7 @@ export function PlayerCard({ row, meId, friendship, allowFriendRequest = false }
           <div className="min-w-0 flex-1">
             <p className="font-display truncate text-base font-bold">{p.name}</p>
             <p className="text-sm font-semibold">{rankLabel(p.rank)}</p>
-            <p className="text-muted-foreground text-xs">{(p.playRoles ?? [p.playRole]).map(r => pr(`roles.${r}`)).join(" / ")}</p>
+            <p className="text-muted-foreground text-xs">{(p.playRoles ?? [p.playRole]).map(r => ROLE_LABELS[r]).join(" / ")}</p>
           </div>
           <Avatar className="size-16 rounded-lg ring-1 ring-border/60">
             <AvatarImage src={`/api/profile/${encodeURIComponent(p.id)}/avatar`} alt="" className="object-cover" />

@@ -10,7 +10,7 @@ vi.mock("@/lib/db/ledger", () => ({ pointsOf: vi.fn(async () => 0), recordComple
 vi.mock("@/lib/db/matches", () => ({ insertMatch: async () => {}, saveMatch: async () => {}, loadActive: async () => [] }));
 
 async function lobby() {
-  const players = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, rankScore: 1100, matchesPlayed: 0, bannedUntil: null, cooldownUntil: null }));
+  const players = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, playRoles:["MAIN_TANK","OFF_TANK","HITSCAN_DPS","FLEX_DPS","SUP"], rankScore: 1100, matchesPlayed: 0, bannedUntil: null, cooldownUntil: null }));
   const states = new Map<string, LiveState>();
   const duos = new Map<string, DuoState>();
   const db = {
@@ -49,7 +49,7 @@ it("limits invitations, acceptance and existing duo queueing to 250 platform poi
   let gap = 251;
   vi.mocked(pointsOf).mockImplementation(async (_db, _season, id) => id === "p0" ? 1000 : 1000 + gap);
   const states = new Map<string, LiveState>();
-  const players = ["p0", "p1"].map(id => ({id,rankScore:1100,matchesPlayed:10,bannedUntil:null,cooldownUntil:null}));
+  const players = ["p0", "p1"].map(id => ({id,playRoles:["SUP"],rankScore:1100,matchesPlayed:10,bannedUntil:null,cooldownUntil:null}));
   const db = { $executeRaw:vi.fn(async()=>2), friendship:{findUnique:async()=>({status:"ACCEPTED"})}, player:{findMany:async()=>players} } as unknown as PrismaClient;
   const hub = new Hub(db,(pid,event,payload)=>{if(event==="state")states.set(pid,payload as LiveState);});
   hub.setOnline("p0",true); hub.setOnline("p1",true);
@@ -103,7 +103,7 @@ it("blocks reverification during an active match and requires staff permission",
 });
 
 it("rejects solo and duo queue entry while verification is pending",async()=>{
-  const players=["p0","p1"].map(id=>({id,rankScore:1000,verificationStatus:"APPROVED",matchesPlayed:0,bannedUntil:null,cooldownUntil:null}));
+  const players=["p0","p1"].map(id=>({id,playRoles:["SUP"],rankScore:1000,verificationStatus:"APPROVED",matchesPlayed:0,bannedUntil:null,cooldownUntil:null}));
   const db={$executeRaw:async()=>2,friendship:{findUnique:async()=>({status:"ACCEPTED"})},player:{findMany:async()=>players,findUniqueOrThrow:async()=>players[0]}} as unknown as PrismaClient;
   const hub=new Hub(db,()=>{});
   hub.setOnline("p0",true);hub.setOnline("p1",true);
@@ -111,6 +111,17 @@ it("rejects solo and duo queue entry while verification is pending",async()=>{
   expect(await hub.join("p0",1000)).toBe("verification_required");
   await hub.duoInvite("p0","p1",1000);await hub.duoAccept("p1",1000);
   expect(await hub.join("p1",1000)).toBe("verification_required");
+});
+
+it("rejects legacy roles for both solo and either duo member",async()=>{
+  const players=["p0","p1"].map(id=>({id,playRoles:["FLEX"],rankScore:1000,matchesPlayed:0,bannedUntil:null,cooldownUntil:null}));
+  const db={$executeRaw:async()=>2,friendship:{findUnique:async()=>({status:"ACCEPTED"})},player:{findMany:async()=>players,findUniqueOrThrow:async()=>players[0]}} as unknown as PrismaClient;
+  const hub=new Hub(db,()=>{});hub.setOnline("p0",true);hub.setOnline("p1",true);
+  expect(await hub.join("p0",1000)).toBe("roles_required");
+  await hub.duoInvite("p0","p1",1000);await hub.duoAccept("p1",1000);
+  players[0].playRoles=["MAIN_TANK"];
+  expect(await hub.join("p0",1000)).toBe("roles_required");
+  expect(hub.current("p0")).toBeUndefined();
 });
 
 it("a confirmed Duo requeues together when another player misses confirmation", async () => {

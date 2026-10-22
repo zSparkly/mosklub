@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { RANKS } from "@/lib/game-data";
 import type { LeaderRow } from "@/lib/game/types";
 import { matchesPlayerSearch } from "@/lib/player-search";
+import {PLAYER_ROLES,ROLE_LABELS} from "@/lib/game/player-roles";
 
 export function PlayersView({ rows, meId, relationships }: { rows: LeaderRow[]; meId: string; relationships: Record<string, "FRIENDS" | "OUTGOING" | "INCOMING"> }) {
   const t = useTranslations("players");
@@ -48,7 +49,7 @@ export function PlayersView({ rows, meId, relationships }: { rows: LeaderRow[]; 
             icon={Gamepad2}
             value={role}
             onChange={setRole}
-            options={[{ value: "all", label: t("allRoles") }, ...(["TANK", "DPS", "SUP", "FLEX"] as const).map((r) => ({ value: r, label: pr(`roles.${r}`) }))]}
+            options={[{ value: "all", label: t("allRoles") }, ...PLAYER_ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }))]}
           />
           <FilterSelect icon={TagIcon} value={tag} onChange={setTag} options={[{ value: "all", label: "Tags" }, { value: "PRO", label: "PRO" }, { value: "MSK", label: "MSK" }]} />
         </div>

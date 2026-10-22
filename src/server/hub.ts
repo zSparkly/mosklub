@@ -15,6 +15,7 @@ import { canDodge, dodgeCost, sanctionMs, recentSanctions, SANCTION_WINDOW_MS } 
 import { recordDodge, type RequeueTicket } from "@/lib/db/dodge";
 import { isActive, type ChatLine, type LiveMatch, type LiveState, type PublicPlayer, type Team } from "@/lib/game/types";
 import { viewFor } from "@/lib/game/view";
+import { validRoles, PLAYER_ROLES } from "@/lib/game/player-roles";
 
 export type Emit = (
   playerId: string,
@@ -28,6 +29,7 @@ export type Emit = (
 ) => void;
 
 export type JoinError =
+  | "roles_required"
   | "verification_required"
   | "duo_points_gap"
   | "discord_required"
@@ -241,6 +243,7 @@ export class Hub {
       );
 
     if (!p.isBot && p.verificationStatus && p.verificationStatus !== "APPROVED") return "verification_required";
+    if (!p.isBot && !validRoles(p.playRoles?.length ? p.playRoles : [p.playRole])) return "roles_required";
     if (discordRequired() && !p.isBot && (!p.clerkId || !await discordIdFor(p.clerkId))) return "discord_required";
     if (
       p.bannedUntil &&
@@ -315,7 +318,7 @@ export class Hub {
         p.rankScore,
 
       joinedAt: now,
-      playRoles: p.playRoles?.length ? p.playRoles : [p.playRole ?? "FLEX"],
+      playRoles: p.isBot ? PLAYER_ROLES : p.playRoles?.length ? p.playRoles : [p.playRole],
     });
 
     this.last.delete(pid);
@@ -1164,6 +1167,7 @@ private async joinDuo(
       return "busy";
     }
     if (players.some(player => !player.isBot && player.verificationStatus && player.verificationStatus !== "APPROVED")) return "verification_required";
+    if (players.some(player=>!player.isBot&&!validRoles(player.playRoles?.length?player.playRoles:[player.playRole]))) return "roles_required";
     if (discordRequired()) for (const player of players) {
       if (!player.isBot && (!player.clerkId || !await discordIdFor(player.clerkId))) return "discord_required";
     }
@@ -1326,7 +1330,7 @@ private async joinDuo(
           {
             playerId:
               memberId,
-            playRoles: player.playRoles?.length ? player.playRoles : [player.playRole ?? "FLEX"],
+            playRoles: player.isBot ? PLAYER_ROLES : player.playRoles?.length ? player.playRoles : [player.playRole],
 
             mm: mmScore({
               tags: player.tags,

@@ -31,11 +31,11 @@ describe("queue rotation", () => {
     expect(findMatch(incompatible,1000)).not.toContain("p12");
   });
   it("keeps a priority DPS when the role cap requires excluding another DPS", () => {
-    const queue = players(13).map((p,i)=>({...p,playRoles:[i<7?"DPS":"FLEX"],...(i===6?{priorityAt:500}:{})}));
+    const queue = players(13).map((p,i)=>({...p,playRoles:[i<5?"DPS":"FLEX"],...(i===4?{priorityAt:500}:{})}));
     const picked = findMatch(queue,1000)!;
     expect(picked).toHaveLength(12);
-    expect(picked).toContain("p6");
-    expect(picked.filter(id=>Number(id.slice(1))<7)).toHaveLength(6);
+    expect(picked).toContain("p4");
+    expect(picked.filter(id=>Number(id.slice(1))<5)).toHaveLength(4);
   });
   it("holds the last cohort indefinitely until different players queue", () => {
     const last = [players(12).map(p => p.playerId)];
@@ -79,17 +79,17 @@ describe("queue rotation", () => {
 });
 
 describe("role limits", () => {
-  it("accepts the four requested team compositions", () => {
-    for (const [tank, sup, dps] of [[3,2,1], [2,2,2], [1,2,3], [2,3,1]]) {
+  it("requires two tanks and at least two supports", () => {
+    for (const [tank, sup, dps] of [[2,2,2], [2,3,1], [2,4,0]]) {
       const roles = [...Array(tank).fill("TANK"), ...Array(sup).fill("SUP"), ...Array(dps).fill("DPS")];
       const assigned = assignRoles(roles.map((role, i) => ({id: String(i), playRoles: [role]})))!;
       expect(assigned).not.toBeNull();
-      expect(compositionPenalty(assigned)).toBe(0);
+      expect(Object.values(assigned).filter(r=>r==="SUP")).toHaveLength(sup);
     }
   });
   it("assigns a two-role player to DPS when three SUP slots are occupied", () => {
     const team = Array.from({length: 3}, (_, i) => ({id: `s${i}`, playRoles: ["SUP"]}));
-    expect(assignRoles([...team, {id: "dual", playRoles: ["SUP", "DPS"]}])?.dual).toBe("DPS");
+    expect(assignRoles([...team, {id: "dual", playRoles: ["SUP", "DPS"]}])?.dual).toBe("HITSCAN_DPS");
   });
   it("rejects seven DPS-only players, but allows unlimited FLEX", () => {
     const queue = players(12).map((p, i) => ({...p, playRoles: [i < 7 ? "DPS" : "FLEX"]}));
@@ -97,7 +97,7 @@ describe("role limits", () => {
     expect(findMatch(players(12).map(p => ({...p, playRoles: ["FLEX"]})), 1000)).toHaveLength(12);
   });
   it("selects an alternative player instead of blocking behind excessive DPS", () => {
-    const queue = players(13).map((p, i) => ({...p, playRoles: [i < 7 ? "DPS" : "FLEX"]}));
+    const queue = players(13).map((p, i) => ({...p, playRoles: [i < 5 ? "DPS" : "FLEX"]}));
     const ids = findMatch(queue, 1000)!;
     expect(ids).toHaveLength(12);
     const split = splitTeams(ids.map(id => {const p = queue.find(p => p.playerId === id)!; return {id, mm:p.mm, playRoles:p.playRoles};}));

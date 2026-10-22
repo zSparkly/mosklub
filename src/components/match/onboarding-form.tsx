@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/i18n/navigation";
 import { ROLES } from "@/lib/game/onboarding";
-import { toggleRole } from "@/lib/game/player-roles";
+import { toggleRole, ROLE_LABELS, validRoles } from "@/lib/game/player-roles";
 import type { PlayerRole } from "@/lib/game/types";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,7 @@ export function OnboardingForm() {
   const { user } = useUser();
 
   const [nickname, setNickname] = useState("");
-  const [roles, setRoles] = useState<PlayerRole[]>(["FLEX"]);
+  const [roles, setRoles] = useState<PlayerRole[]>([]);
   const [saving, setSaving] = useState(false);
   const [newProfileConfirmed, setNewProfileConfirmed] = useState(false);
 
@@ -142,10 +142,10 @@ export function OnboardingForm() {
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">
-            Escolha até duas funções (FLEX é exclusivo)
+            Escolha as especializações que aceita jogar
           </legend>
 
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {ROLES.map((r) => (
               <button
                 key={r}
@@ -159,14 +159,13 @@ export function OnboardingForm() {
                     : "border-border bg-muted hover:border-primary/60",
                 )}
               >
-                {t(`roles.${r}`)}
+                {ROLE_LABELS[r]}
               </button>
             ))}
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Isso serve apenas para o seu perfil.
-            Não define nem verifica seu rank.
+            Você só será escalado nas funções selecionadas. Flex DPS não inclui Tank ou Suporte.
           </p>
         </fieldset>
 
@@ -192,7 +191,7 @@ export function OnboardingForm() {
           type="button"
           onClick={() => void finish()}
           disabled={
-            saving || !nickname.trim() || !newProfileConfirmed
+            saving || !nickname.trim() || !newProfileConfirmed || !validRoles(roles)
           }
           className="h-12 font-display text-base"
         >

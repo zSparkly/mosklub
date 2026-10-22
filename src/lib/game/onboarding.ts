@@ -1,8 +1,9 @@
 import { RANKS, type RankSlug } from "@/lib/game-data";
 import { isValidMrId } from "./lookup";
 import type { PlayerRole } from "./types";
+import { PLAYER_ROLES } from "./player-roles";
 
-export const ROLES: PlayerRole[] = ["TANK", "DPS", "SUP", "FLEX"];
+export const ROLES: PlayerRole[] = PLAYER_ROLES;
 export type OnboardingInput = { mrId: string; playRole: PlayerRole; nickname: string | null; manual: { name: string; rank: RankSlug } | null };
 
 export function parseOnboarding(body: unknown): OnboardingInput | null {

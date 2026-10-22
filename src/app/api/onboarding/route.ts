@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { db } from "@/lib/db/client";
 import { generateMosklubId } from "@/lib/mosklub-id";
-import { validRoles } from "@/lib/game/player-roles";
+import { validRoles, PLAYER_ROLES } from "@/lib/game/player-roles";
 import { discordIdFor, discordRequired } from "@/lib/discord-account";
 
 const fail = (
@@ -15,13 +15,6 @@ const fail = (
     { error },
     { status },
   );
-
-const PLAYER_ROLES = [
-  "SUP",
-  "DPS",
-  "TANK",
-  "FLEX",
-] as const;
 
 function isValidRole(
   value: unknown,
